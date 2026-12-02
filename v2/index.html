@@ -535,7 +535,8 @@ async function bindSec() {
     if (t) { el.innerHTML = `Eingerichtet. Status: <b class="${S.aal2?"pos":"warn"}">${S.aal2?"freigegeben (aal2)":"nicht freigegeben"}</b><br>${S.aal2?"":`<button class="pri" id="mfaask" style="margin-top:8px">Code eingeben</button>`}`; if ($("mfaask")) $("mfaask").onclick = askMfa; return; }
     el.innerHTML = `Noch nicht eingerichtet. <button class="pri" id="enr">Einrichten</button><div id="enrbox"></div>`;
     $("enr").onclick = async () => {
-      const {data:d, error} = await sb.auth.mfa.enroll({factorType:"totp"}); if (error) { $("enrbox").innerHTML=`<span class="neg">${esc(error.message)}</span>`; return; }
+      try { const lf = await sb.auth.mfa.listFactors(); for (const f of ((lf.data&&lf.data.all)||[])) { if (f.status!=="verified") await sb.auth.mfa.unenroll({factorId:f.id}); } } catch(e) {}
+      const {data:d, error} = await sb.auth.mfa.enroll({factorType:"totp", friendlyName:"ITREX-"+new Date().toISOString().replace(/[^0-9]/g,"").slice(0,14)}); if (error) { $("enrbox").innerHTML=`<span class="neg">${esc(error.message)}</span>`; return; }
       $("enrbox").innerHTML = `<p>QR-Code mit der Authenticator-App scannen:</p><img src="${d.totp.qr_code}" width="180" alt="QR"><p class="note">Oder Schluessel: ${esc(d.totp.secret)}</p><input id="ecode" inputmode="numeric" maxlength="6" placeholder="Code"> <button class="pri" id="ever">Bestaetigen</button><div id="eerr" class="neg"></div>`;
       $("ever").onclick = async () => { const r = await sb.auth.mfa.challengeAndVerify({factorId:d.id, code:$("ecode").value.trim()}); if (r.error) { $("eerr").textContent="Code falsch"; return; } await aalCheck(); render(); };
     };
