@@ -135,6 +135,7 @@ const inPer = (t,p) => p==="all" ? true : NDAYS[p] ? dayKey(t) >= dayKey(now()-(
 const net = x => (x.profit||0)+(x.commission||0)+(x.swap||0);
 const grpOf = x => { if (x._g) return x._g; const m=/^itrex:(.*)$/i.exec(x.comment||""); return m?m[1].trim():null; };
 
+const NOTSTOPP_AKTIV = false; // erst nach Geraetetest (Schritt 9) auf true
 let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false};
 
 async function q(table, sel, f) {
@@ -496,9 +497,24 @@ function pLog() {
 }
 function pSec() {
   return `<div class="card"><h2>2-Faktor (Authenticator-App)</h2><div id="secbody" class="note">Status wird geladen ...</div></div>
-  <div class="card"><h2>STOP</h2><button class="danger" disabled>STOP senden</button><div class="note">Bleibt aus, bis der Geraetetest (Schritt 9) erfolgt ist. Bis dahin: Telegram STOP oder notaus.bat am PC.</div></div>`;
+  <div class="card"><h2>NOTSTOPP</h2>
+   <div class="note" style="margin-bottom:8px">Legt auf dem PC die STOP-Datei an: der Bot sendet keine neuen Orders mehr. Offene Positionen bleiben mit SL/TP beim Broker. Funktioniert ohne 2-Faktor. Wieder freigeben nur am PC (STOP-Datei loeschen).</div>
+   <button class="danger" id="nstop" ${NOTSTOPP_AKTIV?"":"disabled"}>NOTSTOPP senden</button>
+   <div id="nsmsg" class="note" style="margin-top:6px">${NOTSTOPP_AKTIV?"":"Gesperrt bis zum gemeinsamen Geraetetest in Demo. Bis dahin: Telegram STOP oder notaus.bat am PC."}</div>
+  </div>`;
+}
+function bindStop() {
+  const b = $("nstop"); if (!b || !NOTSTOPP_AKTIV) return;
+  b.onclick = async () => {
+    if (!confirm("NOTSTOPP wirklich senden? Der Bot sendet danach keine neuen Orders mehr.")) return;
+    const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+    const {error} = await sb.from("agent_cmds").insert({ts:now(), kind:"stop", params:{}, nonce});
+    $("nsmsg").innerHTML = error ? `<span class="neg">Nicht gesendet: ${esc(error.message)}. Nutze Telegram STOP oder notaus.bat.</span>` : `<span class="pos">Gesendet. Der PC legt STOP an, Bestaetigung siehe Banner (Aktualisieren).</span>`;
+    if (!error) setTimeout(load, 15000);
+  };
 }
 async function bindSec() {
+  bindStop();
   const el = $("secbody"); if (!el) return;
   try {
     const {data} = await sb.auth.mfa.listFactors(), t = (data.totp||[]).find(x=>x.status==="verified");
