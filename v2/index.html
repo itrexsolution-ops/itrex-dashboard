@@ -48,6 +48,8 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid}
 .banner.bad{background:rgba(229,52,43,.12);border-color:rgba(229,52,43,.45)}.banner.warn{background:rgba(232,160,10,.14);border-color:rgba(232,160,10,.5)}.banner.ok{background:rgba(31,157,58,.12);border-color:rgba(31,157,58,.4)}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
+#refresh.spin{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .field{display:grid;gap:4px;margin-bottom:8px}.field label{font-size:13px;color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
@@ -180,7 +182,12 @@ $("npwgo").onclick = async () => {
   const {error} = await sb.auth.updateUser({password:p}); if (error) { $("nerr").textContent=error.message; return; }
   history.replaceState(null,"",location.pathname); location.reload();
 };
-$("refresh").onclick = () => load();
+$("refresh").onclick = async () => {
+  const b = $("refresh"); b.classList.add("spin");
+  try { await load(); } catch(e) {}
+  try { if (window.__swreg) window.__swreg.update().catch(()=>{}); } catch(e) {}
+  setTimeout(()=>b.classList.remove("spin"), 500);
+};
 // Auto-Aktualisierung: alle 20 s, nur wenn die Seite sichtbar ist (PC schreibt ca. alle 60 s neue Daten).
 setInterval(() => { if (!document.hidden) load(); }, 20000);
 // Runterziehen zum Aktualisieren (Handy)
@@ -582,6 +589,8 @@ function pMore() {
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
    <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
+   <h2>App</h2><div class="list"><button id="hardreset"><span class="ic" style="background:#8e8e93">&#8635;</span>App neu laden (Cache leeren)<span class="chev">&#8250;</span></button></div>
+   <div class="note" style="margin:-6px 0 12px">Hilft, wenn die gespeicherte App eine alte Version zeigt.</div>
    <div class="list"><button id="out2" style="color:var(--bad)">Abmelden</button></div>
    <div class="note" style="text-align:center">REX TRADING v2 · Ansichtsmodus. Die Cloud sendet keine Orders.</div>`;
 }
@@ -589,6 +598,12 @@ function bindMore() {
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.page=b.dataset.go; window.scrollTo(0,0); render(); });
   document.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { localStorage.setItem("itrex_theme", b.dataset.th); applyTheme(); render(); });
   $("out2").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  const hr = $("hardreset"); if (hr) hr.onclick = async () => {
+    hr.textContent = "Wird neu geladen ...";
+    try { const rs = await navigator.serviceWorker.getRegistrations(); for (const r of rs) await r.unregister(); } catch(e) {}
+    try { const ks = await caches.keys(); for (const k of ks) await caches.delete(k); } catch(e) {}
+    location.reload(true);
+  };
 }
 
 function render() {
@@ -611,5 +626,25 @@ window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); 
 sb.auth.getSession().then(({data}) => { if (data.session) start(); });
 
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+<div id="upd" class="upd hide">Neue Version bereit &middot; Tippen zum Aktualisieren</div>
+<script>
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(r=>{
+    window.__swreg = r;
+    r.update().catch(()=>{});
+    setInterval(()=>r.update().catch(()=>{}), 5*60*1000);
+    r.addEventListener("updatefound", ()=>{
+      const w = r.installing; if(!w) return;
+      w.addEventListener("statechange", ()=>{
+        if (w.state==="installed" && navigator.serviceWorker.controller) { const u=document.getElementById("upd"); if(u) u.classList.remove("hide"); }
+      });
+    });
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("message", e=>{ if(e.data && e.data.t==="reload") location.reload(); });
+}
+document.getElementById("upd").addEventListener("click", ()=>{
+  const r = window.__swreg;
+  if (r && r.waiting) { r.waiting.postMessage("SKIP_WAITING"); } else { location.reload(); }
+});
+</script>
 </body></html>
