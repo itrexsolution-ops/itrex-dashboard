@@ -72,6 +72,13 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
  .cols{grid-template-columns:1fr}.cols>*{min-width:0}.cols>.card.hidem{display:none}.card{padding:14px}.kpi b{font-size:20px}
  .page{padding:12px 12px 0}
 }
+@media(min-width:861px){
+ #app{margin-left:96px}
+ #tabs{top:0;right:auto;bottom:0;left:0;width:96px;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 6px;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
+ #tabs button{max-width:none;flex:0 0 auto}
+ .pagewrap{padding-bottom:40px}
+ .page{max-width:1100px}
+}
 @media(display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea{user-select:text;-webkit-user-select:text}}
 </style>
 </head>
