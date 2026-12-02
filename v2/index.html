@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITREX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ITREX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFDUlEQVR4nO3dy3EUWRBG4dQEe1howw4LcAgnMAUncAgLMIAFJrDoGIXUI3rU98/nveeseEjVFeSnrGq1onl4//jRiFb7p/oEaHYAIikAkRSASApAJAUgkgIQSQGIpABEUgAiKQCRFIBICkAkBSCSAhBJAYikAERSACKpd9UncN2HLz+qT6F1v79/rj6FFz10+Jlo0CxX7qkSEG4cq5JUAwg6QeUzygYEnYQyGeUBgk5maYaSAKGnpARGGd8HQk9VCf/ysRsIOk2KW0WBGwg9fYqbRRQg9HQraCIhgNDTs4i5+ANCT+fcp8Or8STlDIj10z/fGXkCQs+UHCflBgg9s/KaF/dAJOUDiPUzMZepsYFIygEQ62du+uzYQCSlAmL9TE+cIBuIpABEUhIgrl97pMyRDURSACIpAJHUOiBugHZqeZpsIJICEEkBiKQARFIAIikADevnt8fqU3gRgCZ10dPKEIDG9NzNz2+PTRgBaEavculgCECzKzcEoAHdVlJrCEDde4uPwlsiALXuLhYlhgDUt3tBfPr6K+hMbgSgpo3QYwDq2RQ9BiASA1C7Bq0fA1C3ZukxALVqnB4DUJ8m6jEANWmoHgNQh+bqMQCVV/5yuhiAhtVq/RiAaht98boEoLI20GMAqmoPPQagkrbRYwDKbyc9BqDkNtNjACIxAOW13/oxAKW1pR4DUE676jEAJbSxHgNQdHvrMQCFtr0eAxCJASiqE9aPASioQ/QYgCI6R4+Zvas+gdiuZpkwqqP02MaAbrwnXNzMTtNju17CSt7S60A9tiWgN76lV8KZnNBugN4uw/dt4c5cP7YZoAUQLoaO1WM7AVqmIBo6WY9tAygZwfInbqbH9gBUchla+JT99NgGgHxvhO+6B7/r4FvqsemAIp6N812AuxoMKG6K7kfedf3YXEDRO+DG8bl4PW8koJwryKu3ROi5ah6gBT2fvv5aHuTVf/N27+OuPeighgFa03P1i7UHRc+rTQKk6Hn1t3EPfYgeGwRI13PjD307R49NAeSl5+mvjppxaAMA+eq562MWOo1md0BBeu79yKoD9q81oFA9ax+fc6hB9QWUoOfps/TZn6nH2gJK0+Py6cfqsZ6A8vUoBzlZjzUEVKXH/VCH1AtQrZ6FAwKuEaAOep4OW/idpFl1AdRHzxuPj55LLQA11HPjUXgl5Hn1b67QVk/+Y02seAM110P/WyUg9GxQGSD07FENIPRsUwEg9OxUAaDCn7gg92ouYYU/80W+ld1E81rBHlU+jee1gg0q/kbi35SgZ0r1r4X91wp6BlUPyF6KQc+sWgCyf92gZ1xdABl6ZtYIEE0MQCQFIJICEEkBiKQARFIAIikAkdQ6oN/fPzueB9W2PE02EEkBiKQARFIAIikJEPfRe6TMkQ1EUgA6PfEyogLiKnZ4bCCScgDEEpqbPjs2EEn5AGIJTcxlam4bCEOz8poXlzCS8gTEEpqS46ScNxCG+uc7Iy5hZ+X+Fe4PiCXUtojRhGwgDDUsaChRlzAMtSpuHIH3QBhqUuggHt4/fow7+qUPX35EPwT9regv44xnYayiqhL+5TM20CX2UGZpX7R5gC7BKKHMlZ8N6BKMgsq/W6gBdAlGXhXeZVYCegpJy5U/QWkB6Hlgul25mKvaAaJZ8Wo8SQGIpABEUgAiKQCRFIBICkAkBSCSAhBJAYikAERSACIpAJEUgEgKQCQFIJICEEn9Aaoz0H8UWWY7AAAAAElFTkSuQmCC">
+<style>
+:root{--bg:#0b0f14;--card:#151c25;--card2:#1b2430;--line:#263140;--tx:#e6edf3;--mut:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff;--live:#f0883e}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}h3{font-size:15px;margin:0 0 6px}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+nav{background:#0e141b;border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+nav .brand{font-weight:700;font-size:18px;padding:4px 10px 12px}
+nav button{background:none;border:0;color:var(--mut);text-align:left;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
+nav button.on{background:var(--card2);color:var(--tx)}nav .sp{flex:1}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top .grow{flex:1}.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:#0d1117;color:var(--mut);border:0;padding:7px 12px;font:inherit;cursor:pointer;border-radius:0}.seg button.on{background:var(--acc);color:#04111f;font-weight:600}
+.page{padding:16px;max-width:1500px;margin:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;overflow:auto}
+.card.live{border-top:3px solid var(--live)}.card.demo{border-top:3px solid var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.kpi{background:var(--card2);border-radius:10px;padding:10px}.kpi b{display:block;font-size:21px}.kpi span{color:var(--mut);font-size:12px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right}
+input,select,button,textarea{background:#0d1117;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+input[type=number]{width:90px}input[type=checkbox]{width:18px;height:18px;padding:0}
+button.pri{background:#1f6feb;border-color:#1f6feb;cursor:pointer}button.sec{cursor:pointer}button.danger{background:var(--bad);border-color:var(--bad);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;background:#222c38}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.tag{padding:1px 7px;border-radius:9px;font-size:11px;background:#222c38;color:var(--mut)}
+.GESENDET{color:var(--ok)}.ABGELEHNT{color:var(--warn)}.FEHLER{color:var(--bad)}.PROBE{color:var(--acc)}
+.banner{border-radius:10px;padding:10px 12px;margin-bottom:12px;border:1px solid}
+.banner.bad{background:#2a1214;border-color:#6e2a2d}.banner.warn{background:#2a2110;border-color:#6b5316}.banner.ok{background:#10261a;border-color:#245c36}
+svg.ch{width:100%;height:90px;display:block}.hide{display:none!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.field{display:grid;gap:4px;margin-bottom:8px}.field label{font-size:12px;color:var(--mut)}
+.note{font-size:12px;color:var(--mut)}
+#login,#mfa{max-width:340px;margin:12vh auto;display:grid;gap:10px}
+.bar{height:8px;border-radius:4px;background:#222c38;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:860px){
+ #banners{padding-bottom:0}
+ table{display:block}table tbody{display:block}table tr{display:block;background:var(--card2);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+ table tr:has(th){display:none}table td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0;white-space:normal;text-align:right}
+ table td::before{content:attr(data-l);color:var(--mut);text-align:left;font-size:12px}
+ table td[colspan]::before{content:none}
+ .top .seg button{padding:7px 10px}
+
+ .shell>div{min-width:0}.cols>*{min-width:0}#out{display:none}.top h1{flex-basis:100%}.card{padding:10px}.kpi b{font-size:18px}
+ .shell{grid-template-columns:1fr}
+ nav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px;z-index:9;justify-content:space-around}
+ nav .brand,nav .sp{display:none}nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;text-align:center}
+ .page{padding:10px 10px 90px}.cols{grid-template-columns:1fr}.cols>.card.hidem{display:none}
+ .top{padding:8px 10px}
+}
+@media(min-width:861px){.only-m{display:none!important}}
+</style>
+</head>
+<body>
+<div id="login" class="card"><h1>ITREX</h1>
+  <input id="em" type="email" placeholder="E-Mail" autocomplete="username">
+  <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
+  <button class="pri" id="go">Anmelden</button><div id="lerr" class="neg"></div>
+  <div class="note">Nur Owner-Login. Die Cloud sendet keine Orders. Aenderungen wirken erst, wenn der PC sie abholt.</div></div>
+<div id="mfa" class="card hide"><h1>Zwei-Faktor-Code</h1>
+  <input id="mfacode" inputmode="numeric" maxlength="6" placeholder="6-stelliger Code" autocomplete="one-time-code">
+  <button class="pri" id="mfago">Bestaetigen</button><div id="merr" class="neg"></div></div>
+<div id="app" class="hide"><div class="shell">
+<nav id="nav">
+  <div class="brand">ITREX</div>
+  <button data-p="home" class="on">&#9632; Uebersicht</button>
+  <button data-p="groups">&#9776; Gruppen</button>
+  <button data-p="copier">&#8644; Copier</button>
+  <button data-p="analysis">&#9650; Analyse</button>
+  <button data-p="agent">&#9881; Agent</button>
+  <button data-p="log">&#9888; Protokoll</button>
+  <button data-p="sec">&#128274; Sicherheit</button>
+  <div class="sp"></div><button id="out">Abmelden</button>
+</nav>
+<div>
+<div class="top">
+  <h1 class="grow" id="title">Uebersicht</h1>
+  <div class="seg" id="accseg"><button data-a="live" class="on">Live</button><button data-a="demo">Demo</button></div>
+  <select id="persel" title="Zeitraum"></select>
+  <span id="stamp" class="note"></span><button class="sec" id="refresh">&#8635;</button>
+</div>
+<div class="page" id="banners"></div>
+<div class="page" style="padding-top:0">
+  <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
+  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div>
+</div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL_ = "https://myxzkcvtkyriekhxxijq.supabase.co";
+const KEY_ = "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9"; // oeffentlich; Schutz = Login + RLS
+const sb = supabase.createClient(URL_, KEY_, {db:{schema:"itrex"}});
+const $ = id => document.getElementById(id);
+const TZ = "Europe/Berlin";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const now = () => Math.floor(Date.now()/1000);
+const fmtT = t => t ? new Date(t*1000).toLocaleString("de-DE",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+const dayKey = t => new Date(t*1000).toLocaleDateString("sv-SE",{timeZone:TZ});
+const n2 = x => (x==null||isNaN(x)) ? "-" : Number(x).toFixed(2);
+const sg = x => (x==null||isNaN(x)) ? "-" : (x>=0?"+":"")+Number(x).toFixed(2);
+const cls = x => x>0 ? "pos" : x<0 ? "neg" : "";
+const cur = a => a==="live" ? "EUR" : "USD?";
+const fmtDur = s => s<3600 ? Math.round(s/60)+" Min" : (s/3600).toFixed(1)+" Std";
+const PER = {d1:"Heute", d2:"2 Tage", d3:"3 Tage", d4:"4 Tage", d5:"5 Tage", d6:"6 Tage", d7:"Woche (7 Tage)", w2:"2 Wochen", w3:"3 Wochen", month:"Monat", all:"Gesamt"};
+function pKey(t, p) {
+  const d = dayKey(t);
+  if (p==="day") return d;
+  if (p==="month") return d.slice(0,7);
+  const dt = new Date(d+"T00:00:00Z"); dt.setUTCDate(dt.getUTCDate()-((dt.getUTCDay()+6)%7)); return dt.toISOString().slice(0,10);
+}
+const NDAYS = {d1:1,d2:2,d3:3,d4:4,d5:5,d6:6,d7:7,w2:14,w3:21};
+const inPer = (t,p) => p==="all" ? true : NDAYS[p] ? dayKey(t) >= dayKey(now()-(NDAYS[p]-1)*86400) : pKey(t,p)===pKey(now(),p);
+const net = x => (x.profit||0)+(x.commission||0)+(x.swap||0);
+const grpOf = x => { if (x._g) return x._g; const m=/^itrex:(.*)$/i.exec(x.comment||""); return m?m[1].trim():null; };
+
+let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false};
+
+async function q(table, sel, f) {
+  let r = sb.from(table).select(sel); if (f) r = f(r);
+  const {data, error} = await r; if (error) throw new Error(table+": "+error.message); return data||[];
+}
+async function qall(table, sel, order, max, f) {
+  const out = [];
+  for (let from=0; from<max; from+=1000) {
+    let r = sb.from(table).select(sel); if (f) r = f(r);
+    const {data, error} = await r.order(order,{ascending:false}).range(from,from+999);
+    if (error) throw new Error(table+": "+error.message);
+    out.push(...(data||[])); if (!data || data.length<1000) break;
+  }
+  return out;
+}
+
+// ---------- Login + 2FA ----------
+$("go").onclick = async () => {
+  $("lerr").textContent = "";
+  const {error} = await sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
+  if (error) { $("lerr").textContent = "Login fehlgeschlagen"; return; }
+  start();
+};
+$("pw").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
+$("out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$("refresh").onclick = () => load();
+async function aalCheck() {
+  try { const {data} = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); S.aal2 = data && data.currentLevel==="aal2"; S.aalNext = data && data.nextLevel; } catch(e) { S.aal2 = false; }
+}
+async function start() {
+  const {data} = await sb.auth.getSession(); if (!data.session) return;
+  await aalCheck();
+  $("login").classList.add("hide"); $("mfa").classList.add("hide"); $("app").classList.remove("hide");
+  await load(); setInterval(load, 60000);
+}
+$("mfago").onclick = async () => {
+  $("merr").textContent = "";
+  try {
+    const {data:f} = await sb.auth.mfa.listFactors(); const t = (f.totp||[]).find(x=>x.status==="verified"); if (!t) throw new Error("Kein 2FA-Geraet eingerichtet (Sicherheit).");
+    const {error} = await sb.auth.mfa.challengeAndVerify({factorId:t.id, code:$("mfacode").value.trim()}); if (error) throw error;
+    await aalCheck(); $("mfa").classList.add("hide"); $("app").classList.remove("hide"); render();
+  } catch(e) { $("merr").textContent = "Code falsch oder nicht verfuegbar"; }
+};
+function askMfa() { $("app").classList.add("hide"); $("mfa").classList.remove("hide"); }
+
+// ---------- Navigation ----------
+document.querySelectorAll("nav button[data-p]").forEach(b => b.onclick = () => { S.page=b.dataset.p; render(); });
+$("persel").innerHTML = Object.entries(PER).map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); $("persel").onchange = () => { S.per=$("persel").value; render(); };
+document.querySelectorAll("#accseg button").forEach(b => b.onclick = () => { S.acc=b.dataset.a; render(); });
+const TITLES = {agent:"PC-Agent",home:"Uebersicht",groups:"Telegram-Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit"};
+
+// ---------- Laden ----------
+async function load() {
+  try {
+    const since = now() - 35*86400;
+    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast] = await Promise.all([
+      q("account_snap","ts,account,balance,equity,credit,margin_free,positions", r=>r.gte("ts",since).order("ts",{ascending:false}).limit(1500)),
+      qall("decisions","ts,account,group_name,side,lot,risk_pct,mode,verdict,reason,sl","ts",5000,r=>r.gte("ts",since)),
+      qall("deals","account,ticket,time,symbol,type,entry,volume,price,profit,commission,swap,position_id,comment","time",8000,r=>r.gte("time",since)),
+      q("positions","ts,account,ticket,symbol,type,volume,price_open,sl,tp,profit,comment", r=>r.order("ts",{ascending:false}).limit(200)),
+      q("log","ts,level,account,msg", r=>r.in("level",["WARN","ERROR"]).order("ts",{ascending:false}).limit(60)),
+      q("heartbeat","ts,account,ok,note", r=>r.order("ts",{ascending:false}).limit(80)),
+      qall("signals","ts,group_name","ts",3000,r=>r.gte("ts",since)),
+      q("copier_config","id,ts,key,data", r=>r.order("id",{ascending:false}).limit(200)).catch(()=>[]),
+      q("copier_events","ts,target,action,src_price,tgt_price,dev_pips,delay_s,ok,info", r=>r.order("ts",{ascending:false}).limit(50)).catch(()=>[]),
+      q("copier_pubkey","ts,fp", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
+      q("tg_dialogs","ts,tg_id,name,kind,members", r=>r.order("id",{ascending:false}).limit(1500)).catch(()=>[]),
+      q("agent_cmds","id,ts,kind,params,status,result,done_ts", r=>r.order("id",{ascending:false}).limit(15)).catch(()=>[]),
+      q("agent_status","ts,data", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
+    ]);
+    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,err:null};
+    S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
+    S.loadedAt = now();
+  } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
+  render();
+}
+
+// ---------- Berechnungen (nur belegte Zahlen) ----------
+function accStats(a) {
+  const D = S.D, snaps = D.snaps.filter(x=>x.account===a), last = snaps[0];
+  const hb = D.hb.find(x=>x.account===a), age = hb ? now()-hb.ts : null;
+  const posAll = D.pos.filter(x=>x.account===a), pts = posAll.length ? Math.max(...posAll.map(x=>x.ts)) : null;
+  const open = posAll.filter(x=>x.ts===pts);
+  const openFresh = pts!=null && now()-pts < 600;
+  const startDay = [...snaps].reverse().find(x=>dayKey(x.ts)===dayKey(now()));
+  const eqDay = last && startDay ? last.equity-startDay.equity : null;
+  const all = D.deals.filter(x=>x.account===a), byPos = {};
+  for (const x of all) if (x.entry===0 && /^itrex:/i.test(x.comment||"") && x.position_id) byPos[x.position_id] = x;
+  const entries = Object.values(byPos), exits = [];
+  for (const x of all) if (x.entry===1 && x.position_id && byPos[x.position_id]) { const e = byPos[x.position_id]; x._g = (/^itrex:(.*)$/i.exec(e.comment)||[])[1].trim(); x.dur = x.time - e.time; exits.push(x); }
+  const own = [...entries, ...exits];
+  return {a, last, age, hb, open, openFresh, openTs:pts, eqDay, own, exits, entries, snaps};
+}
+function periodNums(st, p) {
+  const ex = st.exits.filter(x=>inPer(x.time,p));
+  const en = st.entries.filter(x=>inPer(x.time,p));
+  const sent = S.D.dec.filter(x=>x.account===st.a && x.verdict==="GESENDET" && inPer(x.ts,p)).length;
+  const pl = ex.reduce((s,x)=>s+net(x),0), win = ex.filter(x=>net(x)>0).length;
+  // Luecke: mehr gesendete Orders als sichtbare Einstiegs-Deals
+  const gap = sent > en.length;
+  return {ex, en, sent, pl, win, n:ex.length, gap};
+}
+function statusOf(a) {
+  const st = accStats(a), sr = S.D.hb.find(x=>x.account==="status");
+  let n = {}; try { n = JSON.parse(sr.note||"{}"); } catch(e) {}
+  const ok = st.age!=null && st.age<300;
+  return {st, ok, stop:n.stop, liveSwitch:n.live_switch, mode:n.mode_live, srAge: sr ? now()-sr.ts : null};
+}
+
+// ---------- Banner ----------
+function banners() {
+  const D = S.D, out = [];
+  if (D.err) out.push(`<div class="banner bad"><b>Daten nicht ladbar:</b> ${esc(D.err)}. Angezeigte Werte koennen veraltet sein.</div>`);
+  for (const a of ["live","demo"]) {
+    const s = statusOf(a);
+    if (s.st.age==null) out.push(`<div class="banner warn"><b>${a.toUpperCase()}:</b> keine Herzschlag-Daten. Verbindung zum PC unbekannt.</div>`);
+    else if (!s.ok) out.push(`<div class="banner bad"><b>${a.toUpperCase()} Verbindung verloren:</b> letzter Herzschlag vor ${Math.round(s.st.age/60)} Min. Pruefen: PC an, Sync-Fenster, MT5.</div>`);
+    if (s.st.last && now()-s.st.last.ts>900) out.push(`<div class="banner warn"><b>${a.toUpperCase()}:</b> Kontostand ${Math.round((now()-s.st.last.ts)/60)} Min alt.</div>`);
+  }
+  const sS = statusOf("live"); if (sS.stop) out.push(`<div class="banner bad"><b>STOP aktiv:</b> keine neuen Orders.</div>`);
+  const errs = D.logs.filter(x=>x.level==="ERROR" && now()-x.ts<3600).length;
+  if (errs) out.push(`<div class="banner warn">${errs} Fehlermeldung(en) in der letzten Stunde (Protokoll).</div>`);
+  if (!S.aal2) out.push(`<div class="banner warn">Nur Ansicht. Zum Aendern von Einstellungen: Sicherheit, 2-Faktor-Code bestaetigen.</div>`);
+  $("banners").innerHTML = out.join("");
+}
+
+// ---------- Seiten ----------
+function accCard(a, hideM) {
+  const st = accStats(a), s = statusOf(a), P = periodNums(st, S.per), L = st.last;
+  const conn = s.ok ? `<span class="pill"><i class="dot" style="background:var(--ok)"></i>verbunden</span>` : `<span class="pill"><i class="dot" style="background:var(--bad)"></i>${st.age==null?"keine Daten":"still seit "+Math.round(st.age/60)+" Min"}</span>`;
+  const mode = a==="live" ? `<span class="pill">live_switch: ${s.liveSwitch?"an":"aus"}</span>` : `<span class="pill">Demo</span>`;
+  const gapNote = P.gap ? `<div class="note warn">Luecke: ${P.sent} gesendete Orders, aber nur ${P.en.length} Einstiegs-Deals in der Historie. Realisiert ist unvollstaendig.</div>` : "";
+  const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
+  const rows = st.open.map(x=>`<tr><td>${esc(grpOf(x)||x.comment||"-")}</td><td>${x.type===0?"BUY":"SELL"}</td><td class="r">${x.volume}</td><td class="r">${x.price_open}</td><td class="r">${x.sl||"-"}</td><td class="r">${x.tp||"-"}</td><td class="r ${cls(x.profit)}">${sg(x.profit)}</td></tr>`).join("");
+  return `<div class="card ${a} ${hideM?"hidem":""}" data-acc="${a}">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${a==="live"?"LIVE":"DEMO"}</h2><span>${conn} ${mode}</span></div>
+   <div class="kpis">
+    <div class="kpi"><b>${L?n2(L.equity):"-"}</b><span>Equity ${L?"("+fmtT(L.ts)+")":""}</span></div>
+    <div class="kpi"><b>${L?n2(L.balance):"-"}</b><span>Balance${L&&L.credit?" · Bonus "+n2(L.credit):""}</span></div>
+    <div class="kpi"><b class="${cls(P.pl)}">${P.gap&&!P.n?"n/v":sg(P.pl)}</b><span>Realisiert ${PER[S.per]} (${P.n} Trades${P.n?", "+Math.round(100*P.win/P.n)+"% Treffer":""})</span></div>
+    <div class="kpi"><b class="${cls(S.per==="d1"?st.eqDay:fl)}">${S.per==="d1"?sg(st.eqDay):sg(fl)}</b><span>${S.per==="d1"?"Equity-Aenderung heute":"Schwebend ("+(st.open.length)+" offen)"}</span></div>
+   </div>${gapNote}
+   <h2>Laufende Trades ${st.openTs?`<span class="tag">Stand ${fmtT(st.openTs)}${st.openFresh?"":" · veraltet"}</span>`:""}</h2>
+   ${rows?`<table><tr><th>Gruppe</th><th>Typ</th><th class="r">Lot</th><th class="r">Entry</th><th class="r">SL</th><th class="r">TP</th><th class="r">P/L</th></tr>${rows}</table>`:`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
+   ${spark(st.snaps)}
+  </div>`;
+}
+function spark(snaps) {
+  const s = [...snaps].reverse().filter(x=>now()-x.ts<7*86400); if (s.length<2) return `<h2 style="margin-top:10px">Equity 7 Tage</h2><div class="note">keine Daten</div>`;
+  const step = Math.max(1,Math.floor(s.length/200)), p = s.filter((_,i)=>i%step===0), ys = p.map(x=>x.equity), mn = Math.min(...ys), mx = Math.max(...ys), rg = (mx-mn)||1;
+  const pts = p.map((x,i)=>`${(i/(p.length-1))*600},${80-((x.equity-mn)/rg)*70}`).join(" ");
+  return `<h2 style="margin-top:10px">Equity 7 Tage</h2><svg class="ch" viewBox="0 0 600 85" preserveAspectRatio="none"><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${pts}"/></svg><div class="note">Min ${n2(mn)} · Max ${n2(mx)}</div>`;
+}
+function pHome() {
+  const m = window.matchMedia("(max-width:860px)").matches;
+  return `<div class="cols">${accCard("live", m && S.acc!=="live")}${accCard("demo", m && S.acc!=="demo")}</div>` + groupAnalysis(S.acc, true);
+}
+function groupStats(a) {
+  const D = S.D, st = accStats(a), g = {};
+  const G = n => g[n] = g[n] || {n, sig:0, sent:0, rej:0, err:0, p:{}};
+  for (const x of D.sigs.filter(x=>inPer(x.ts,S.per))) G(x.group_name).sig++;
+  for (const x of D.dec.filter(x=>x.account===a && inPer(x.ts,S.per))) { const o=G(x.group_name); if (x.verdict==="GESENDET") o.sent++; else if (x.verdict==="ABGELEHNT") o.rej++; else if (x.verdict==="FEHLER") o.err++; }
+  const rows = {};
+  for (const p of Object.keys(PER)) for (const x of st.exits.filter(x=>inPer(x.time,p))) { const o=G(grpOf(x)); o.p[p]=o.p[p]||{n:0,w:0,pl:0,d:0}; o.p[p].n++; o.p[p].d+=x.dur||0; if (net(x)>0) o.p[p].w++; o.p[p].pl+=net(x); }
+  for (const n of Object.keys(S.cfg.groups||{})) G(n);
+  return g;
+}
+const PCOLS = [["d1","Heute"],["d2","2 T"],["d3","3 T"],["d7","Woche"],["w2","2 Wo"],["w3","3 Wo"],["month","Monat"],["all","Gesamt"]];
+function groupAnalysis(a, short) {
+  const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p.all?.pl||0)-(g[x].p.all?.pl||0));
+  const P = periodNums(accStats(a), S.per);
+  const body = names.map(n=>{ const o=g[n], p=o.p[S.per];
+    return `<tr><td>${esc(n)}</td><td class="r ${cls(p?.pl)}"><b>${p?sg(p.pl):"-"}</b></td>${PCOLS.map(([k])=>`<td class="r ${cls(o.p[k]?.pl)}">${o.p[k]?sg(o.p[k].pl):"-"}</td>`).join("")}<td class="r">${p&&p.n?Math.round(100*p.w/p.n)+"% ("+p.n+")":"-"}</td><td class="r">${p&&p.n?fmtDur(p.d/p.n):"-"}</td><td class="r">${o.sig}</td><td class="r">${o.sent}/${o.rej}</td></tr>`; }).join("");
+  return `<div class="card"><h2>Analyse je Gruppe (${a.toUpperCase()})</h2>
+   ${P.gap?`<div class="note warn">Luecke in der Deal-Historie: Zahlen koennen zu niedrig sein.</div>`:""}
+   <table><tr><th>Gruppe</th><th class="r">Auswahl: ${PER[S.per]}</th>${PCOLS.map(([k,l])=>`<th class="r">Netto ${l}</th>`).join("")}<th class="r">Treffer (n, ${PER[S.per]})</th><th class="r">Ø Dauer</th><th class="r">Signale</th><th class="r">Gesendet/Abgel.</th></tr>${body||`<tr><td colspan="14" class="note">Keine Daten.</td></tr>`}</table>
+   <div class="note">Ausstiege werden ueber die Positions-ID dem Einstieg und damit der Gruppe zugeordnet. Zeitraum links oben waehlbar (Tage 1 bis 6, Woche, 2/3 Wochen, Monat, Gesamt = alle geladenen Deals, 35 Tage). Tage zaehlen rueckwaerts inkl. heute, Monat = laufender Kalendermonat. Trefferquote mit n&lt;30 hat kaum Aussagekraft.</div></div>`;
+}
+function dayMatrix(a) {
+  const st = accStats(a), R = S.range = S.range || {from: dayKey(now()-13*86400), to: dayKey(now())};
+  const keys = []; for (let t = Date.parse(R.to+"T12:00:00Z"); t >= Date.parse(R.from+"T12:00:00Z") && keys.length<120; t -= 86400000) keys.push(new Date(t).toISOString().slice(0,10));
+  const g = {}; for (const x of st.exits) { const k=dayKey(x.time); if (!keys.includes(k)) continue; const n=grpOf(x); g[n]=g[n]||{}; g[n][k]=(g[n][k]||0)+net(x); }
+  for (const n of Object.keys(S.cfg.groups||{})) g[n]=g[n]||{};
+  const names = Object.keys(g).sort(), tot = k => names.reduce((s,n)=>s+(g[n][k]||0),0);
+  const sum = names.reduce((s,n)=>s+keys.reduce((t,k)=>t+(g[n][k]||0),0),0);
+  return `<div class="card"><h2>Einzelne Tage (${a.toUpperCase()})</h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><label class="note">von</label><input type="date" id="rfrom" value="${R.from}"><label class="note">bis</label><input type="date" id="rto" value="${R.to}">
+   <button class="sec" data-rq="7">7 T</button><button class="sec" data-rq="14">14 T</button><button class="sec" data-rq="30">30 T</button></div>
+   <table><tr><th>Tag</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">Gesamt</th></tr>
+   ${keys.map(k=>`<tr><td>${k}</td>${names.map(n=>`<td class="r ${cls(g[n][k])}">${g[n][k]==null?"-":sg(g[n][k])}</td>`).join("")}<td class="r ${cls(tot(k))}"><b>${keys.length&&names.some(n=>g[n][k]!=null)?sg(tot(k)):"-"}</b></td></tr>`).join("")}
+   <tr><td><b>Summe</b></td>${names.map(n=>{const s=keys.reduce((t,k)=>t+(g[n][k]||0),0);return `<td class="r ${cls(s)}"><b>${sg(s)}</b></td>`}).join("")}<td class="r ${cls(sum)}"><b>${sg(sum)}</b></td></tr></table>
+   <div class="note">"-" = kein abgeschlossener Trade an dem Tag. Geladen werden die letzten 35 Tage.</div></div>`;
+}
+function bindRange() {
+  if (!$("rfrom")) return;
+  const set = (f,t) => { S.range = {from:f, to:t}; render(); };
+  $("rfrom").onchange = () => set($("rfrom").value, $("rto").value);
+  $("rto").onchange = () => set($("rfrom").value, $("rto").value);
+  document.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => set(dayKey(now()-(parseInt(b.dataset.rq)-1)*86400), dayKey(now())));
+}
+function pAnalysis() {
+  const a = S.acc, st = accStats(a), days = {};
+  for (const x of st.exits) { const k=dayKey(x.time); days[k]=days[k]||{n:0,s:0}; days[k].n++; days[k].s+=net(x); }
+  const dk = Object.keys(days).sort().reverse().slice(0,14);
+  const dec = S.D.dec.filter(x=>x.account===a).slice(0,40);
+  return groupAnalysis(a) + dayMatrix(a) + `<div class="card"><h2>Tage (${a.toUpperCase()})</h2><table><tr><th>Tag</th><th class="r">Trades</th><th class="r">Netto</th></tr>${dk.map(k=>`<tr><td>${k}</td><td class="r">${days[k].n}</td><td class="r ${cls(days[k].s)}">${sg(days[k].s)}</td></tr>`).join("")||`<tr><td colspan=3 class="note">Keine Deals in der Historie.</td></tr>`}</table></div>
+  <div class="card"><h2>Letzte Entscheidungen</h2><table><tr><th>Zeit</th><th>Gruppe</th><th>Seite</th><th class="r">Lot</th><th>Ergebnis</th><th>Grund</th></tr>${dec.map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.group_name)}</td><td>${esc(x.side)}</td><td class="r">${n2(x.lot)}</td><td class="${esc(x.verdict)}">${esc(x.verdict)}</td><td class="mut">${esc(x.reason)}</td></tr>`).join("")}</table></div>
+  <div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}</div>`;
+}
+function advice(a) {
+  const st = accStats(a), ex = st.exits, n = ex.length, out = [];
+  if (n<30) out.push(`Stichprobe n=${n} (&lt;30): noch keine belastbare Bewertung.`);
+  const g = groupStats(a); 
+  for (const k of Object.keys(g)) { const m = st.exits.filter(x=>grpOf(x)===k); if (m.length>=10) { const w=m.filter(x=>net(x)>0).length/m.length, pl=m.reduce((s,x)=>s+net(x),0); out.push(`${esc(k)}: ${m.length} Trades, ${Math.round(100*w)}% Treffer, Netto ${sg(pl)}${pl<0?" (negativ: Gruppe pausieren pruefen)":""}.`); } }
+  const pn = periodNums(st,"month"); if (pn.gap) out.push("Deal-Historie hat Luecken: keine Bewertung auf dieser Basis.");
+  return out.length ? "<ul>"+out.map(x=>`<li>${x}</li>`).join("")+"</ul>" : `<div class="note">Keine Hinweise.</div>`;
+}
+
+function tgCard() {
+  const cfg = S.cfg.group_assign || {}, ed = S.edit.assign || cfg, pol = S.edit.policy || S.cfg.group_policy || {demo_wait_days:7};
+  const seen = {}, list = []; for (const d of S.D.tg) if (!seen[d.tg_id]) { seen[d.tg_id]=1; list.push(d); }
+  const known = new Set(Object.keys(S.cfg.groups||{}).map(x=>x.toLowerCase()));
+  const f = (S.tgq||"").toLowerCase(), upd = S.D.tg.length ? Math.max(...S.D.tg.map(x=>x.ts)) : null;
+  const rows = list.filter(d=>!f||d.name.toLowerCase().includes(f)).slice(0,60).map(d=>{
+    const as = ed[d.tg_id], active = known.has(d.name.toLowerCase());
+    const st = as ? (as.target==="live" ? `<span class="pill">Live beantragt</span>` : `<span class="pill">Demo</span>`) : active ? `<span class="pill">aktiv</span>` : `<span class="tag">nicht hinzugefuegt</span>`;
+    return `<tr><td>${esc(d.name)}</td><td>${esc(d.kind||"")}</td><td class="r">${d.members??"-"}</td><td>${st}</td><td>${as?`<button class="sec" data-rm="${d.tg_id}">Entfernen</button>`:`<button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="demo">Demo</button> <button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="live">Live</button>`}</td></tr>`; }).join("");
+  return `<div class="card"><h2>Telegram-Gruppen hinzufuegen</h2>
+   ${list.length?`<div class="note">Liste vom PC, Stand ${fmtT(upd)}. Nur Name, ID, Typ.</div>`:`<div class="banner warn">Noch keine Gruppenliste vom PC. Sie kommt mit dem PC-Teil S4 (liest Arments Telegram-Gruppen, keine Nachrichten).</div>`}
+   <input id="tgq" placeholder="Gruppe suchen" value="${esc(S.tgq||"")}" style="width:100%;margin:8px 0">
+   <table><tr><th>Gruppe</th><th>Typ</th><th class="r">Mitglieder</th><th>Status</th><th>Hinzufuegen als</th></tr>${rows||`<tr><td colspan=5 class="note">Keine Treffer.</td></tr>`}</table>
+   <h3 style="margin-top:12px">Live-Schalten</h3>
+   <div class="note">Ein Live-Antrag wird am PC erst wirksam, wenn Arment dort lokal bestaetigt UND die Demo-Wartezeit erfuellt ist. Lot-Cap und harte Limits gelten fuer neue Gruppen automatisch.</div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><label class="note">Demo-Wartezeit (Tage)</label><input type="number" id="waitd" min="0" max="60" value="${pol.demo_wait_days}">
+   <span id="waitw" class="warn">${pol.demo_wait_days==0?"Achtung: 0 Tage = Gruppe ohne Demo-Test live.":""}</span></div>
+   <div style="margin-top:10px"><button class="pri" id="saveas" ${S.aal2?"":"disabled"}>Speichern (2-Faktor)</button> <span id="amsg" class="note"></span></div></div>`;
+}
+function bindTg() {
+  if (!$("tgq")) return;
+  $("tgq").oninput = () => { S.tgq = $("tgq").value; const p=$("tgq").selectionStart; render(); $("tgq").focus(); $("tgq").setSelectionRange(p,p); };
+  const ed = () => (S.edit.assign = S.edit.assign || JSON.parse(JSON.stringify(S.cfg.group_assign||{})));
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { ed()[b.dataset.add] = {name:b.dataset.n, target:b.dataset.t, ts:now()}; render(); });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { delete ed()[b.dataset.rm]; render(); });
+  $("waitd").onchange = () => { S.edit.policy = {demo_wait_days: Math.max(0, parseInt($("waitd").value)||0)}; render(); };
+  $("saveas").onclick = async () => {
+    try {
+      if (S.edit.assign) { const r = await sb.from("copier_config").insert({key:"group_assign", data:S.edit.assign}); if (r.error) throw r.error; }
+      if (S.edit.policy) { const r = await sb.from("copier_config").insert({key:"group_policy", data:S.edit.policy}); if (r.error) throw r.error; }
+      if (!S.edit.assign && !S.edit.policy) { $("amsg").textContent = "Keine Aenderung."; return; }
+      S.edit.assign = S.edit.policy = null; $("amsg").innerHTML = `<span class="pos">Gespeichert. Live-Antraege warten auf lokale Bestaetigung am PC.</span>`; load();
+    } catch(e) { $("amsg").innerHTML = `<span class="neg">Nicht gespeichert: ${esc(e.message||e)}</span>`; }
+  };
+}
+function pGroups() {
+  const g = groupStats(S.acc), cfg = S.cfg.groups || {}, hb = statusOf(S.acc);
+  const names = [...new Set([...Object.keys(g), ...Object.keys(cfg)])].sort();
+  const lastSig = n => { const x = S.D.sigs.find(y=>y.group_name===n); return x ? fmtT(x.ts) : "-"; };
+  const rows = names.map(n=>{ const c = S.edit.groups?.[n] ?? cfg[n] ?? {enabled:true,risk_pct:null};
+    return `<tr><td>${esc(n)}</td><td><span class="pill"><i class="dot" style="background:${hb.ok?"var(--ok)":"var(--bad)"}"></i>${hb.ok?"Verbindung online":"offline"}</span></td><td>${lastSig(n)}</td><td class="r">${g[n]?.sig||0}</td>
+    <td><input type="checkbox" data-g="${esc(n)}" data-f="enabled" ${c.enabled!==false?"checked":""}></td>
+    <td><button class="sec" data-gs="${esc(n)}" data-d="-0.1">-</button> <input type="number" step="0.1" min="0.1" max="2" style="width:70px" data-g="${esc(n)}" data-f="risk_pct" value="${c.risk_pct??""}" placeholder="Std"> <button class="sec" data-gs="${esc(n)}" data-d="0.1">+</button></td></tr>`; }).join("");
+  const sigs = S.D.sigs.slice(0,25), sl = sigs.map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.group_name)}</td></tr>`).join("");
+  return `<div class="card"><h2>Gruppen verwalten</h2>
+   <div class="note" style="margin-bottom:8px">Pausieren und Risiko je Gruppe gelten fuer neue Signale. Harte Obergrenzen (1 % Risiko, Lot-Cap, Tagesstopp) bleiben lokal am PC und lassen sich hier nicht umgehen.</div>
+   <table><tr><th>Gruppe</th><th>Status</th><th>Letztes Signal</th><th class="r">Signale (${PER[S.per]})</th><th>Aktiv</th><th>Risiko % je Trade</th></tr>${rows||`<tr><td colspan=6 class="note">Keine Gruppen.</td></tr>`}</table>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="newg" placeholder="Gruppe hinzufuegen (Name wie im Telegram-Client)"><button class="sec" id="addg">Hinzufuegen</button><span class="grow"></span><button class="pri" id="saveg" ${S.aal2?"":"disabled"}>Speichern</button></div>
+   <div class="note">Entfernen = Aktiv aus (Eintrag bleibt als Verlauf). Speichern braucht 2-Faktor-Freigabe. ${S.aal2?"":"Aktuell nicht freigegeben."}</div><div id="gmsg" class="note"></div></div>
+   ${tgCard()}<div class="card"><h2>Empfangene Signale (je Gruppe)</h2><table><tr><th>Zeit</th><th>Gruppe</th></tr>${sl||`<tr><td colspan=2 class="note">Keine Signale.</td></tr>`}</table></div>`;
+}
+function bindGroups() {
+  const ed = () => (S.edit.groups = S.edit.groups || JSON.parse(JSON.stringify(S.cfg.groups||{})));
+  document.querySelectorAll("[data-g]").forEach(el => el.onchange = () => { const e=ed(); const n=el.dataset.g; e[n]=e[n]||{enabled:true,risk_pct:null}; if (el.dataset.f==="enabled") e[n].enabled=el.checked; else e[n].risk_pct = el.value===""?null:Math.min(2,Math.max(0.1,parseFloat(el.value))); });
+  document.querySelectorAll("[data-gs]").forEach(el => el.onclick = () => { const e=ed(), n=el.dataset.gs; e[n]=e[n]||{enabled:true,risk_pct:null}; e[n].risk_pct = Math.round(Math.min(2,Math.max(0.1,(e[n].risk_pct??1)+parseFloat(el.dataset.d)))*10)/10; render(); });
+  if ($("addg")) $("addg").onclick = () => { const n=$("newg").value.trim(); if (!n) return; const e=ed(); e[n]=e[n]||{enabled:true,risk_pct:null}; render(); };
+  if ($("saveg")) $("saveg").onclick = async () => {
+    if (!S.edit.groups) { $("gmsg").textContent="Keine Aenderung."; return; }
+    const {error} = await sb.from("copier_config").insert({key:"groups", data:S.edit.groups});
+    if (error) { $("gmsg").innerHTML = `<span class="neg">Nicht gespeichert: ${esc(error.message)}</span>`; return; }
+    S.edit.groups = null; $("gmsg").innerHTML = `<span class="pos">Gespeichert. Der PC uebernimmt es beim naechsten Abruf, lokale Limits gelten weiter.</span>`; load();
+  };
+}
+function pCopier() {
+  const c = S.cfg.copier || {source:null, targets:[]}, e = S.edit.copier || c, pub = S.D.pub[0];
+  const ev = S.D.ev.slice(0,20);
+  const field = (id,l,v,ph="") => `<div class="field"><label>${l}</label><input id="${id}" value="${esc(v||"")}" placeholder="${ph}"></div>`;
+  const tgt = (e.targets||[]).map((t,i)=>`<tr><td>${esc(t.name)}</td><td>${esc(t.broker||"")} / ${esc(t.server||"")}</td><td>${esc(t.login||"")}</td><td class="r">${t.max_lot??"-"}</td><td>${t.enabled===false?"aus":"an"}</td></tr>`).join("");
+  return `<div class="card"><h2>Copier: Quelle und Ziele</h2>
+   <div class="banner ${pub?"ok":"warn"}">${pub?`Schluessel des PCs vorhanden (Fingerabdruck ${esc((pub.fp||"").slice(0,16))}). Passwoerter werden hier im Browser verschluesselt, nur der PC kann sie lesen.`:"Der PC hat noch keinen Schluessel veroeffentlicht. Ohne ihn werden keine Passwoerter angenommen. Dieser Schritt kommt mit dem PC-Teil (Schritt S4)."}</div>
+   <div class="grid2"><div><h3>Hauptkonto (Quelle)</h3>${field("s_name","Name",e.source?.name,"Freund")}${field("s_broker","Broker",e.source?.broker)}${field("s_server","Server",e.source?.server)}${field("s_login","Login (Nummer)",e.source?.login)}
+   <div class="field"><label>Passwort (Investor-Passwort reicht, nur lesen)</label><input id="s_pw" type="password" autocomplete="off" ${pub&&S.aal2?"":"disabled"}></div></div>
+   <div><h3>Zielkonto hinzufuegen (2 bis 3)</h3>${field("t_name","Name",null,"Ziel 1")}${field("t_broker","Broker")}${field("t_server","Server")}${field("t_login","Login (Nummer)")}${field("t_lot","Max Lot je Order",null,"0.01")}
+   <div class="field"><label>Passwort</label><input id="t_pw" type="password" autocomplete="off" ${pub&&S.aal2?"":"disabled"}></div><button class="sec" id="addt">Ziel in Liste</button></div></div>
+   <h3>Ziele</h3><table><tr><th>Name</th><th>Broker / Server</th><th>Login</th><th class="r">Max Lot</th><th>Status</th></tr>${tgt||`<tr><td colspan=5 class="note">Noch keine Ziele.</td></tr>`}</table>
+   <div style="margin-top:10px"><button class="pri" id="savec" ${S.aal2&&pub?"":"disabled"}>Speichern (verschluesselt)</button> <span id="cmsg" class="note"></span></div>
+   <div class="note">Kopiert 1:1: Eroeffnen, Schliessen, SL, TP. Max. Abweichung 3 Pips (0,30 USD), danach wird nicht eroeffnet. Der Copier startet AUS und im Testlauf, Freigabe lokal am PC.</div></div>
+   <div class="card"><h2>Kopier-Ereignisse</h2><table><tr><th>Zeit</th><th>Ziel</th><th>Aktion</th><th class="r">Quelle</th><th class="r">Ziel</th><th class="r">Abw. Pips</th><th class="r">Verzoeg. s</th><th>OK</th></tr>${ev.map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.target)}</td><td>${esc(x.action)}</td><td class="r">${n2(x.src_price)}</td><td class="r">${n2(x.tgt_price)}</td><td class="r ${x.dev_pips>3?"neg":""}">${n2(x.dev_pips)}</td><td class="r">${n2(x.delay_s)}</td><td>${x.ok?"ja":"nein"}</td></tr>`).join("")||`<tr><td colspan=8 class="note">Noch keine Ereignisse (Copier ist aus).</td></tr>`}</table></div>`;
+}
+async function encrypt(pem, txt) {
+  const b = atob(pem.replace(/-----[^-]+-----|\s/g,"")), buf = Uint8Array.from(b, c=>c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("spki", buf, {name:"RSA-OAEP", hash:"SHA-256"}, false, ["encrypt"]);
+  const ct = await crypto.subtle.encrypt({name:"RSA-OAEP"}, key, new TextEncoder().encode(txt));
+  return btoa(String.fromCharCode(...new Uint8Array(ct)));
+}
+function bindCopier() {
+  if (!$("addt")) return;
+  const base = () => (S.edit.copier = S.edit.copier || JSON.parse(JSON.stringify(S.cfg.copier||{source:null,targets:[]})));
+  const rd = () => ({name:$("s_name").value.trim(), broker:$("s_broker").value.trim(), server:$("s_server").value.trim(), login:$("s_login").value.trim()});
+  $("addt").onclick = () => { const e=base(); const s=rd(); if (s.name||s.login) e.source=s; const n=$("t_name").value.trim(); if (n) { e.targets=e.targets||[]; e.targets.push({name:n,broker:$("t_broker").value.trim(),server:$("t_server").value.trim(),login:$("t_login").value.trim(),max_lot:parseFloat($("t_lot").value)||0.01,enabled:true}); } window.__pw = {s:$("s_pw").value, t:$("t_pw").value, tn:n}; render(); };
+  $("savec").onclick = async () => {
+    const e = base(), pub = S.D.pub[0]; $("cmsg").textContent = "";
+    try {
+      const pk = await q("copier_pubkey","pem,fp", r=>r.order("id",{ascending:false}).limit(1)); if (!pk[0]) throw new Error("kein PC-Schluessel");
+      const s = rd(); if (s.name||s.login) e.source = s;
+      let r = await sb.from("copier_config").insert({key:"copier", data:e}); if (r.error) throw r.error;
+      const pw = window.__pw||{};
+      if (pw.s && e.source) { r = await sb.from("copier_secrets").insert({key:"pw:"+e.source.name, cipher: await encrypt(pk[0].pem, pw.s)}); if (r.error) throw r.error; }
+      if (pw.t && pw.tn) { r = await sb.from("copier_secrets").insert({key:"pw:"+pw.tn, cipher: await encrypt(pk[0].pem, pw.t)}); if (r.error) throw r.error; }
+      window.__pw = null; S.edit.copier = null; $("cmsg").innerHTML = `<span class="pos">Gespeichert, Passwoerter verschluesselt.</span>`; load();
+    } catch(err) { $("cmsg").innerHTML = `<span class="neg">Nicht gespeichert: ${esc(err.message||err)}</span>`; }
+  };
+}
+
+function pAgent() {
+  const s = S.D.ast[0], age = s ? now()-s.ts : null, on = age!=null && age<180;
+  const btn = (k,l,p) => `<button class="sec" data-ac="${k}" data-p='${esc(JSON.stringify(p||{}))}' ${S.aal2?"":"disabled"}>${l}</button>`;
+  const rows = S.D.acmd.map(c=>`<tr><td>${c.id}</td><td>${fmtT(c.ts)}</td><td>${esc(c.kind)}</td><td>${esc(c.status)}</td><td class="mut" style="white-space:pre-wrap;max-width:520px">${esc((c.result||"").slice(0,600))}</td></tr>`).join("");
+  return `<div class="card"><h2>PC-Agent</h2>
+   <div class="banner ${on?"ok":"warn"}">${s?(on?"Agent online, Version "+esc(s.data.agent)+" (Herzschlag vor "+Math.round(age)+" s)":"Agent still seit "+Math.round(age/60)+" Min"):"Noch kein Agent gemeldet. Er kommt mit Schritt 26 (nur Lesen)."}</div>
+   <div class="note" style="margin-bottom:8px">Feste Befehle, nur Lesen: kein Shell-Zugriff, keine Orders. Senden braucht 2-Faktor. Der Agent holt Befehle selbst ab (alle 10 s) und antwortet.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${btn("ping","Ping")}${btn("status","Status")}${btn("hashes","Datei-Pruefsummen")}${btn("tail_log","Sync-Log (80 Zeilen)",{file:"sync.log",lines:80})}${btn("run_tests","Tests laufen lassen")}</div>
+   <div id="acmsg" class="note" style="margin-top:6px"></div></div>
+   <div class="card"><h2>Befehle und Antworten</h2><table><tr><th>ID</th><th>Zeit</th><th>Befehl</th><th>Status</th><th>Antwort</th></tr>${rows||`<tr><td colspan=5 class="note">Noch keine.</td></tr>`}</table></div>`;
+}
+function bindAgent() {
+  document.querySelectorAll("[data-ac]").forEach(b => b.onclick = async () => {
+    const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+    const {error} = await sb.from("agent_cmds").insert({ts:now(), kind:b.dataset.ac, params:JSON.parse(b.dataset.p||"{}"), nonce});
+    $("acmsg").innerHTML = error ? `<span class="neg">Nicht gesendet: ${esc(error.message)}</span>` : `<span class="pos">Gesendet. Antwort erscheint unten (Aktualisieren).</span>`;
+    if (!error) setTimeout(load, 15000);
+  });
+}
+function pLog() {
+  const D = S.D;
+  return `<div class="card"><h2>Verbindung</h2><table><tr><th>Konto</th><th>Herzschlag</th><th>Kontostand</th><th>Positionen</th></tr>${["live","demo"].map(a=>{const st=accStats(a);return `<tr><td>${a}</td><td>${st.age==null?"-":Math.round(st.age/60)+" Min her"}</td><td>${st.last?fmtT(st.last.ts):"-"}</td><td>${st.openTs?fmtT(st.openTs):"-"}</td></tr>`}).join("")}</table></div>
+  <div class="card"><h2>Warnungen und Fehler</h2><table><tr><th>Zeit</th><th>Stufe</th><th>Konto</th><th>Meldung</th></tr>${D.logs.slice(0,40).map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.level)}</td><td>${esc(x.account)}</td><td class="mut" style="white-space:normal">${esc(x.msg)}</td></tr>`).join("")||`<tr><td colspan=4 class="note">Keine.</td></tr>`}</table></div>`;
+}
+function pSec() {
+  return `<div class="card"><h2>2-Faktor (Authenticator-App)</h2><div id="secbody" class="note">Status wird geladen ...</div></div>
+  <div class="card"><h2>STOP</h2><button class="danger" disabled>STOP senden</button><div class="note">Bleibt aus, bis der Geraetetest (Schritt 9) erfolgt ist. Bis dahin: Telegram STOP oder notaus.bat am PC.</div></div>`;
+}
+async function bindSec() {
+  const el = $("secbody"); if (!el) return;
+  try {
+    const {data} = await sb.auth.mfa.listFactors(), t = (data.totp||[]).find(x=>x.status==="verified");
+    if (t) { el.innerHTML = `Eingerichtet. Status: <b class="${S.aal2?"pos":"warn"}">${S.aal2?"freigegeben (aal2)":"nicht freigegeben"}</b><br>${S.aal2?"":`<button class="pri" id="mfaask" style="margin-top:8px">Code eingeben</button>`}`; if ($("mfaask")) $("mfaask").onclick = askMfa; return; }
+    el.innerHTML = `Noch nicht eingerichtet. <button class="pri" id="enr">Einrichten</button><div id="enrbox"></div>`;
+    $("enr").onclick = async () => {
+      const {data:d, error} = await sb.auth.mfa.enroll({factorType:"totp"}); if (error) { $("enrbox").innerHTML=`<span class="neg">${esc(error.message)}</span>`; return; }
+      $("enrbox").innerHTML = `<p>QR-Code mit der Authenticator-App scannen:</p><img src="${d.totp.qr_code}" width="180" alt="QR"><p class="note">Oder Schluessel: ${esc(d.totp.secret)}</p><input id="ecode" inputmode="numeric" maxlength="6" placeholder="Code"> <button class="pri" id="ever">Bestaetigen</button><div id="eerr" class="neg"></div>`;
+      $("ever").onclick = async () => { const r = await sb.auth.mfa.challengeAndVerify({factorId:d.id, code:$("ecode").value.trim()}); if (r.error) { $("eerr").textContent="Code falsch"; return; } await aalCheck(); render(); };
+    };
+  } catch(e) { el.textContent = "2-Faktor nicht verfuegbar: "+e.message; }
+}
+
+function render() {
+  if (!S.D) return;
+  document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.toggle("on", b.dataset.p===S.page));
+  $("persel").value = S.per;
+  document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===S.acc));
+  $("title").textContent = TITLES[S.page];
+  $("stamp").textContent = S.loadedAt ? "Stand "+fmtT(S.loadedAt) : "";
+  banners();
+  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec};
+  for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
+  document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
+  if (S.page==="analysis") bindRange(); if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
+}
+window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
+sb.auth.getSession().then(({data}) => { if (data.session) start(); });
+
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+</body></html>
