@@ -135,7 +135,7 @@ const inPer = (t,p) => p==="all" ? true : NDAYS[p] ? dayKey(t) >= dayKey(now()-(
 const net = x => (x.profit||0)+(x.commission||0)+(x.swap||0);
 const grpOf = x => { if (x._g) return x._g; const m=/^itrex:(.*)$/i.exec(x.comment||""); return m?m[1].trim():null; };
 
-const NOTSTOPP_AKTIV = false; // erst nach Geraetetest (Schritt 9) auf true
+const NOTSTOPP_AKTIV = true; // erst nach Geraetetest (Schritt 9) auf true
 let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false};
 
 async function q(table, sel, f) {
