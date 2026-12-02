@@ -124,6 +124,7 @@ const TZ = "Europe/Berlin";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const now = () => Math.floor(Date.now()/1000);
 const fmtT = t => t ? new Date(t*1000).toLocaleString("de-DE",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+const fmtTs = t => t ? new Date(t*1000).toLocaleString("de-DE",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "";
 const dayKey = t => new Date(t*1000).toLocaleDateString("sv-SE",{timeZone:TZ});
 const n2 = x => (x==null||isNaN(x)) ? "-" : Number(x).toFixed(2);
 const sg = x => (x==null||isNaN(x)) ? "-" : (x>=0?"+":"")+Number(x).toFixed(2);
@@ -180,6 +181,15 @@ $("npwgo").onclick = async () => {
   history.replaceState(null,"",location.pathname); location.reload();
 };
 $("refresh").onclick = () => load();
+// Auto-Aktualisierung: alle 20 s, nur wenn die Seite sichtbar ist (PC schreibt ca. alle 60 s neue Daten).
+setInterval(() => { if (!document.hidden) load(); }, 20000);
+// Runterziehen zum Aktualisieren (Handy)
+let _pullY = null;
+window.addEventListener("touchstart", e => { _pullY = (window.scrollY === 0) ? e.touches[0].clientY : null; }, {passive:true});
+window.addEventListener("touchmove", e => {
+  if (_pullY == null || S.loading) return;
+  if (window.scrollY === 0 && e.touches[0].clientY - _pullY > 70) { _pullY = null; load(); }
+}, {passive:true});
 async function aalCheck() {
   try { const {data} = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); S.aal2 = data && data.currentLevel==="aal2"; S.aalNext = data && data.nextLevel; } catch(e) { S.aal2 = false; }
 }
@@ -209,6 +219,8 @@ const SUB = {agent:1,log:1,sec:1};
 
 // ---------- Laden ----------
 async function load() {
+  if (S.loading) return; S.loading = true;
+  try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
     const since = now() - 35*86400;
     const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast] = await Promise.all([
@@ -230,6 +242,7 @@ async function load() {
     S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
     S.loadedAt = now();
   } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
+  S.loading = false;
   render();
 }
 
@@ -275,6 +288,8 @@ function banners() {
     else if (!s.ok) out.push(`<div class="banner bad"><b>${a.toUpperCase()} Verbindung verloren:</b> letzter Herzschlag vor ${Math.round(s.st.age/60)} Min. Pruefen: PC an, Sync-Fenster, MT5.</div>`);
     if (s.st.last && now()-s.st.last.ts>900) out.push(`<div class="banner warn"><b>${a.toUpperCase()}:</b> Kontostand ${Math.round((now()-s.st.last.ts)/60)} Min alt.</div>`);
   }
+  const newest = Math.max(0, ...(D.snaps||[]).map(x=>x.ts||0), ...(D.pos||[]).map(x=>x.ts||0));
+  if (newest && now()-newest>120) out.push(`<div class="banner warn"><b>Daten ${Math.round((now()-newest)/60)} Min alt</b> (Stand ${fmtTs(newest)}). Der PC schreibt normalerweise etwa jede Minute.</div>`);
   const sS = statusOf("live"); if (sS.stop) out.push(`<div class="banner bad"><b>STOP aktiv:</b> keine neuen Orders.</div>`);
   const errs = D.logs.filter(x=>x.level==="ERROR" && now()-x.ts<3600).length;
   if (errs) out.push(`<div class="banner warn">${errs} Fehlermeldung(en) in der letzten Stunde (Protokoll).</div>`);
@@ -585,7 +600,7 @@ function render() {
   $("persel").value = S.per;
   document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===S.acc));
   $("title").textContent = TITLES[S.page];
-  $("stamp").textContent = S.loadedAt ? "Stand "+fmtT(S.loadedAt) : "";
+  $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt) : "";
   banners();
   const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore};
   for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
