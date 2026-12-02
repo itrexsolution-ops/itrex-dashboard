@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ITREX</title>
+<title>REX TRADING</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f2f2f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ITREX">
+<meta name="apple-mobile-web-app-title" content="REX TRADING">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light dark">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAFDUlEQVR4nO3dy3EUWRBG4dQEe1howw4LcAgnMAUncAgLMIAFJrDoGIXUI3rU98/nveeseEjVFeSnrGq1onl4//jRiFb7p/oEaHYAIikAkRSASApAJAUgkgIQSQGIpABEUgAiKQCRFIBICkAkBSCSAhBJAYikAERSACKpd9UncN2HLz+qT6F1v79/rj6FFz10+Jlo0CxX7qkSEG4cq5JUAwg6QeUzygYEnYQyGeUBgk5maYaSAKGnpARGGd8HQk9VCf/ysRsIOk2KW0WBGwg9fYqbRRQg9HQraCIhgNDTs4i5+ANCT+fcp8Or8STlDIj10z/fGXkCQs+UHCflBgg9s/KaF/dAJOUDiPUzMZepsYFIygEQ62du+uzYQCSlAmL9TE+cIBuIpABEUhIgrl97pMyRDURSACIpAJHUOiBugHZqeZpsIJICEEkBiKQARFIAIikADevnt8fqU3gRgCZ10dPKEIDG9NzNz2+PTRgBaEavculgCECzKzcEoAHdVlJrCEDde4uPwlsiALXuLhYlhgDUt3tBfPr6K+hMbgSgpo3QYwDq2RQ9BiASA1C7Bq0fA1C3ZukxALVqnB4DUJ8m6jEANWmoHgNQh+bqMQCVV/5yuhiAhtVq/RiAaht98boEoLI20GMAqmoPPQagkrbRYwDKbyc9BqDkNtNjACIxAOW13/oxAKW1pR4DUE676jEAJbSxHgNQdHvrMQCFtr0eAxCJASiqE9aPASioQ/QYgCI6R4+Zvas+gdiuZpkwqqP02MaAbrwnXNzMTtNju17CSt7S60A9tiWgN76lV8KZnNBugN4uw/dt4c5cP7YZoAUQLoaO1WM7AVqmIBo6WY9tAygZwfInbqbH9gBUchla+JT99NgGgHxvhO+6B7/r4FvqsemAIp6N812AuxoMKG6K7kfedf3YXEDRO+DG8bl4PW8koJwryKu3ROi5ah6gBT2fvv5aHuTVf/N27+OuPeighgFa03P1i7UHRc+rTQKk6Hn1t3EPfYgeGwRI13PjD307R49NAeSl5+mvjppxaAMA+eq562MWOo1md0BBeu79yKoD9q81oFA9ax+fc6hB9QWUoOfps/TZn6nH2gJK0+Py6cfqsZ6A8vUoBzlZjzUEVKXH/VCH1AtQrZ6FAwKuEaAOep4OW/idpFl1AdRHzxuPj55LLQA11HPjUXgl5Hn1b67QVk/+Y02seAM110P/WyUg9GxQGSD07FENIPRsUwEg9OxUAaDCn7gg92ouYYU/80W+ld1E81rBHlU+jee1gg0q/kbi35SgZ0r1r4X91wp6BlUPyF6KQc+sWgCyf92gZ1xdABl6ZtYIEE0MQCQFIJICEEkBiKQARFIAIikAkdQ6oN/fPzueB9W2PE02EEkBiKQARFIAIikJEPfRe6TMkQ1EUgA6PfEyogLiKnZ4bCCScgDEEpqbPjs2EEn5AGIJTcxlam4bCEOz8poXlzCS8gTEEpqS46ScNxCG+uc7Iy5hZ+X+Fe4PiCXUtojRhGwgDDUsaChRlzAMtSpuHIH3QBhqUuggHt4/fow7+qUPX35EPwT9regv44xnYayiqhL+5TM20CX2UGZpX7R5gC7BKKHMlZ8N6BKMgsq/W6gBdAlGXhXeZVYCegpJy5U/QWkB6Hlgul25mKvaAaJZ8Wo8SQGIpABEUgAiKQCRFIBICkAkBSCSAhBJAYikAERSACIpAJEUgEgKQCQFIJICEEn9Aaoz0H8UWWY7AAAAAElFTkSuQmCC">
@@ -83,7 +83,7 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
 </style>
 </head>
 <body>
-<div id="login"><div class="logo">IX</div><h1>ITREX</h1>
+<div id="login"><div class="logo">RT</div><h1>REX TRADING</h1>
   <div class="box">
   <input id="em" type="email" placeholder="E-Mail" autocomplete="username" autocapitalize="off">
   <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
@@ -543,7 +543,7 @@ async function bindSec() {
     el.innerHTML = `Noch nicht eingerichtet. <button class="pri" id="enr">Einrichten</button><div id="enrbox"></div>`;
     $("enr").onclick = async () => {
       try { const lf = await sb.auth.mfa.listFactors(); for (const f of ((lf.data&&lf.data.all)||[])) { if (f.status!=="verified") await sb.auth.mfa.unenroll({factorId:f.id}); } } catch(e) {}
-      const {data:d, error} = await sb.auth.mfa.enroll({factorType:"totp", friendlyName:"ITREX-"+new Date().toISOString().replace(/[^0-9]/g,"").slice(0,14)}); if (error) { $("enrbox").innerHTML=`<span class="neg">${esc(error.message)}</span>`; return; }
+      const {data:d, error} = await sb.auth.mfa.enroll({factorType:"totp", friendlyName:"REXTRADING-"+new Date().toISOString().replace(/[^0-9]/g,"").slice(0,14)}); if (error) { $("enrbox").innerHTML=`<span class="neg">${esc(error.message)}</span>`; return; }
       $("enrbox").innerHTML = `<p>QR-Code mit der Authenticator-App scannen:</p><img src="${d.totp.qr_code}" width="180" alt="QR"><p class="note">Oder Schluessel: ${esc(d.totp.secret)}</p><input id="ecode" inputmode="numeric" maxlength="6" placeholder="Code"> <button class="pri" id="ever">Bestaetigen</button><div id="eerr" class="neg"></div>`;
       $("ever").onclick = async () => { const r = await sb.auth.mfa.challengeAndVerify({factorId:d.id, code:$("ecode").value.trim()}); if (r.error) { $("eerr").textContent="Code falsch"; return; } await aalCheck(); render(); };
     };
@@ -568,7 +568,7 @@ function pMore() {
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
    <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
    <div class="list"><button id="out2" style="color:var(--bad)">Abmelden</button></div>
-   <div class="note" style="text-align:center">ITREX Dashboard v2 · Ansichtsmodus. Die Cloud sendet keine Orders.</div>`;
+   <div class="note" style="text-align:center">REX TRADING v2 · Ansichtsmodus. Die Cloud sendet keine Orders.</div>`;
 }
 function bindMore() {
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.page=b.dataset.go; window.scrollTo(0,0); render(); });
