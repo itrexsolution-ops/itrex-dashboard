@@ -500,10 +500,24 @@ function pSec() {
   <div class="card"><h2>NOTSTOPP</h2>
    <div class="note" style="margin-bottom:8px">Legt auf dem PC die STOP-Datei an: der Bot sendet keine neuen Orders mehr. Offene Positionen bleiben mit SL/TP beim Broker. Funktioniert ohne 2-Faktor. Wieder freigeben nur am PC (STOP-Datei loeschen).</div>
    <button class="danger" id="nstop" ${NOTSTOPP_AKTIV?"":"disabled"}>NOTSTOPP senden</button>
+   <button class="sec" id="nunstop" style="margin-top:8px" ${S.aal2?"":"disabled"}>STOP aufheben (2-Faktor)</button>
+   <div class="note">${S.aal2?"Gibt Live-Orders wieder frei. Der PC loescht nur die STOP-Datei. Braucht Agent ab Version A0-3.":"STOP aufheben braucht 2-Faktor: oben Einrichten bzw. Code eingeben."}</div>
    <div id="nsmsg" class="note" style="margin-top:6px">${NOTSTOPP_AKTIV?"":"Gesperrt bis zum gemeinsamen Geraetetest in Demo. Bis dahin: Telegram STOP oder notaus.bat am PC."}</div>
   </div>`;
 }
+function bindUnstop() {
+  const b = $("nunstop"); if (!b) return;
+  b.onclick = async () => {
+    if (!S.aal2) return;
+    if (!confirm("STOP wirklich aufheben? Der Bot darf danach wieder Orders senden (auch live).")) return;
+    const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+    const {error} = await sb.from("agent_cmds").insert({ts:now(), kind:"unstop", params:{}, nonce});
+    $("nsmsg").innerHTML = error ? `<span class="neg">Nicht gesendet: ${esc(error.message)}</span>` : `<span class="pos">Gesendet. Der PC loescht die STOP-Datei, Status siehe Banner (Aktualisieren).</span>`;
+    if (!error) setTimeout(load, 15000);
+  };
+}
 function bindStop() {
+  bindUnstop();
   const b = $("nstop"); if (!b || !NOTSTOPP_AKTIV) return;
   b.onclick = async () => {
     if (!confirm("NOTSTOPP wirklich senden? Der Bot sendet danach keine neuen Orders mehr.")) return;
