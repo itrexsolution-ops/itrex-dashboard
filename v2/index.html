@@ -47,6 +47,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .GESENDET{color:var(--ok)}.ABGELEHNT{color:var(--warn)}.FEHLER{color:var(--bad)}.PROBE{color:var(--acc)}
 .banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid}
 .banner.bad{background:rgba(229,52,43,.12);border-color:rgba(229,52,43,.45)}.banner.warn{background:rgba(232,160,10,.14);border-color:rgba(232,160,10,.5)}.banner.ok{background:rgba(31,157,58,.12);border-color:rgba(31,157,58,.4)}
+.tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
 #refresh.spin{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
@@ -146,7 +147,8 @@ const net = x => (x.profit||0)+(x.commission||0)+(x.swap||0);
 const grpOf = x => { if (x._g) return x._g; const m=/^itrex:(.*)$/i.exec(x.comment||""); return m?m[1].trim():null; };
 
 const NOTSTOPP_AKTIV = true; // erst nach Geraetetest (Schritt 9) auf true
-let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false};
+let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false, hideAcc:JSON.parse(localStorage.getItem("hideAcc")||"{}")};
+window.toggleAcc = a => { S.hideAcc[a]=!S.hideAcc[a]; localStorage.setItem("hideAcc", JSON.stringify(S.hideAcc)); render(); };
 
 async function q(table, sel, f) {
   let r = sb.from(table).select(sel); if (f) r = f(r);
@@ -311,9 +313,16 @@ function accCard(a, hideM) {
   const mode = a==="live" ? `<span class="pill">live_switch: ${s.liveSwitch?"an":"aus"}</span>` : `<span class="pill">Demo</span>`;
   const gapNote = P.gap ? `<div class="note warn">Luecke: ${P.sent} gesendete Orders, aber nur ${P.en.length} Einstiegs-Deals in der Historie. Realisiert ist unvollstaendig.</div>` : "";
   const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
-  const rows = st.open.map(x=>`<tr><td>${esc(grpOf(x)||x.comment||"-")}</td><td>${x.type===0?"BUY":"SELL"}</td><td class="r">${x.volume}</td><td class="r">${x.price_open}</td><td class="r">${x.sl||"-"}</td><td class="r">${x.tp||"-"}</td><td class="r ${cls(x.profit)}">${sg(x.profit)}</td></tr>`).join("");
+  if (S.hideAcc[a]) return `<div class="card ${a} ${hideM?"hidem":""}" data-acc="${a}" style="padding:10px 16px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${a==="live"?"LIVE":"DEMO"} (ausgeblendet)</b><button class="acchide" onclick="toggleAcc('${a}')">Einblenden</button></div></div>`;
+  const tcards = st.open.map(x=>{
+    const g = esc(grpOf(x)||x.comment||"-");
+    return `<div class="tcard">
+     <div class="row2"><b style="font-size:17px">${g}</b><span class="pl ${cls(x.profit)}">${sg(x.profit)}</span></div>
+     <div class="row2" style="margin-top:6px"><span class="tag">${x.type===0?"BUY":"SELL"} · ${x.volume} Lot</span><span class="note" style="margin:0">Entry ${x.price_open} · SL ${x.sl||"-"} · TP ${x.tp||"-"}</span></div>
+     <div class="acts"><button class="sec" disabled title="Fernsteuerung wird vorbereitet">Break Even</button><button class="danger" disabled title="Fernsteuerung wird vorbereitet">Schliessen</button></div>
+    </div>`; }).join("");
   return `<div class="card ${a} ${hideM?"hidem":""}" data-acc="${a}">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${a==="live"?"LIVE":"DEMO"}</h2><span>${conn} ${mode}</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">${a==="live"?"LIVE":"DEMO"}</h2><span style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px">${conn} ${mode} <button class="acchide" onclick="toggleAcc('${a}')">Ausblenden</button></span></div>
    <div class="kpis">
     <div class="kpi"><b>${L?n2(L.equity):"-"}</b><span>Equity ${L?"("+fmtT(L.ts)+")":""}</span></div>
     <div class="kpi"><b>${L?n2(L.balance):"-"}</b><span>Balance${L&&L.credit?" · Bonus "+n2(L.credit):""}</span></div>
@@ -321,7 +330,8 @@ function accCard(a, hideM) {
     <div class="kpi"><b class="${cls(S.per==="d1"?st.eqDay:fl)}">${S.per==="d1"?sg(st.eqDay):sg(fl)}</b><span>${S.per==="d1"?"Equity-Aenderung heute":"Schwebend ("+(st.open.length)+" offen)"}</span></div>
    </div>${gapNote}
    <h2>Laufende Trades ${st.openTs?`<span class="tag">Stand ${fmtT(st.openTs)}${st.openFresh?"":" · veraltet"}</span>`:""}</h2>
-   ${rows?`<table><tr><th>Gruppe</th><th>Typ</th><th class="r">Lot</th><th class="r">Entry</th><th class="r">SL</th><th class="r">TP</th><th class="r">P/L</th></tr>${rows}</table>`:`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
+   ${tcards||`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
+   ${st.open.length?`<div class="note">Break Even / Schliessen per Knopf wird gerade freigeschaltet (Sicherheitspruefung PC-Verbindung laeuft). Bis dahin: STOP ueber Sicherheit.</div>`:""}
    ${spark(st.snaps)}
   </div>`;
 }
