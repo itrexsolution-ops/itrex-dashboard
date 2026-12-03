@@ -121,7 +121,7 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 03.12.2026 07:34</div></div>
+<div class="verfoot">REX TRADING &middot; Version 03.12.2026 08:58</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -272,7 +272,7 @@ function accStats(a) {
   const D = S.D, snaps = D.snaps.filter(x=>x.account===a), last = snaps[0];
   const hb = D.hb.find(x=>x.account===a), age = hb ? now()-hb.ts : null;
   const posAll = D.pos.filter(x=>x.account===a), pts = posAll.length ? Math.max(...posAll.map(x=>x.ts)) : null;
-  const open = posAll.filter(x=>x.ts===pts);
+  const open = posAll.filter(x=>x.ts===pts && x.ticket!==0);  // ticket=0 = Leer-Marker (Konto flat)
   const openFresh = pts!=null && now()-pts < 600;
   const startDay = [...snaps].reverse().find(x=>dayKey(x.ts)===dayKey(now()));
   const eqDay = last && startDay ? last.equity-startDay.equity : null;
@@ -312,8 +312,11 @@ function banners() {
   const newest = Math.max(0, ...(D.snaps||[]).map(x=>x.ts||0), ...(D.pos||[]).map(x=>x.ts||0));
   if (newest && now()-newest>120) out.push(`<div class="banner warn"><b>Daten ${Math.round((now()-newest)/60)} Min alt</b> (Stand ${fmtTs(newest)}). Der PC schreibt normalerweise etwa jede Minute.</div>`);
   const sS = statusOf("live"); if (sS.stop) out.push(`<div class="banner bad"><b>STOP aktiv:</b> keine neuen Orders.</div>`);
-  const errs = D.logs.filter(x=>x.level==="ERROR" && now()-x.ts<3600).length;
-  if (errs) out.push(`<div class="banner warn">${errs} Fehlermeldung(en) in der letzten Stunde (Protokoll).</div>`);
+  const errRows = D.logs.filter(x=>x.level==="ERROR" && now()-x.ts<3600);
+  if (errRows.length) {
+    const det = errRows.slice(0,8).map(x=>`<div style="margin-top:6px"><b>${fmtT(x.ts)}</b> · ${esc(x.account||"-")} · ${esc(x.msg||"")}</div>`).join("");
+    out.push(`<div class="banner warn" style="cursor:pointer" onclick="var d=this.querySelector('.errdet'); d.style.display=d.style.display==='none'?'block':'none'">${errRows.length} Fehlermeldung(en) in der letzten Stunde — antippen zum Anzeigen.<div class="errdet" style="display:none;font-weight:normal">${det}</div></div>`);
+  }
   if (!S.aal2) out.push(`<div class="banner warn">Nur Ansicht. Zum Aendern von Einstellungen: Sicherheit, 2-Faktor-Code bestaetigen.</div>`);
   $("banners").innerHTML = out.join("");
 }
@@ -388,9 +391,16 @@ function tradeCenter() {
   const badge = age==null ? `<span class="pill"><i class="dot" style="background:var(--mut)"></i>keine Positionsdaten</span>`
    : fresh ? `<span class="pill"><i class="dot" style="background:var(--ok)"></i><span id="livetrack">live getrackt</span></span>`
    : `<span class="pill"><i class="dot" style="background:var(--warn)"></i><span id="livetrack">Stand vor ${Math.round(age/60)} Min</span></span>`;
+  const decs = (D.dec||[]).filter(x=>now()-x.ts<6*3600).sort((a,b)=>b.ts-a.ts).slice(0,6).map(x=>{
+    const col = x.verdict==="GESENDET" ? "var(--ok)" : x.verdict==="ABGELEHNT" ? "var(--warn)" : "var(--bad)";
+    return `<div style="margin-top:8px"><div class="row2"><span style="font-size:15px"><b style="color:${col}">${esc(x.verdict||"")}</b> · ${esc(x.group_name||"")} ${esc(x.side||"")}${x.lot?` · ${x.lot} Lot`:""}</span><span class="note" style="margin:0">${fmtT(x.ts)} · ${x.account==="live"?"LIVE":"DEMO"}</span></div>
+     ${x.reason&&x.verdict!=="GESENDET"?`<div class="note">Grund: ${esc(x.reason)}</div>`:""}</div>`;
+  }).join("");
   return `<div class="card" id="tcenter"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Trade Center</h2>${badge}</div>
    ${secs.join("")||`<div class="note" style="margin-top:6px">Keine offenen Trades.</div>`}
-   <div class="note" style="margin-top:8px">Alle offenen Trades von Live und Demo. Aktualisiert sich automatisch jede Minute.</div></div>`;
+   <h2 style="margin-top:14px">Signale & Entscheidungen (letzte 6 Std.)</h2>
+   ${decs||`<div class="note">Keine Signale in den letzten 6 Stunden.</div>`}
+   <div class="note" style="margin-top:8px">Entscheidungen erscheinen ca. 1 Sekunde nach dem Signal. Aktualisiert sich automatisch jede Minute.</div></div>`;
 }
 window.__tick = () => {
   const el = $("livetrack"); if (!el || !S.D) return;
@@ -460,8 +470,26 @@ function groupDetail(a) {
    <div class="note" style="margin-top:6px">${g.sig} Signale · ${g.sent} gesendet · ${g.rej} abgelehnt (Zeitraum)</div></div>
    <div class="card"><h2>Trades</h2>${trades||`<div class="note">Keine abgeschlossenen Trades im Zeitraum.</div>`}${ex.length>30?`<div class="note">... und ${ex.length-30} weitere.</div>`:""}</div>
    <div class="card"><h2>Pro Tag</h2>${dayRows||`<div class="note">Keine Tage mit Trades.</div>`}</div>
-   <div class="card"><h2>Letzte Entscheidungen</h2>${dec.map(x=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${fmtT(x.ts)} · ${esc(x.side||"")}</span><b class="${esc(x.verdict)}">${esc(x.verdict)}</b></div><div class="note" style="margin:2px 0 6px">${esc(x.reason||"")}</div>`).join("")||`<div class="note">Keine Entscheidungen.</div>`}</div>`;
+   <div class="card"><h2>Letzte Entscheidungen</h2>${dec.map(x=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${fmtT(x.ts)} · ${esc(x.side||"")}</span><b class="${esc(x.verdict)}">${esc(x.verdict)}</b></div><div class="note" style="margin:2px 0 6px">${esc(x.reason||"")}</div>`).join("")||`<div class="note">Keine Entscheidungen.</div>`}</div>
+   ${stratCard(n)}`;
 }
+function stratText(n) {
+  if (n<=1) return "1 Position: schliesst komplett bei TP1 (oder SL).";
+  const parts = [`Teil 1 schliesst bei TP1, danach SL der restlichen ${n-1} auf Break-Even (Einstieg)`];
+  for (let k=2;k<n;k++) parts.push(`Teil ${k} schliesst bei TP${k}, danach SL der restlichen auf TP${k-1}`);
+  parts.push(`letzter Teil laeuft bis TP${n}`);
+  return parts.join(". ") + ".";
+}
+function stratCard(n) {
+  let cur = null; try { cur = JSON.parse(localStorage.getItem("itrex_strat_"+n)||"null"); } catch(e) {}
+  const npos = cur?.n || 3;  // Preset-Standard: 3 Positionen (Empfehlung, noch nicht aktiv)
+  const opts = [1,2,3,4].map(i=>`<option value="${i}" ${i===npos?"selected":""}>${i}</option>`).join("");
+  return `<div class="card"><h2>Strategie je Signal</h2>
+   <div class="note">${stratText(npos)}</div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><label class="note">Positionen je Signal</label><select id="stratn" onchange="stratSet('${esc(n).replace(/'/g,"\'")}',this.value)">${opts}</select></div>
+   <div class="note" style="margin-top:8px">${cur?`<b>Vorgemerkt: ${cur.n} Positionen.</b> `:"<b>Preset: 3 Positionen (Standard-Empfehlung).</b> "}Die Auswahl wird erst aktiv, wenn Arment sie per Sprachnachricht freigibt — der PC handelt bis dahin mit der bisherigen Einstellung. Feste Obergrenzen (Risiko, Lot-Cap) gelten immer.</div></div>`;
+}
+window.stratSet = (g, v) => { localStorage.setItem("itrex_strat_"+g, JSON.stringify({n:parseInt(v)||1, ts:now()})); render(); };
 function dayMatrix(a) {
   const st = accStats(a), R = S.range = S.range || {from: dayKey(now()-13*86400), to: dayKey(now())};
   const keys = []; for (let t = Date.parse(R.to+"T12:00:00Z"); t >= Date.parse(R.from+"T12:00:00Z") && keys.length<120; t -= 86400000) keys.push(new Date(t).toISOString().slice(0,10));
@@ -484,11 +512,18 @@ function bindRange() {
   $("rto").onchange = () => set($("rfrom").value, $("rto").value);
   document.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => set(dayKey(now()-(parseInt(b.dataset.rq)-1)*86400), dayKey(now())));
 }
+function tvChart() {
+  const dark = (localStorage.getItem("itrex_theme")||"system")!=="light";
+  const src = "https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&style=1&timezone=Europe%2FBerlin&withdateranges=1&theme="+(dark?"dark":"light");
+  return `<div class="card"><h2>Gold-Chart (XAU/USD, live)</h2>
+   <iframe title="Gold-Chart" src="${src}" style="width:100%;height:400px;border:0;border-radius:10px" loading="lazy"></iframe>
+   <div class="note">Live-Chart von TradingView. Zum Vergroessern im Chart auf das Vollbild-Symbol tippen.</div></div>`;
+}
 function pAnalysis() {
   const a = S.acc;
   if (S.gdetail) return groupDetail(a);
   const st = accStats(a), P = periodNums(st, S.per);
-  return `<div class="card"><h2>Auswertung (${a.toUpperCase()}, ${PER[S.per]})</h2>
+  return tvChart() + `<div class="card"><h2>Auswertung (${a.toUpperCase()}, ${PER[S.per]})</h2>
    <div class="kpis">
     <div class="kpi"><b class="${cls(P.n?P.pl:null)}">${P.n?sg(P.pl):"-"}</b><span>Netto</span></div>
     <div class="kpi"><b>${P.n}</b><span>Trades</span></div>
