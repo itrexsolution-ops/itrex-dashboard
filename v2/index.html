@@ -121,7 +121,7 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 03.12.2026 08:58</div></div>
+<div class="verfoot">REX TRADING &middot; Version 03.12.2026 10:17</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -273,7 +273,9 @@ function accStats(a) {
   const hb = D.hb.find(x=>x.account===a), age = hb ? now()-hb.ts : null;
   const posAll = D.pos.filter(x=>x.account===a), pts = posAll.length ? Math.max(...posAll.map(x=>x.ts)) : null;
   const open = posAll.filter(x=>x.ts===pts && x.ticket!==0);  // ticket=0 = Leer-Marker (Konto flat)
-  const openFresh = pts!=null && now()-pts < 600;
+  // Positionen werden seit u12 nur bei Bestandsaenderung gepusht: Frische kommt vom
+  // minuetlichen account_snap, nicht vom positions-Zeitstempel.
+  const openFresh = pts!=null && last!=null && now()-last.ts < 300;
   const startDay = [...snaps].reverse().find(x=>dayKey(x.ts)===dayKey(now()));
   const eqDay = last && startDay ? last.equity-startDay.equity : null;
   const all = D.deals.filter(x=>x.account===a), byPos = {};
@@ -377,7 +379,7 @@ function tradeCenter() {
   let pts = null;
   for (const a of ["live","demo"]) {
     const st = accStats(a);
-    if (st.openTs && (pts==null || st.openTs>pts)) pts = st.openTs;
+    if (st.last && (pts==null || st.last.ts>pts)) pts = st.last.ts;  // Frische = account_snap (minuetlich)
     for (const x of st.open) {
       const g = esc(grpOf(x)||x.comment||"-");
       secs.push(`<div class="tcard">
@@ -405,7 +407,7 @@ function tradeCenter() {
 window.__tick = () => {
   const el = $("livetrack"); if (!el || !S.D) return;
   let pts = null;
-  for (const x of (S.D.pos||[])) if (pts==null || x.ts>pts) pts = x.ts;
+  for (const x of (S.D.snaps||[])) if (pts==null || x.ts>pts) pts = x.ts;
   if (pts==null) return;
   const age = now()-pts;
   el.textContent = age<120 ? "live getrackt · vor "+Math.max(0,age)+" Sek" : "Stand vor "+Math.round(age/60)+" Min";
