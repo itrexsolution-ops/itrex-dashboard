@@ -51,6 +51,13 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
+.accswipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.accswipe::-webkit-scrollbar{display:none}
+.accswipe>*{min-width:100%;scroll-snap-align:start}
+.dots{display:flex;gap:8px;justify-content:center;margin:-2px 0 12px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .2s}
+.dots i.on{background:var(--acc)}
+.verfoot{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 4px}
 #refresh.spin{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .field{display:grid;gap:4px;margin-bottom:8px}.field label{font-size:13px;color:var(--mut)}
@@ -74,9 +81,12 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
  table td::before{content:attr(data-l);color:var(--mut);text-align:left;font-size:13px}
  table td[colspan]::before{content:none}
  .cols{grid-template-columns:1fr}.cols>*{min-width:0}.cols>.card.hidem{display:none}.card{padding:14px}.kpi b{font-size:20px}
+ .accswipe{margin:0 -12px;padding:0 12px}
  .page{padding:12px 12px 0}
 }
 @media(min-width:861px){
+ .accswipe{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:visible}
+ .dots{display:none}
  #app{margin-left:96px}
  #tabs{top:0;right:auto;bottom:0;left:0;width:96px;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 6px;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
  #tabs button{max-width:none;flex:0 0 auto}
@@ -110,7 +120,8 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
 <div class="page" style="padding-top:0">
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div>
-</div></div>
+</div>
+<div class="verfoot">REX TRADING &middot; Version 03.12.2026 07:34</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -343,9 +354,52 @@ function spark(snaps) {
   return `<h2 style="margin-top:10px">Equity 7 Tage</h2><svg class="ch" viewBox="0 0 600 85" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points="${pts}"/></svg><div class="note">Min ${n2(mn)} · Max ${n2(mx)}</div>`;
 }
 function pHome() {
-  const m = window.matchMedia("(max-width:860px)").matches;
-  return `<div class="cols">${accCard("live", m && S.acc!=="live")}${accCard("demo", m && S.acc!=="demo")}</div>` + groupCards(S.acc, 3);
+  return `<div class="accswipe" id="accsw" onscroll="accSwipe(this)">${accCard("live")}${accCard("demo")}</div>`
+   + `<div class="dots" id="accdot"><i class="${S.acc==="live"?"on":""}"></i><i class="${S.acc==="demo"?"on":""}"></i></div>`
+   + `<div id="homegroups">${groupCards(S.acc, 3)}</div>`
+   + tradeCenter();
 }
+window.accSwipe = el => {
+  const idx = el.clientWidth ? Math.round(el.scrollLeft/el.clientWidth) : 0;
+  const a = idx===1 ? "demo" : "live";
+  const dots = $("accdot"); if (dots) [...dots.children].forEach((d,i)=>d.classList.toggle("on", i===idx));
+  if (a!==S.acc) { S.acc=a;
+    document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===a));
+    $("accseg").classList.toggle("live", a==="live");
+    const hg = $("homegroups"); if (hg) hg.innerHTML = groupCards(a, 3);
+  }
+};
+function tradeCenter() {
+  const D = S.D, secs = [];
+  let pts = null;
+  for (const a of ["live","demo"]) {
+    const st = accStats(a);
+    if (st.openTs && (pts==null || st.openTs>pts)) pts = st.openTs;
+    for (const x of st.open) {
+      const g = esc(grpOf(x)||x.comment||"-");
+      secs.push(`<div class="tcard">
+       <div class="row2"><b style="font-size:17px">${g}</b><span class="pl ${cls(x.profit)}">${sg(x.profit)}</span></div>
+       <div class="row2" style="margin-top:6px"><span class="tag">${a==="live"?"LIVE":"DEMO"} · ${x.type===0?"BUY":"SELL"} · ${x.volume} Lot</span><span class="note" style="margin:0">Entry ${x.price_open} · SL ${x.sl||"-"} · TP ${x.tp||"-"}</span></div>
+      </div>`);
+    }
+  }
+  const age = pts!=null ? now()-pts : null;
+  const fresh = age!=null && age<120;
+  const badge = age==null ? `<span class="pill"><i class="dot" style="background:var(--mut)"></i>keine Positionsdaten</span>`
+   : fresh ? `<span class="pill"><i class="dot" style="background:var(--ok)"></i><span id="livetrack">live getrackt</span></span>`
+   : `<span class="pill"><i class="dot" style="background:var(--warn)"></i><span id="livetrack">Stand vor ${Math.round(age/60)} Min</span></span>`;
+  return `<div class="card" id="tcenter"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Trade Center</h2>${badge}</div>
+   ${secs.join("")||`<div class="note" style="margin-top:6px">Keine offenen Trades.</div>`}
+   <div class="note" style="margin-top:8px">Alle offenen Trades von Live und Demo. Aktualisiert sich automatisch jede Minute.</div></div>`;
+}
+window.__tick = () => {
+  const el = $("livetrack"); if (!el || !S.D) return;
+  let pts = null;
+  for (const x of (S.D.pos||[])) if (pts==null || x.ts>pts) pts = x.ts;
+  if (pts==null) return;
+  const age = now()-pts;
+  el.textContent = age<120 ? "live getrackt · vor "+Math.max(0,age)+" Sek" : "Stand vor "+Math.round(age/60)+" Min";
+};
 function groupStats(a) {
   const D = S.D, st = accStats(a), g = {};
   const G = n => g[n] = g[n] || {n, sig:0, sent:0, rej:0, err:0, p:{}};
@@ -670,14 +724,17 @@ function render() {
   $("persel").value = S.per;
   document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===S.acc));
   $("title").textContent = TITLES[S.page];
-  $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt) : "";
+  $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt)+" · auto 60 s" : "";
   banners();
   const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore};
   for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
+  if (S.page==="home") { const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="more") bindMore(); if (S.page==="analysis") bindRange(); if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
 }
 window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
+setInterval(() => window.__tick && window.__tick(), 1000);
+setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
 sb.auth.getSession().then(({data}) => { if (data.session) start(); });
 
 </script>
