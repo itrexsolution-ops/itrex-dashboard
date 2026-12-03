@@ -47,7 +47,8 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .GESENDET{color:var(--ok)}.ABGELEHNT{color:var(--warn)}.FEHLER{color:var(--bad)}.PROBE{color:var(--acc)}
 .banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid}
 .banner.bad{background:rgba(229,52,43,.12);border-color:rgba(229,52,43,.45)}.banner.warn{background:rgba(232,160,10,.14);border-color:rgba(232,160,10,.5)}.banner.ok{background:rgba(31,157,58,.12);border-color:rgba(31,157,58,.4)}
-.tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
+.gcard{display:block;width:100%;text-align:left;background:var(--card2);border:0;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;color:var(--tx);font:inherit}.gcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}.gcard .pl{font-size:22px;font-weight:700}
+.tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
 #refresh.spin{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
@@ -267,7 +268,7 @@ function accStats(a) {
   const all = D.deals.filter(x=>x.account===a), byPos = {};
   for (const x of all) if (x.entry===0 && /^itrex:/i.test(x.comment||"") && x.position_id) byPos[x.position_id] = x;
   const entries = Object.values(byPos), exits = [];
-  for (const x of all) if (x.entry===1 && x.position_id && byPos[x.position_id]) { const e = byPos[x.position_id]; x._g = (/^itrex:(.*)$/i.exec(e.comment)||[])[1].trim(); x.dur = x.time - e.time; exits.push(x); }
+  for (const x of all) if (x.entry===1 && x.position_id && byPos[x.position_id]) { const e = byPos[x.position_id]; x._g = (/^itrex:(.*)$/i.exec(e.comment)||[])[1].trim(); x.dur = x.time - e.time; x._e = e; exits.push(x); }
   const own = [...entries, ...exits];
   return {a, last, age, hb, open, openFresh, openTs:pts, eqDay, own, exits, entries, snaps};
 }
@@ -343,7 +344,7 @@ function spark(snaps) {
 }
 function pHome() {
   const m = window.matchMedia("(max-width:860px)").matches;
-  return `<div class="cols">${accCard("live", m && S.acc!=="live")}${accCard("demo", m && S.acc!=="demo")}</div>` + groupAnalysis(S.acc, true);
+  return `<div class="cols">${accCard("live", m && S.acc!=="live")}${accCard("demo", m && S.acc!=="demo")}</div>` + groupCards(S.acc, 3);
 }
 function groupStats(a) {
   const D = S.D, st = accStats(a), g = {};
@@ -356,15 +357,56 @@ function groupStats(a) {
   return g;
 }
 const PCOLS = [["d1","Heute"],["d2","2 T"],["d3","3 T"],["d7","Woche"],["w2","2 Wo"],["w3","3 Wo"],["month","Monat"],["all","Gesamt"]];
-function groupAnalysis(a, short) {
-  const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p.all?.pl||0)-(g[x].p.all?.pl||0));
+window.gopen = n => { S.gdetail = n; window.scrollTo(0,0); render(); };
+window.gclose = () => { S.gdetail = null; render(); };
+function groupCards(a, limit) {
+  const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
   const P = periodNums(accStats(a), S.per);
-  const body = names.map(n=>{ const o=g[n], p=o.p[S.per];
-    return `<tr><td>${esc(n)}</td><td class="r ${cls(p?.pl)}"><b>${p?sg(p.pl):"-"}</b></td>${PCOLS.map(([k])=>`<td class="r ${cls(o.p[k]?.pl)}">${o.p[k]?sg(o.p[k].pl):"-"}</td>`).join("")}<td class="r">${p&&p.n?Math.round(100*p.w/p.n)+"% ("+p.n+")":"-"}</td><td class="r">${p&&p.n?fmtDur(p.d/p.n):"-"}</td><td class="r">${o.sig}</td><td class="r">${o.sent}/${o.rej}</td></tr>`; }).join("");
-  return `<div class="card"><h2>Analyse je Gruppe (${a.toUpperCase()})</h2>
+  const show = limit ? names.slice(0, limit) : names;
+  const cards = show.map(n=>{ const o=g[n], p=o.p[S.per]||{n:0,w:0,pl:0};
+    return `<button class="gcard" onclick="gopen('${esc(n).replace(/'/g,"\\'")}')">
+     <div class="row2"><b style="font-size:17px">${esc(n)}</b><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
+     <div class="note" style="margin-top:6px">${p.n} Trades · ${p.n?Math.round(100*p.w/p.n)+"% Treffer":"keine im Zeitraum"} · ${o.sig} Signale · ${o.sent} gesendet${o.rej?" · "+o.rej+" abgelehnt":""}</div>
+    </button>`; }).join("");
+  return `<div class="card"><h2>Gruppen (${a.toUpperCase()}, ${PER[S.per]})</h2>
    ${P.gap?`<div class="note warn">Luecke in der Deal-Historie: Zahlen koennen zu niedrig sein.</div>`:""}
-   <table><tr><th>Gruppe</th><th class="r">Auswahl: ${PER[S.per]}</th>${PCOLS.map(([k,l])=>`<th class="r">Netto ${l}</th>`).join("")}<th class="r">Treffer (n, ${PER[S.per]})</th><th class="r">Ø Dauer</th><th class="r">Signale</th><th class="r">Gesendet/Abgel.</th></tr>${body||`<tr><td colspan="14" class="note">Keine Daten.</td></tr>`}</table>
-   <div class="note">Ausstiege werden ueber die Positions-ID dem Einstieg und damit der Gruppe zugeordnet. Zeitraum links oben waehlbar (Tage 1 bis 6, Woche, 2/3 Wochen, Monat, Gesamt = alle geladenen Deals, 35 Tage). Tage zaehlen rueckwaerts inkl. heute, Monat = laufender Kalendermonat. Trefferquote mit n&lt;30 hat kaum Aussagekraft.</div></div>`;
+   ${cards||`<div class="note">Keine Gruppendaten.</div>`}
+   ${limit&&names.length>limit?`<div class="note" style="margin-top:6px">${names.length-limit} weitere unter Analyse.</div>`:""}
+   <div class="note" style="margin-top:8px">Antippen fuer Details: einzelne Trades, Tage, Entscheidungen.</div></div>`;
+}
+function exitReason(x) {
+  const c = (x.comment||"").toLowerCase();
+  if (c.includes("[tp")) return "Ziel erreicht (TP)";
+  if (c.includes("[sl")) return "Stop Loss";
+  if (c.includes("[be")) return "Break Even";
+  return x.comment || "geschlossen";
+}
+function groupDetail(a) {
+  const n = S.gdetail, st = accStats(a), g = groupStats(a)[n] || {sig:0,sent:0,rej:0,p:{}};
+  const ex = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per)).sort((x,y)=>y.time-x.time);
+  const p = g.p[S.per]||{n:0,w:0,pl:0,d:0};
+  const days = {}; for (const x of ex) { const k=dayKey(x.time); days[k]=(days[k]||0)+net(x); }
+  const dec = S.D.dec.filter(x=>x.account===a && x.group_name===n).slice(0,15);
+  const trades = ex.slice(0,30).map(x=>{
+    const e = x._e||{};
+    return `<div class="tcard">
+     <div class="row2"><b>${fmtT(x.time)}</b><span class="pl ${cls(net(x))}">${sg(net(x))}</span></div>
+     <div class="note" style="margin-top:4px">${e.type===0?"BUY":"SELL"} · ${x.volume} Lot · ${e.price||"?"} → ${x.price} · ${fmtDur(x.dur||0)} · ${esc(exitReason(x))}</div>
+    </div>`; }).join("");
+  const dayRows = Object.keys(days).sort().reverse().slice(0,10).map(k=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${k}</span><b class="${cls(days[k])}">${sg(days[k])}</b></div>`).join("");
+  return `<div class="card"><button class="acchide" onclick="gclose()">← Alle Gruppen</button>
+   <h2 style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2>
+   <div class="note">${a.toUpperCase()} · ${PER[S.per]}</div>
+   <div class="kpis" style="margin-top:10px">
+    <div class="kpi"><b class="${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</b><span>Netto</span></div>
+    <div class="kpi"><b>${p.n}</b><span>Trades</span></div>
+    <div class="kpi"><b>${p.n?Math.round(100*p.w/p.n)+"%":"-"}</b><span>Treffer</span></div>
+    <div class="kpi"><b>${p.n?fmtDur(p.d/p.n):"-"}</b><span>Ø Dauer</span></div>
+   </div>
+   <div class="note" style="margin-top:6px">${g.sig} Signale · ${g.sent} gesendet · ${g.rej} abgelehnt (Zeitraum)</div></div>
+   <div class="card"><h2>Trades</h2>${trades||`<div class="note">Keine abgeschlossenen Trades im Zeitraum.</div>`}${ex.length>30?`<div class="note">... und ${ex.length-30} weitere.</div>`:""}</div>
+   <div class="card"><h2>Pro Tag</h2>${dayRows||`<div class="note">Keine Tage mit Trades.</div>`}</div>
+   <div class="card"><h2>Letzte Entscheidungen</h2>${dec.map(x=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${fmtT(x.ts)} · ${esc(x.side||"")}</span><b class="${esc(x.verdict)}">${esc(x.verdict)}</b></div><div class="note" style="margin:2px 0 6px">${esc(x.reason||"")}</div>`).join("")||`<div class="note">Keine Entscheidungen.</div>`}</div>`;
 }
 function dayMatrix(a) {
   const st = accStats(a), R = S.range = S.range || {from: dayKey(now()-13*86400), to: dayKey(now())};
@@ -389,13 +431,16 @@ function bindRange() {
   document.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => set(dayKey(now()-(parseInt(b.dataset.rq)-1)*86400), dayKey(now())));
 }
 function pAnalysis() {
-  const a = S.acc, st = accStats(a), days = {};
-  for (const x of st.exits) { const k=dayKey(x.time); days[k]=days[k]||{n:0,s:0}; days[k].n++; days[k].s+=net(x); }
-  const dk = Object.keys(days).sort().reverse().slice(0,14);
-  const dec = S.D.dec.filter(x=>x.account===a).slice(0,40);
-  return groupAnalysis(a) + dayMatrix(a) + `<div class="card"><h2>Tage (${a.toUpperCase()})</h2><table><tr><th>Tag</th><th class="r">Trades</th><th class="r">Netto</th></tr>${dk.map(k=>`<tr><td>${k}</td><td class="r">${days[k].n}</td><td class="r ${cls(days[k].s)}">${sg(days[k].s)}</td></tr>`).join("")||`<tr><td colspan=3 class="note">Keine Deals in der Historie.</td></tr>`}</table></div>
-  <div class="card"><h2>Letzte Entscheidungen</h2><table><tr><th>Zeit</th><th>Gruppe</th><th>Seite</th><th class="r">Lot</th><th>Ergebnis</th><th>Grund</th></tr>${dec.map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.group_name)}</td><td>${esc(x.side)}</td><td class="r">${n2(x.lot)}</td><td class="${esc(x.verdict)}">${esc(x.verdict)}</td><td class="mut">${esc(x.reason)}</td></tr>`).join("")}</table></div>
-  <div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}</div>`;
+  const a = S.acc;
+  if (S.gdetail) return groupDetail(a);
+  const st = accStats(a), P = periodNums(st, S.per);
+  return `<div class="card"><h2>Auswertung (${a.toUpperCase()}, ${PER[S.per]})</h2>
+   <div class="kpis">
+    <div class="kpi"><b class="${cls(P.n?P.pl:null)}">${P.n?sg(P.pl):"-"}</b><span>Netto</span></div>
+    <div class="kpi"><b>${P.n}</b><span>Trades</span></div>
+    <div class="kpi"><b>${P.n?Math.round(100*P.win/P.n)+"%":"-"}</b><span>Treffer</span></div>
+   </div></div>`
+  + groupCards(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}</div>`;
 }
 function advice(a) {
   const st = accStats(a), ex = st.exits, n = ex.length, out = [];
