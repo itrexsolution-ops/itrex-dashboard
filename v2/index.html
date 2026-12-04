@@ -119,9 +119,9 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
 <div class="page" id="banners"></div>
 <div class="page" style="padding-top:0">
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
-  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div>
+  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 03.12.2026 10:17</div></div>
+<div class="verfoot">REX TRADING &middot; Version 04.12.2026 18:38</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -159,7 +159,7 @@ const net = x => (x.profit||0)+(x.commission||0)+(x.swap||0);
 const grpOf = x => { if (x._g) return x._g; const m=/^itrex:(.*)$/i.exec(x.comment||""); return m?m[1].trim():null; };
 
 const NOTSTOPP_AKTIV = true; // erst nach Geraetetest (Schritt 9) auf true
-let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false, hideAcc:JSON.parse(localStorage.getItem("hideAcc")||"{}")};
+let S = {page:(/#p=(\w+)/.exec(location.hash)||[])[1]||"home", acc:"live", per:"d1", D:null, cfg:{}, edit:{}, aal2:false, hideAcc:JSON.parse(localStorage.getItem("hideAcc")||"{}"), gdetail:(()=>{const m=/[?#&]g=([^&]+)/.exec(location.hash); return m?decodeURIComponent(m[1]):null;})()};
 window.toggleAcc = a => { S.hideAcc[a]=!S.hideAcc[a]; localStorage.setItem("hideAcc", JSON.stringify(S.hideAcc)); render(); };
 
 async function q(table, sel, f) {
@@ -235,8 +235,8 @@ document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () =>
 $("back").onclick = () => { S.page="more"; window.scrollTo(0,0); render(); };
 $("persel").innerHTML = Object.entries(PER).map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); $("persel").onchange = () => { S.per=$("persel").value; render(); };
 document.querySelectorAll("#accseg button").forEach(b => b.onclick = () => { S.acc=b.dataset.a; render(); });
-const TITLES = {agent:"PC-Agent",home:"Uebersicht",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr"};
-const SUB = {agent:1,log:1,sec:1};
+const TITLES = {agent:"PC-Agent",home:"Uebersicht",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram"};
+const SUB = {agent:1,log:1,sec:1,telegram:1};
 
 // ---------- Laden ----------
 async function load() {
@@ -244,7 +244,7 @@ async function load() {
   try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
     const since = now() - 35*86400;
-    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast] = await Promise.all([
+    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst] = await Promise.all([
       q("account_snap","ts,account,balance,equity,credit,margin_free,positions", r=>r.gte("ts",since).order("ts",{ascending:false}).limit(1500)),
       qall("decisions","ts,account,group_name,side,lot,risk_pct,mode,verdict,reason,sl","ts",5000,r=>r.gte("ts",since)),
       qall("deals","account,ticket,time,symbol,type,entry,volume,price,profit,commission,swap,position_id,comment","time",8000,r=>r.gte("time",since)),
@@ -258,8 +258,9 @@ async function load() {
       q("tg_dialogs","ts,tg_id,name,kind,members", r=>r.order("id",{ascending:false}).limit(1500)).catch(()=>[]),
       q("agent_cmds","id,ts,kind,params,status,result,done_ts", r=>r.order("id",{ascending:false}).limit(15)).catch(()=>[]),
       q("agent_status","ts,data", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
+      q("live_state","account,ts,data", r=>r.limit(4)).catch(()=>[]),
     ]);
-    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,err:null};
+    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,err:null};
     S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
     S.loadedAt = now();
   } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
@@ -388,6 +389,18 @@ function tradeCenter() {
       </div>`);
     }
   }
+  // Wartende Orders (nur Anzeige, aus live_state; Brokerzeit = UTC+2)
+  const pend = [];
+  for (const a of ["live","demo"]) {
+    const r = (D.lst||[]).find(x=>x.account===a); const pl = (r&&r.data&&r.data.pending)||[];
+    for (const o of pl) {
+      const ageH = o.time_setup ? Math.max(0, Math.round((now()-(o.time_setup-7200))/3600)) : null;
+      const kind = o.type===2?"BUY LIMIT":o.type===3?"SELL LIMIT":o.type===4?"BUY STOP":o.type===5?"SELL STOP":"Order";
+      pend.push(`<div class="tcard"><div class="row2"><b style="font-size:16px">${esc((o.comment||"-").replace(/^itrex:/,""))}</b><span class="tag">wartet${ageH!=null?" · "+(ageH>=48?Math.round(ageH/24)+" Tage":ageH+" Std"):""}</span></div>
+       <div class="row2" style="margin-top:6px"><span class="tag">${a==="live"?"LIVE":"DEMO"} · ${kind} · ${o.volume} Lot</span><span class="note" style="margin:0">Entry ${o.price_open} · SL ${o.sl||"-"} · TP ${o.tp||"-"}</span></div></div>`);
+    }
+  }
+  if (pend.length) secs.push(`<div class="note" style="margin:12px 4px 4px"><b>Wartende Orders (${pend.length})</b>, noch nicht gefuellt</div>` + pend.join(""));
   const age = pts!=null ? now()-pts : null;
   const fresh = age!=null && age<120;
   const badge = age==null ? `<span class="pill"><i class="dot" style="background:var(--mut)"></i>keine Positionsdaten</span>`
@@ -425,6 +438,7 @@ function groupStats(a) {
 const PCOLS = [["d1","Heute"],["d2","2 T"],["d3","3 T"],["d7","Woche"],["w2","2 Wo"],["w3","3 Wo"],["month","Monat"],["all","Gesamt"]];
 window.gopen = n => { S.gdetail = n; window.scrollTo(0,0); render(); };
 window.gclose = () => { S.gdetail = null; render(); };
+window.gopenA = n => { S.page="analysis"; S.gdetail = n; window.scrollTo(0,0); render(); };
 function groupCards(a, limit) {
   const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
   const P = periodNums(accStats(a), S.per);
@@ -463,6 +477,7 @@ function groupDetail(a) {
   return `<div class="card"><button class="acchide" onclick="gclose()">← Alle Gruppen</button>
    <h2 style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2>
    <div class="note">${a.toUpperCase()} · ${PER[S.per]}</div>
+   <div class="note" style="margin-top:2px">${empfangLine(a,n)}</div>
    <div class="kpis" style="margin-top:10px">
     <div class="kpi"><b class="${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</b><span>Netto</span></div>
     <div class="kpi"><b>${p.n}</b><span>Trades</span></div>
@@ -473,25 +488,185 @@ function groupDetail(a) {
    <div class="card"><h2>Trades</h2>${trades||`<div class="note">Keine abgeschlossenen Trades im Zeitraum.</div>`}${ex.length>30?`<div class="note">... und ${ex.length-30} weitere.</div>`:""}</div>
    <div class="card"><h2>Pro Tag</h2>${dayRows||`<div class="note">Keine Tage mit Trades.</div>`}</div>
    <div class="card"><h2>Letzte Entscheidungen</h2>${dec.map(x=>`<div class="row2" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${fmtT(x.ts)} · ${esc(x.side||"")}</span><b class="${esc(x.verdict)}">${esc(x.verdict)}</b></div><div class="note" style="margin:2px 0 6px">${esc(x.reason||"")}</div>`).join("")||`<div class="note">Keine Entscheidungen.</div>`}</div>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="sec" id="pdfbtn" style="flex:1;min-height:52px;font-size:16px">Bericht als PDF (heute + Woche)</button></div>
+   ${traderMode3(n)}
    ${stratCard(n)}`;
 }
-function stratText(n) {
-  if (n<=1) return "1 Position: schliesst komplett bei TP1 (oder SL).";
-  const parts = [`Teil 1 schliesst bei TP1, danach SL der restlichen ${n-1} auf Break-Even (Einstieg)`];
-  for (let k=2;k<n;k++) parts.push(`Teil ${k} schliesst bei TP${k}, danach SL der restlichen auf TP${k-1}`);
-  parts.push(`letzter Teil laeuft bis TP${n}`);
-  return parts.join(". ") + ".";
+const TPN = Array.from({length:10},(_,i)=>i+1);
+const PRESETS = {
+  std:  {label:"Standard 3er", rows:[{tp:1,lot:null},{tp:2,lot:null},{tp:3,lot:null}], buf:3, beUsd:0, trail:false, skipTp:false},
+  safe: {label:"Vorsichtig 2er", rows:[{tp:1,lot:null},{tp:2,lot:null}], buf:3, beUsd:4, trail:false, skipTp:false},
+  trail:{label:"Trailing 5er", rows:[1,2,3,4,5].map(t=>({tp:t,lot:null})), buf:3, beUsd:0, trail:true, skipTp:false},
+};
+function traderEff(acc) { const r=(S.D.lst||[]).find(x=>x.account===acc); return (r&&r.data&&r.data.trader)||null; }
+function inList(list, n) { return (list||[]).some(g=>String(g).toLowerCase()===String(n).toLowerCase()); }
+function traderMode(n) {
+  const d=traderEff("demo"), l=traderEff("live");
+  if (l && l.groups && inList(l.groups,n)) return "live";
+  if (d && d.groups && inList(d.groups,n)) return "demo";
+  if ((l&&!l.groups)||(d&&!d.groups)) return "unbekannt";
+  return "aus";
+}
+function capFor(acc, n) {
+  const t=traderEff(acc); if (!t) return 0.01;
+  const gl=t.group_lot_cap||{}; for (const k of Object.keys(gl)) if (k.toLowerCase()===String(n).toLowerCase()) return gl[k];
+  return t.lot_cap ?? 0.01;
+}
+function stateFromEff(acc, n) {
+  const t=traderEff(acc), m=t&&Object.keys(t.multi||{}).find(k=>k.toLowerCase()===n.toLowerCase());
+  const c=m?t.multi[m]:null;
+  if (!c) return JSON.parse(JSON.stringify(PRESETS.std));
+  const cnt=c.n||1, tg=c.targets||Array.from({length:cnt},(_,i)=>"tp"+(i+1)), lots=c.lots||null;
+  const st=c.sl_stages||[];
+  const trail=st.length>=3 && st[0]==="entry" && st.every((x,i)=>i===0?x==="entry":x==="tp"+i);
+  return {label:"Aktuell", rows:tg.map((x,i)=>({tp:parseInt(String(x).slice(2))||i+1,lot:lots?lots[i]:null})), buf:c.be_buffer_pips||0, beUsd:(c.be_trigger_pips||0)/10, trail, skipTp:!!c.skip_no_tp};
+}
+function tsState(n) {
+  S.ts = S.ts || {};
+  const k=S.acc+"|"+n;
+  if (!S.ts[k]) S.ts[k]=stateFromEff(S.acc,n);
+  return S.ts[k];
+}
+function traderMulti(st) {
+  const cnt=st.rows.length, m={n:cnt, targets:st.rows.map(r=>"tp"+r.tp), be_buffer_pips:st.buf, be_trigger_pips:Math.round((st.beUsd||0)*10), skip_no_tp:!!st.skipTp};
+  if (st.rows.every(r=>r.lot!=null)) m.lots=st.rows.map(r=>r.lot);
+  if (cnt>=2) m.sl_stages = st.trail ? ["entry",...Array.from({length:cnt-2},(_,i)=>"tp"+(i+1))] : ["entry","tp1"];
+  return m;
+}
+function stratText(st) {
+  const n=st.rows.length;
+  const beTxt=st.beUsd>0?` Gewinn-Sicherung: sobald ein Trade +$${st.beUsd} im Plus ist, geht der SL auf Einstieg${st.buf?` +${st.buf} Pips`:""}.`:"";
+  if (n<=1) return "1 Position: schliesst bei TP"+st.rows[0].tp+" (oder SL)."+beTxt;
+  const out=[`Position 1 schliesst bei TP${st.rows[0].tp}, danach SL der anderen auf Einstieg${st.buf?` +${st.buf} Pips`:""}`];
+  if (st.trail) { for (let k=2;k<n;k++) out.push(`bei TP${st.rows[k-1].tp}: SL der restlichen auf TP${k-1}`); }
+  else if (n>=3) out.push("bei Position 2 zu: SL der restlichen auf TP1");
+  out.push(`letzte Position laeuft bis TP${st.rows[n-1].tp}`);
+  return out.join(". ")+"."+beTxt;
+}
+function traderMode3(n) {
+  const cur=traderMode(n), sel=S.tmode&&S.tmode.n===n?S.tmode.v:cur;
+  const b=(v,l)=>`<button class="${sel===v?"pri":"sec"}" data-tm="${v}" style="flex:1;min-height:52px;font-size:17px">${l}</button>`;
+  return `<div class="card"><h2>Modus</h2>
+   <div class="note">Jetzt: <b>${cur==="aus"?"Aus":cur==="demo"?"Demo":cur==="live"?"Live":"unbekannt"}</b></div>
+   <div style="display:flex;gap:8px;margin-top:8px">${b("aus","Aus")}${b("demo","Demo")}${b("live","Live")}</div>
+   ${sel!==cur?`<div style="margin-top:10px"><button class="pri" id="tmapply" style="width:100%;min-height:52px;font-size:17px" ${S.aal2?"":"disabled"}>${sel==="live"?"Live schalten ...":"Anwenden"}</button></div>`:""}
+   <div id="tmmsg" class="note" style="margin-top:6px">${S.aal2?"":"2-Faktor-Freigabe fehlt."}</div></div>`;
 }
 function stratCard(n) {
-  let cur = null; try { cur = JSON.parse(localStorage.getItem("itrex_strat_"+n)||"null"); } catch(e) {}
-  const npos = cur?.n || 3;  // Preset-Standard: 3 Positionen (Empfehlung, noch nicht aktiv)
-  const opts = [1,2,3,4].map(i=>`<option value="${i}" ${i===npos?"selected":""}>${i}</option>`).join("");
-  return `<div class="card"><h2>Strategie je Signal</h2>
-   <div class="note">${stratText(npos)}</div>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><label class="note">Positionen je Signal</label><select id="stratn" onchange="stratSet('${esc(n).replace(/'/g,"\'")}',this.value)">${opts}</select></div>
-   <div class="note" style="margin-top:8px">${cur?`<b>Vorgemerkt: ${cur.n} Positionen.</b> `:"<b>Preset: 3 Positionen (Standard-Empfehlung).</b> "}Die Auswahl wird erst aktiv, wenn Arment sie per Sprachnachricht freigibt — der PC handelt bis dahin mit der bisherigen Einstellung. Feste Obergrenzen (Risiko, Lot-Cap) gelten immer.</div></div>`;
+  const st=tsState(n), cap=capFor(S.acc,n), t=traderEff(S.acc), eff=!!t;
+  const rows=st.rows.map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+    <b style="width:34px;font-size:17px">${i+1}</b>
+    <select data-tp="${i}" style="flex:1;min-height:48px;font-size:17px">${TPN.map(x=>`<option value="${x}" ${x===r.tp?"selected":""}>TP${x}</option>`).join("")}</select>
+    <input type="number" data-lot="${i}" step="0.01" min="0.01" max="${cap}" placeholder="auto" value="${r.lot??""}" style="width:92px;min-height:48px;font-size:17px">
+    <button class="sec" data-del="${i}" style="min-height:48px;min-width:48px;font-size:20px" ${st.rows.length<=1?"disabled":""}>×</button></div>`).join("");
+  const tpls=(()=>{ let o={}; try{o=JSON.parse(localStorage.getItem("itrex_tpl")||"{}")}catch(e){} return o; })();
+  const pbtn=Object.keys(PRESETS).map(k=>`<button class="sec" data-pre="${k}" style="min-height:48px">${PRESETS[k].label}</button>`).join("")
+    + Object.keys(tpls).map(k=>`<button class="sec" data-tpl="${esc(k)}" style="min-height:48px">${esc(k)}</button>`).join("");
+  return `<div class="card"><h2>Einstellung (${S.acc.toUpperCase()})</h2>
+   ${eff?"":`<div class="banner warn">Noch keine Daten vom PC zu den wirksamen Einstellungen. Anzeigen sind Vorschlaege, Speichern geht erst nach dem naechsten PC-Update.</div>`}
+   <div class="note">Vorlagen</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">${pbtn}</div>
+   <div class="note" style="margin-top:8px">Positionen (je Zeile: Ziel und Lot, leer = automatisch nach Risiko)</div>
+   ${rows}
+   <button class="sec" id="addpos" style="width:100%;min-height:52px;font-size:17px" ${st.rows.length>=10?"disabled":""}>+ Position / TP-Ebene</button>
+   <div class="note" style="margin-top:6px">Lot-Obergrenze hier: <b>${cap}</b> je Order-Summe (fest, nur mit Arments schriftlichem Ja aenderbar). SL ist immer Pflicht.</div>
+   <h3 style="margin-top:12px">Break-Even</h3>
+   <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="note" style="flex:1">Wenn Position 1 bei TP1 schliesst: SL auf Einstieg plus Puffer (Pips)</span>
+    <button class="sec" id="bufm" style="min-height:48px;min-width:48px;font-size:20px">-</button><b style="min-width:30px;text-align:center;font-size:17px">${st.buf}</b><button class="sec" id="bufp" style="min-height:48px;min-width:48px;font-size:20px">+</button></div>
+   <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="note" style="flex:1">Gewinn sichern: sobald ein Trade so viele $ im Plus ist, geht der SL auf Einstieg (Aus = keine Sicherung)</span>
+    <button class="sec" id="beusdm" style="min-height:48px;min-width:48px;font-size:20px">-</button><b style="min-width:52px;text-align:center;font-size:17px">${st.beUsd>0?("$"+st.beUsd.toFixed(1)):"Aus"}</b><button class="sec" id="beusdp" style="min-height:48px;min-width:48px;font-size:20px">+</button></div>
+   <label style="display:flex;gap:10px;align-items:center;min-height:48px"><input type="checkbox" id="trailck" ${st.trail?"checked":""} style="width:24px;height:24px"> <span>Nach jedem TP: SL auf den vorigen TP (Trailing)</span></label>
+   <details style="margin-top:6px"><summary style="min-height:48px;line-height:48px;font-size:17px">Erweitert</summary>
+    <label style="display:flex;gap:10px;align-items:center;min-height:48px"><input type="checkbox" id="skiptpck" ${st.skipTp?"checked":""} style="width:24px;height:24px"> <span>Signale ohne TP ueberspringen</span></label>
+    <div class="note">SL aus dem Signal (immer). Eigene SL-Pips und manuelles Oeffnen folgen als naechste Stufe.</div></details>
+   <div class="note" style="margin-top:10px"><b>Ablauf:</b> ${esc(stratText(st))}</div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="sec" id="trestore" style="flex:1;min-height:52px">Standard</button>
+    <button class="sec" id="tcancel" style="flex:1;min-height:52px">Abbrechen</button>
+    <button class="pri" id="tsave" style="flex:1;min-height:52px" ${S.aal2&&eff?"":"disabled"}>Speichern</button></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input id="tplname" placeholder="Name fuer eigene Vorlage" style="flex:1;min-height:48px"><button class="sec" id="tplsave" style="min-height:48px">Als Vorlage</button></div>
+   ${copyRow(n)}
+   <div id="tsmsg" class="note" style="margin-top:8px"></div></div>`;
 }
-window.stratSet = (g, v) => { localStorage.setItem("itrex_strat_"+g, JSON.stringify({n:parseInt(v)||1, ts:now()})); render(); };
+function copyRow(n) {
+  const others=[...new Set([...Object.keys(groupStats(S.acc)),...Object.keys(S.cfg.groups||{})])].filter(x=>x!==n).sort();
+  if (!others.length) return "";
+  const t=traderEff(S.acc);
+  return `<div class="note" style="margin-top:12px">Diese Einstellung auf eine andere Gruppe kopieren (${S.acc.toUpperCase()}). Caps und SL-Pflicht prueft der PC dort genauso.</div>
+   <div style="display:flex;gap:8px;margin-top:6px"><select id="copytgt" style="flex:1;min-height:52px;font-size:16px">${others.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
+   <button class="sec" id="copybtn" style="min-height:52px;min-width:110px;font-size:16px" ${S.aal2&&t?"":"disabled"}>Kopieren</button></div>`;
+}
+function empfangLine(a, n) {
+  const hb=statusOf(a), x=S.D.sigs.find(y=>y.group_name===n);
+  return `Empfang: <b class="${hb.ok?"pos":"neg"}">${hb.ok?"online":"OFFLINE"}</b> · Letztes Signal: ${x?fmtT(x.ts):"-"}`;
+}
+async function sendOv(overrides, confirmLive) {
+  const nonce=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());
+  const {error}=await sb.from("agent_cmds").insert({ts:now(), kind:"set_overrides", params:{overrides, confirm_live:!!confirmLive}, nonce});
+  if (error) throw error;
+  try { await sb.from("copier_config").insert({key:"trader_log", data:{ts:now(), nonce, overrides, live:!!confirmLive}}); } catch(e) {}
+  return nonce;
+}
+function bindTrader(n) {
+  if (!$("tsave")) return;
+  const st=tsState(n), key=S.acc+"|"+n, msg=h=>$("tsmsg").innerHTML=h;
+  document.querySelectorAll("[data-tp]").forEach(el=>el.onchange=()=>{ st.rows[+el.dataset.tp].tp=+el.value; render(); });
+  document.querySelectorAll("[data-lot]").forEach(el=>el.onchange=()=>{ const v=el.value===""?null:Math.round(parseFloat(el.value)*100)/100; st.rows[+el.dataset.lot].lot=v; render(); });
+  document.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{ st.rows.splice(+el.dataset.del,1); render(); });
+  $("addpos").onclick=()=>{ const last=st.rows[st.rows.length-1]; st.rows.push({tp:Math.min(10,(last?last.tp:0)+1),lot:null}); render(); };
+  document.querySelectorAll("[data-pre]").forEach(el=>el.onclick=()=>{ S.ts[key]=JSON.parse(JSON.stringify(PRESETS[el.dataset.pre])); render(); });
+  document.querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{ let o={}; try{o=JSON.parse(localStorage.getItem("itrex_tpl")||"{}")}catch(e){} if (o[el.dataset.tpl]) { S.ts[key]=JSON.parse(JSON.stringify(o[el.dataset.tpl])); render(); } });
+  $("bufm").onclick=()=>{ st.buf=Math.max(0,st.buf-1); render(); };
+  $("bufp").onclick=()=>{ st.buf=Math.min(50,st.buf+1); render(); };
+  $("beusdm").onclick=()=>{ st.beUsd=Math.max(0,Math.round(((st.beUsd||0)-0.5)*10)/10); render(); };
+  $("beusdp").onclick=()=>{ st.beUsd=Math.min(50,Math.round(((st.beUsd||0)+0.5)*10)/10); render(); };
+  $("trailck").onchange=()=>{ st.trail=$("trailck").checked; render(); };
+  $("skiptpck").onchange=()=>{ st.skipTp=$("skiptpck").checked; render(); };
+  const pb=$("pdfbtn"); if (pb) pb.onclick=()=>reportPdf(n);
+  const cb=$("copybtn"); if (cb) cb.onclick=async ()=>{
+    const tgt=$("copytgt").value; if(!tgt) return;
+    const lots=st.rows.map(r=>r.lot);
+    if (lots.some(x=>x!=null) && lots.some(x=>x==null)) { msg(`<span class="neg">Lot: entweder alle Positionen ausfuellen oder alle leer lassen.</span>`); return; }
+    const cap2=capFor(S.acc,tgt);
+    if (lots.every(x=>x!=null)) { const sum=lots.reduce((a,b)=>a+b,0); if (sum>cap2+1e-9) { msg(`<span class="neg">Lot-Summe ${sum.toFixed(2)} ueber der Obergrenze ${cap2} von ${esc(tgt)}.</span>`); return; } }
+    if (S.acc==="live" && !confirm(`Live schalten?\n\nDiese Einstellung wird auf ${tgt} (LIVE) kopiert und gilt fuer neue Signale mit echtem Geld.`)) return;
+    if (S.acc!=="live" && !confirm(`Einstellung auf ${tgt} (DEMO) kopieren?`)) return;
+    try {
+      await sendOv({accounts:{[S.acc]:{multi:{[tgt]:traderMulti(st)}}}}, S.acc==="live");
+      msg(`<span class="pos">Auf ${esc(tgt)} kopiert (gesendet). Der PC uebernimmt es ab dem naechsten Signal.</span>`);
+    } catch(e) { msg(`<span class="neg">Nicht gesendet: ${esc(e.message||e)}</span>`); }
+  };
+  $("trestore").onclick=()=>{ S.ts[key]=JSON.parse(JSON.stringify(PRESETS.std)); render(); };
+  $("tcancel").onclick=()=>{ delete S.ts[key]; render(); };
+  $("tplsave").onclick=()=>{ const nm=$("tplname").value.trim(); if (!nm) { msg(`<span class="neg">Name fehlt.</span>`); return; } let o={}; try{o=JSON.parse(localStorage.getItem("itrex_tpl")||"{}")}catch(e){} o[nm]=JSON.parse(JSON.stringify(st)); localStorage.setItem("itrex_tpl",JSON.stringify(o)); render(); };
+  $("tsave").onclick=async ()=>{
+    const cap=capFor(S.acc,n), lots=st.rows.map(r=>r.lot);
+    if (lots.some(x=>x!=null) && lots.some(x=>x==null)) { msg(`<span class="neg">Lot: entweder alle Positionen ausfuellen oder alle leer lassen.</span>`); return; }
+    if (lots.every(x=>x!=null)) { const sum=lots.reduce((a,b)=>a+b,0); if (sum>cap+1e-9) { msg(`<span class="neg">Lot-Summe ${sum.toFixed(2)} ueber der Obergrenze ${cap}. Senken, oder Anhebung schriftlich bei Arment freigeben lassen.</span>`); return; } }
+    if (S.acc==="live" && !confirm(`Live schalten?\n\n${n}: ${st.rows.length} Position(en), Ziele ${st.rows.map(r=>"TP"+r.tp).join(", ")}\nGilt fuer neue Signale auf dem LIVE-Konto.`)) return;
+    try {
+      const ov={accounts:{[S.acc]:{multi:{[n]:traderMulti(st)}}}};
+      await sendOv(ov, S.acc==="live");
+      msg(`<span class="pos">Gesendet. Der PC prueft hart (Caps, SL-Pflicht) und uebernimmt ab dem naechsten Signal. Antwort unter System > Befehle.</span>`);
+      setTimeout(load, 15000);
+    } catch(e) { msg(`<span class="neg">Nicht gesendet: ${esc(e.message||e)}</span>`); }
+  };
+}
+function bindTraderMode(n) {
+  document.querySelectorAll("[data-tm]").forEach(el=>el.onclick=()=>{ S.tmode={n,v:el.dataset.tm}; render(); });
+  if (!$("tmapply")) return;
+  $("tmapply").onclick=async ()=>{
+    const v=S.tmode.v, d=traderEff("demo"), l=traderEff("live"), m=h=>$("tmmsg").innerHTML=h;
+    if (!d||!l||!d.groups||!l.groups) { m(`<span class="neg">Gruppenlisten vom PC fehlen noch. Erst nach dem PC-Update moeglich.</span>`); return; }
+    if (v==="live" && !confirm(`Live schalten?\n\n${n} handelt danach mit echtem Geld auf dem LIVE-Konto (Lot-Obergrenze und SL-Pflicht gelten).`)) return;
+    const rm=(list)=>list.filter(g=>g.toLowerCase()!==n.toLowerCase()), add=(list)=>inList(list,n)?list:[...list,n];
+    const dg = v==="demo" ? add(d.groups) : rm(d.groups), lg = v==="live" ? add(l.groups) : rm(l.groups);
+    try {
+      const nonce1 = await sendOv({accounts:{demo:{groups:dg}}}, false);
+      const nonce2 = await sendOv({accounts:{live:{groups:lg}}}, true);
+      m(`<span class="pos">Gesendet (${v}). Der PC uebernimmt es ab dem naechsten Signal.</span>`); setTimeout(load, 15000);
+    } catch(e) { m(`<span class="neg">Nicht gesendet: ${esc(e.message||e)}</span>`); }
+  };
+}
 function dayMatrix(a) {
   const st = accStats(a), R = S.range = S.range || {from: dayKey(now()-13*86400), to: dayKey(now())};
   const keys = []; for (let t = Date.parse(R.to+"T12:00:00Z"); t >= Date.parse(R.from+"T12:00:00Z") && keys.length<120; t -= 86400000) keys.push(new Date(t).toISOString().slice(0,10));
@@ -513,6 +688,7 @@ function bindRange() {
   $("rfrom").onchange = () => set($("rfrom").value, $("rto").value);
   $("rto").onchange = () => set($("rfrom").value, $("rto").value);
   document.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => set(dayKey(now()-(parseInt(b.dataset.rq)-1)*86400), dayKey(now())));
+  const pa=$("pdfall"); if (pa) pa.onclick=()=>reportAllPdf();
 }
 function tvChart() {
   const dark = (localStorage.getItem("itrex_theme")||"system")!=="light";
@@ -531,7 +707,32 @@ function pAnalysis() {
     <div class="kpi"><b>${P.n}</b><span>Trades</span></div>
     <div class="kpi"><b>${P.n?Math.round(100*P.win/P.n)+"%":"-"}</b><span>Treffer</span></div>
    </div></div>`
-  + groupCards(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}</div>`;
+  + groupCards(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}
+   <div style="margin-top:10px"><button class="sec" id="pdfall" style="width:100%;min-height:52px;font-size:16px">Wochenbericht als PDF (alle Gruppen)</button></div></div>`;
+}
+function reportAllPdf() {
+  const a=S.acc, g=groupStats(a);
+  const L=[]; const H=(t)=>L.push({t,s:16,b:1,gap:8}), H2=(t)=>L.push({t,s:12,b:1,gap:4}), T=(t)=>L.push({t,s:10});
+  const fm=v=>(v==null?"-":(v>0?"+":"")+v.toFixed(2)+" EUR");
+  H("REX TRADING - Wochenbericht");
+  T("Konto: "+a.toUpperCase()+"   Erstellt: "+fmtT(now()));
+  L.push({t:"",s:6});
+  const names=Object.keys(g).sort((x,y)=>((g[y].p["d7"]||{}).pl||0)-((g[x].p["d7"]||{}).pl||0));
+  let t7={n:0,pl:0,w:0}, t1={n:0,pl:0,w:0};
+  for (const n of names) {
+    const p7=g[n].p["d7"]||{n:0,w:0,pl:0}, p1=g[n].p["d1"]||{n:0,w:0,pl:0};
+    t7.n+=p7.n; t7.pl+=p7.pl; t7.w+=p7.w; t1.n+=p1.n; t1.pl+=p1.pl; t1.w+=p1.w;
+    H2(n+": "+fm(p7.n?p7.pl:null)+" (7 Tage)");
+    T(p7.n+" Trades - "+(p7.n?Math.round(100*p7.w/p7.n)+"% Treffer":"-")+" - heute: "+fm(p1.n?p1.pl:null)+" ("+p1.n+" Trades)");
+  }
+  L.push({t:"",s:6});
+  H2("Gesamt 7 Tage: "+fm(t7.n?t7.pl:null)+" - "+t7.n+" Trades - "+(t7.n?Math.round(100*t7.w/t7.n)+"% Treffer":"-"));
+  T("Gesamt heute: "+fm(t1.n?t1.pl:null)+" - "+t1.n+" Trades");
+  L.push({t:"",s:8});
+  T("Automatisch erstellt vom REX-TRADING-System. Keine Anlageberatung.");
+  const blob=pdfMake(L), u=URL.createObjectURL(blob);
+  const el=document.createElement("a"); el.href=u; el.download="rex-wochenbericht-"+a+"-"+dayKey(now())+".pdf"; el.click();
+  setTimeout(()=>URL.revokeObjectURL(u),5000);
 }
 function advice(a) {
   const st = accStats(a), ex = st.exits, n = ex.length, out = [];
@@ -727,11 +928,85 @@ function applyTheme() {
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#000000" : "#f2f2f7";
 }
 applyTheme(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+function pdfMake(lines) {
+  const W=595, H=842, M=50;
+  const pages=[]; let cur=[], y=H-M;
+  for (const L of lines) { const size=L.s||11, lead=Math.round(size*1.35)+2;
+    if (y-lead<M) { pages.push(cur); cur=[]; y=H-M; }
+    cur.push({t:L.t, s:size, b:L.b?1:0, y}); y-=lead+(L.gap||0); }
+  pages.push(cur);
+  const enc=s=>{ let o=""; for (const ch of String(s)) { const c=ch.codePointAt(0); o+= c<256?String.fromCharCode(c):"?"; } return o.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)"); };
+  const kids=pages.map((_,i)=>(5+i*2)+" 0 R").join(" ");
+  const objs=[];
+  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach((pg,i)=>{ const pn=5+i*2, cn=pn+1;
+    let c="";
+    for (const L of pg) c+="BT /F"+(L.b?2:1)+" "+L.s+" Tf 1 0 0 1 "+M+" "+L.y+" Tm ("+enc(L.t)+") Tj ET\n";
+    objs[pn]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+cn+" 0 R >>";
+    objs[cn]="<< /Length "+c.length+" >>\nstream\n"+c+"endstream"; });
+  const max=4+pages.length*2;
+  let out="%PDF-1.4\n"; const offs=[];
+  for (let i=1;i<=max;i++) { offs[i]=out.length; out+=i+" 0 obj\n"+objs[i]+"\nendobj\n"; }
+  const xr=out.length;
+  out+="xref\n0 "+(max+1)+"\n0000000000 65535 f \n";
+  for (let i=1;i<=max;i++) out+=String(offs[i]).padStart(10,"0")+" 00000 n \n";
+  out+="trailer\n<< /Size "+(max+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  const bytes=new Uint8Array(out.length); for (let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&0xFF;
+  return new Blob([bytes],{type:"application/pdf"});
+}
+function reportPdf(n) {
+  const a=S.acc, st=accStats(a), g=groupStats(a)[n]||{p:{}};
+  const L=[]; const H=(t)=>L.push({t,s:16,b:1,gap:8}), H2=(t)=>L.push({t,s:12,b:1,gap:4}), T=(t)=>L.push({t,s:10});
+  const fm=v=>(v==null?"-":(v>0?"+":"")+v.toFixed(2)+" EUR");
+  H("REX TRADING - Bericht: "+n);
+  T("Konto: "+a.toUpperCase()+"   Erstellt: "+fmtT(now()));
+  L.push({t:"",s:6});
+  for (const [per,label] of [["d1","Heute"],["d7","Letzte 7 Tage"]]) {
+    const p=g.p[per]||{n:0,w:0,pl:0,d:0};
+    H2(label+": "+fm(p.n?p.pl:null)+" - "+p.n+" Trades - "+(p.n?Math.round(100*p.w/p.n)+"% Treffer":"keine Trades"));
+    const ex=st.exits.filter(x=>grpOf(x)===n&&inPer(x.time,per)).sort((x,y)=>y.time-x.time);
+    if (!ex.length) T("Keine abgeschlossenen Trades im Zeitraum.");
+    for (const x of ex.slice(0,40)) { const e=x._e||{};
+      T(fmtT(x.time)+"  "+(e.type===0?"BUY":"SELL")+" "+x.volume+" Lot  "+(e.price||"?")+" -> "+x.price+"  "+fm(net(x))+"  ("+exitReason(x)+")"); }
+    L.push({t:"",s:6});
+  }
+  const r=(S.D.lst||[]).find(x=>x.account===a), pl=(r&&r.data&&r.data.positions)||[];
+  const mine=pl.filter(p=>(p.comment||"").includes(n));
+  H2("Offene Positionen: "+mine.length);
+  for (const p of mine) T(p.symbol+"  "+(p.type===0?"BUY":"SELL")+" "+p.volume+" Lot @ "+p.price_open+"  SL "+(p.sl||"-")+"  TP "+(p.tp||"-")+"  "+fm(p.profit));
+  L.push({t:"",s:8});
+  T("Automatisch erstellt vom REX-TRADING-System. Keine Anlageberatung.");
+  const blob=pdfMake(L), u=URL.createObjectURL(blob);
+  const el=document.createElement("a"); el.href=u; el.download="rex-bericht-"+n.replace(/\W+/g,"-")+"-"+dayKey(now())+".pdf"; el.click();
+  setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+function pTelegram() {
+  const seen={}, list=[]; for (const d of S.D.tg) if (!seen[d.tg_id]) { seen[d.tg_id]=1; list.push(d); }
+  const known=new Set(Object.keys(S.cfg.groups||{}).map(x=>x.toLowerCase()));
+  const today=dayKey(now()), upd=S.D.tg.length?Math.max(...S.D.tg.map(x=>x.ts)):null;
+  const hb=statusOf(S.acc);
+  const cards=list.sort((a,b)=>(b.members||0)-(a.members||0)).map(d=>{
+    const active=known.has(d.name.toLowerCase());
+    const ls=S.D.sigs.find(x=>x.group_name.toLowerCase()===d.name.toLowerCase());
+    const today_n=S.D.sigs.filter(x=>x.group_name.toLowerCase()===d.name.toLowerCase()&&dayKey(x.ts)===today).length;
+    return `<button class="gcard" ${active?`onclick="gopenA('${esc(d.name).replace(/'/g,"\\'")}')"`:""}>
+     <div class="row2"><b style="font-size:17px">${esc(d.name)}</b><span class="pill">${active?"aktiv":"nicht aktiv"}</span></div>
+     <div class="note" style="margin-top:6px">${esc(d.kind||"")} · ${d.members??"-"} Mitglieder · Signale heute: ${today_n} · Letztes: ${ls?fmtT(ls.ts):"-"}</div>
+    </button>`; }).join("");
+  return `<div class="card"><h2>Telegram-Empfang</h2>
+   <div class="note">Verbindung: <b class="${hb.ok?"pos":"neg"}">${hb.ok?"online":"OFFLINE"}</b> · Liste vom PC, Stand ${upd?fmtT(upd):"-"}. Nur lesen, kein Beitritt, keine Nachrichten.</div></div>
+   ${cards||`<div class="card"><div class="note">Noch keine Gruppenliste vom PC.</div></div>`}
+   <div class="note" style="margin-top:8px">Aktive Gruppen antippen oeffnet die Trader-Seite mit Statistik und Einstellung. Hinzufuegen neuer Gruppen: Copier-Seite.</div>`;
+}
 function pMore() {
   const m = localStorage.getItem("itrex_theme") || "system";
   const seg = (k,l) => `<button data-th="${k}" class="${m===k?"on":""}">${l}</button>`;
   return `<div class="list">
    <button data-go="agent"><span class="ic">&#9881;</span>PC-Agent<span class="chev">&#8250;</span></button>
+   <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
    <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
@@ -763,11 +1038,11 @@ function render() {
   $("title").textContent = TITLES[S.page];
   $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt)+" · auto 60 s" : "";
   banners();
-  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore};
+  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram};
   for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
   if (S.page==="home") { const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
-  if (S.page==="more") bindMore(); if (S.page==="analysis") bindRange(); if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
+  if (S.page==="more") bindMore(); if (S.page==="analysis") { bindRange(); if (S.gdetail) { bindTrader(S.gdetail); bindTraderMode(S.gdetail); } } if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
 }
 window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
 setInterval(() => window.__tick && window.__tick(), 1000);
