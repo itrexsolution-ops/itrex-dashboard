@@ -51,6 +51,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
+.sumrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.sumc{margin-bottom:0!important}.selc{outline:2px solid var(--ac,#2a7de1)}
 .accswipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .accswipe::-webkit-scrollbar{display:none}
 .accswipe>*{min-width:100%;scroll-snap-align:start}
@@ -121,9 +122,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 04.12.2026 21:21</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 00:58</div></div>
 <nav id="tabs">
-  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
   <button data-p="analysis"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button>
   <button data-p="copier"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copier</button>
@@ -231,11 +232,11 @@ $("mfago").onclick = async () => {
 function askMfa() { $("app").classList.add("hide"); $("mfa").classList.remove("hide"); }
 
 // ---------- Navigation ----------
-document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () => { S.page=b.dataset.p; window.scrollTo(0,0); render(); });
+document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () => { S.page=b.dataset.p; S.gmenu=null; S.gsec=null; window.scrollTo(0,0); render(); });
 $("back").onclick = () => { S.page="more"; window.scrollTo(0,0); render(); };
 $("persel").innerHTML = Object.entries(PER).map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); $("persel").onchange = () => { S.per=$("persel").value; render(); };
 document.querySelectorAll("#accseg button").forEach(b => b.onclick = () => { S.acc=b.dataset.a; render(); });
-const TITLES = {agent:"PC-Agent",home:"Uebersicht",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram"};
+const TITLES = {agent:"PC-Agent",home:"Trading-Programm",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram-Gruppen"};
 const SUB = {agent:1,log:1,sec:1,telegram:1};
 
 // ---------- Laden ----------
@@ -359,10 +360,59 @@ function spark(snaps) {
   const pts = p.map((x,i)=>`${(i/(p.length-1))*600},${80-((x.equity-mn)/rg)*70}`).join(" ");
   return `<h2 style="margin-top:10px">Equity 7 Tage</h2><svg class="ch" viewBox="0 0 600 85" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points="${pts}"/></svg><div class="note">Min ${n2(mn)} · Max ${n2(mx)}</div>`;
 }
+function sumCard(a) {
+  const st = accStats(a), s0 = statusOf(a), P = periodNums(st, S.per), L = st.last;
+  const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
+  return `<button class="gcard sumc ${S.acc===a?"selc":""}" onclick="S.acc='${a}';S.gmenu=null;render()">
+   <div class="row2"><b style="font-size:17px">${a==="live"?"LIVE":"DEMO"}</b><span class="pill"><i class="dot" style="background:${s0.ok?"var(--ok)":"var(--bad)"}"></i>${s0.ok?"verbunden":"still"}</span></div>
+   <div style="font-size:24px;font-weight:700;margin-top:6px">${L?n2(L.equity):"-"}</div>
+   <div class="note" style="margin:0">Equity ${a==="live"?"EUR":"USD"}</div>
+   <div class="note" style="margin-top:6px">${PER[S.per]}: <b class="${cls(P.pl)}">${P.gap&&!P.n?"n/v":sg(P.pl)}</b> (${P.n} Trades)</div>
+   <div class="note" style="margin:0">Offen: ${st.open.length}${fl!=null?" · <b class='"+cls(fl)+"'>"+sg(fl)+"</b>":""}</div></button>`;
+}
+const IMPROVE = [
+  "BTC wird jetzt gelesen und im Demo-Konto gehandelt (auch am Wochenende). Live bleibt gesperrt.",
+  "Gruppe Gold VIP Signal TM wird gelesen. Ohne Stop-Loss und Ziel wird nie gehandelt.",
+  "Weiterleitung an die Testgruppe: nur Signale, Updates und Kurz-Hinweise. Werbung, Gold Sniper, Account Management und Links werden gefiltert.",
+  "Bilder, Videos und GIFs mit Signal-Text gehen mit, mit Weiterleitungs- und Speicher-Sperre.",
+  "Wochenend-Sperre fuer Gold bleibt, Positionen werden sicher geschlossen.",
+  "Doppelte Protokoll-Eintraege (Pending geloescht) behoben."
+];
+window.gmenu = n => { S.gmenu = n; S.gsec = null; render(); };
+window.gsec = k => { S.gsec = k; render(); };
+function gmenuView(a) {
+  const n = S.gmenu, st = accStats(a), g = groupStats(a)[n] || {sig:0,sent:0,rej:0,p:{}};
+  const mine = st.open.filter(x=>grpOf(x)===n);
+  const be = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per) && exitReason(x)==="Break Even").length;
+  const q = n.replace(/'/g,"\\'");
+  const btn = (k,l,sub) => `<button class="gcard" onclick="gsec('${k}')"><div class="row2"><b>${l}</b><span class="chev">&#8250;</span></div><div class="note" style="margin:4px 0 0">${sub}</div></button>`;
+  let body = "";
+  if (!S.gsec) body = btn("run","Was laeuft gerade",`${mine.length} offene Position(en) · Break Even im Zeitraum: ${be}`)
+    + btn("ana","Analyse","Trades, Tage, Entscheidungen") + btn("imp","Was wurde verbessert","Die letzten Aenderungen")
+    + btn("tg","Telegram-Gruppe",`${g.sig} Signale · ${g.sent} gesendet · ${g.rej} abgelehnt`);
+  else if (S.gsec==="run") {
+    const be2 = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per)); 
+    body = `<div class="card"><h2>Laufende Trades (${a.toUpperCase()})</h2>${mine.map(x=>`<div class="tcard"><div class="row2"><b>${x.type===0?"BUY":"SELL"} · ${x.volume} Lot</b><span class="pl ${cls(x.profit)}">${sg(x.profit)}</span></div><div class="note" style="margin-top:4px">Entry ${x.price_open} · SL ${x.sl||"-"} · TP ${x.tp||"-"}</div></div>`).join("")||`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
+     <div class="note">Stand ${st.openTs?fmtT(st.openTs):"-"}${st.openFresh?"":" · veraltet"}</div></div>
+     <div class="card"><h2>Break Even (${PER[S.per]})</h2><div class="kpis"><div class="kpi"><b>${be}</b><span>auf Break Even</span></div><div class="kpi"><b>${be2.length}</b><span>Trades geschlossen</span></div></div></div>`;
+  } else if (S.gsec==="ana") { return `<div class="card"><button class="acchide" onclick="gsec(null)">&#8592; Zurueck</button><h2 style="font-size:22px;margin:6px 0">${esc(n)}</h2></div>` + groupDetail(a).replace('onclick="gclose()">← Alle Gruppen','onclick="gsec(null)">← Zurueck'); }
+  else if (S.gsec==="imp") body = `<div class="card"><h2>Was wurde verbessert</h2>${IMPROVE.map(t=>`<div class="note" style="margin:0 0 8px;color:var(--tx)">&#8226; ${esc(t)}</div>`).join("")}</div>`;
+  else if (S.gsec==="tg") body = `<div class="card"><h2>Telegram</h2><div class="note">${empfangLine(a,n)}</div><div class="note" style="margin-top:6px">Nur lesen, kein Beitritt. Gruppenliste und Einstellung: Mehr, Telegram-Gruppen.</div></div>`;
+  return `<div class="card"><button class="acchide" onclick="${S.gsec?"gsec(null)":"gmenu(null)"}">&#8592; ${S.gsec?"Zurueck":"Alle Gruppen"}</button><h2 style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2><div class="note">${a.toUpperCase()} · ${PER[S.per]}</div></div>${body}`;
+}
+function homeGroups(a) {
+  const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
+  const cards = names.map(n=>{ const o=g[n], p=o.p[S.per]||{n:0,w:0,pl:0};
+    return `<button class="gcard" onclick="gmenu('${esc(n).replace(/'/g,"\\'")}')">
+     <div class="row2"><b style="font-size:17px">${esc(n)}</b><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
+     <div class="note" style="margin-top:6px">${p.n} Trades · ${o.sig} Signale · ${o.sent} gesendet</div></button>`; }).join("");
+  return `<div class="card"><h2>Gruppen (${a.toUpperCase()}, ${PER[S.per]})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Was laeuft, Break Even, Analyse, Verbesserungen, Telegram.</div></div>`;
+}
 function pHome() {
-  return `<div class="accswipe" id="accsw" onscroll="accSwipe(this)">${accCard("live")}${accCard("demo")}</div>`
-   + `<div class="dots" id="accdot"><i class="${S.acc==="live"?"on":""}"></i><i class="${S.acc==="demo"?"on":""}"></i></div>`
-   + `<div id="homegroups">${groupCards(S.acc, 3)}</div>`
+  if (S.gmenu) return gmenuView(S.acc);
+  return `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
+   + `<div id="homegroups">${homeGroups(S.acc)}</div>`
+   + accCard(S.acc)
    + tradeCenter();
 }
 window.accSwipe = el => {
@@ -438,6 +488,7 @@ function groupStats(a) {
 const PCOLS = [["d1","Heute"],["d2","2 T"],["d3","3 T"],["d7","Woche"],["w2","2 Wo"],["w3","3 Wo"],["month","Monat"],["all","Gesamt"]];
 window.gopen = n => { S.gdetail = n; window.scrollTo(0,0); render(); };
 window.gclose = () => { S.gdetail = null; render(); };
+window.addEventListener("hashchange", () => { S.gmenu = null; });
 window.gopenA = n => { S.page="analysis"; S.gdetail = n; window.scrollTo(0,0); render(); };
 function groupCards(a, limit) {
   const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
@@ -768,7 +819,7 @@ function tgCard() {
     const as = ed[d.tg_id], active = known.has(d.name.toLowerCase());
     const st = as ? (as.target==="live" ? `<span class="pill">Live beantragt</span>` : `<span class="pill">Demo</span>`) : active ? `<span class="pill">aktiv</span>` : `<span class="tag">nicht hinzugefuegt</span>`;
     return `<tr><td>${esc(d.name)}</td><td>${esc(d.kind||"")}</td><td class="r">${d.members??"-"}</td><td>${st}</td><td>${as?`<button class="sec" data-rm="${d.tg_id}">Entfernen</button>`:`<button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="demo">Demo</button> <button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="live">Live</button>`}</td></tr>`; }).join("");
-  return `<div class="card"><h2>Telegram-Gruppen hinzufuegen</h2>
+  return `<div class="card"><h2>Gruppen und Telegram verwalten</h2>
    ${list.length?`<div class="note">Liste vom PC, Stand ${fmtT(upd)}. Nur Name, ID, Typ.</div>`:`<div class="banner warn">Noch keine Gruppenliste vom PC. Sie kommt mit dem PC-Teil S4 (liest Arments Telegram-Gruppen, keine Nachrichten).</div>`}
    <input id="tgq" placeholder="Gruppe suchen" value="${esc(S.tgq||"")}" style="width:100%;margin:8px 0">
    <table><tr><th>Gruppe</th><th>Typ</th><th class="r">Mitglieder</th><th>Status</th><th>Hinzufuegen als</th></tr>${rows||`<tr><td colspan=5 class="note">Keine Treffer.</td></tr>`}</table>
@@ -1022,7 +1073,7 @@ function pMore() {
   const seg = (k,l) => `<button data-th="${k}" class="${m===k?"on":""}">${l}</button>`;
   return `<div class="list">
    <button data-go="agent"><span class="ic">&#9881;</span>PC-Agent<span class="chev">&#8250;</span></button>
-   <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram<span class="chev">&#8250;</span></button>
+   <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
    <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
