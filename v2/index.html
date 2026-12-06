@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:25</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:35</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -423,8 +423,7 @@ async function ensureSigRaw(n) {
   S.sigrawLoading = null;
   if (S.gsec==="sigs" && S.gmenu===n) render();
 }
-function updCard(u) {
-  // Interpretation der Management-Nachrichten des Signalgebers.
+function updText(u) {
   const M = {
     TP_HIT: u.level ? `Ziel TP${u.level} erreicht` : "Ziel (TP) erreicht",
     SL_HIT: "Stop-Loss erreicht (Verlust)",
@@ -432,8 +431,13 @@ function updCard(u) {
     CANCEL: "Setup storniert - der Bot hat wartende Orders dieser Gruppe geloescht",
   };
   const m = M[u.kind] || "Hinweis des Signalgebers";
-  const pips = u.pips!=null ? ` · ${u.pips>0?"+":""}${u.pips} Pips` : "";
-  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}${pips}</b><span class="tag">Nachricht</span></div>
+  const pips = u.pips!=null ? ` (${u.pips>0?"+":""}${u.pips} Pips)` : "";
+  return m + pips;
+}
+function updCard(u) {
+  // Interpretation der Management-Nachrichten des Signalgebers.
+  const m = updText(u);
+  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}</b><span class="tag">Nachricht</span></div>
    ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
 }
 function sigSec(a, n) {
@@ -481,7 +485,7 @@ function repSec(a, n) {
   const dayRows = Object.keys(daysum).sort().reverse().map(k=>`<div class="row2" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${k} · ${daysum[k].n} Trades</span><b class="${cls(daysum[k].pl)}">${sg(daysum[k].pl)}</b></div>`).join("");
   const b=(v,l)=>`<button class="${days===v?"pri":"sec"}" onclick="S.repdays=${v};render()" style="flex:1;min-height:48px;font-size:16px">${l}</button>`;
   return `<div class="card"><h2>Bericht</h2>
-   <div style="display:flex;gap:8px;margin:6px 0 10px">${b(10,"10 Tage")}${b(30,"1 Monat")}</div>
+   <div style="display:flex;gap:8px;margin:6px 0 10px">${b(10,"10 Tage")}${b(14,"2 Wochen")}${b(30,"1 Monat")}</div>
    <div class="kpis">
     <div class="kpi"><b class="${cls(ex.length?pl:null)}">${ex.length?sg(pl):"-"}</b><span>Netto ${days} Tage</span></div>
     <div class="kpi"><b>${ex.length}</b><span>Trades</span></div>
@@ -493,11 +497,14 @@ function repSec(a, n) {
    <div style="margin-top:10px"><button class="sec" id="pdfgrp" style="width:100%;min-height:52px;font-size:16px">Als PDF speichern / drucken</button></div>
    <div style="margin-top:8px"><button class="acchide" onclick="gsec('ana')">Mehr Details in der Analyse</button></div></div>`;
 }
-function reportGroupPdf(a, n, days) {
+async function reportGroupPdf(a, n, days) {
   const st=accStats(a), cut=now()-days*86400;
   const ex=st.exits.filter(x=>grpOf(x)===n && x.time>=cut).sort((x,y)=>y.time-x.time);
   const pl=ex.reduce((s,x)=>s+net(x),0), win=ex.filter(x=>net(x)>0).length;
   const sig=S.D.sigs.filter(x=>x.group_name===n && x.ts>=cut).length;
+  await ensureSigRaw(n);
+  const raw = (S.sigraw && S.sigraw.g===n) ? S.sigraw : {rows:[], upds:[]};
+  const parseTps = v => { if (Array.isArray(v)) return v; if (typeof v==="string" && v.trim().startsWith("[")) { try { const p=JSON.parse(v.replace(/'/g,'"')); return Array.isArray(p)?p:[]; } catch(e){} } return []; };
   const L=[]; const H=(t)=>L.push({t,s:16,b:1,gap:8}), H2=(t)=>L.push({t,s:12,b:1,gap:4}), T=(t)=>L.push({t,s:10});
   const fm=v=>(v==null?"-":(v>0?"+":"")+v.toFixed(2)+" EUR");
   H("REX TRADING - Gruppenbericht"); H2(n);
@@ -507,6 +514,19 @@ function reportGroupPdf(a, n, days) {
   L.push({t:"",s:6}); H2("Pro Tag");
   const ds={}; for (const x of ex) { const k=dayKey(x.time); const o=ds[k]=ds[k]||{pl:0,n:0}; o.pl+=net(x); o.n++; }
   for (const k of Object.keys(ds).sort().reverse()) T(k+":  "+fm(ds[k].pl)+"  ("+ds[k].n+" Trades)");
+  L.push({t:"",s:6}); H2("Signale und was der Bot daraus gemacht hat (neueste 60)");
+  const sigRows = (raw.rows||[]).filter(x=>x.ts>=cut).sort((x,y)=>y.ts-x.ts);
+  for (const x of sigRows) {
+    const dec = S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-x.ts)<180);
+    const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
+    const entr = x.entry_lo!=null ? (x.entry_lo + (x.entry_hi&&x.entry_hi!==x.entry_lo?("-"+x.entry_hi):"")) : "Markt";
+    T(fmtT(x.ts)+"  "+(x.side||x.kind||"")+"  Entry "+entr+"  SL "+(x.sl||"-")+"  TP "+(parseTps(x.tps).join("/")||"-")+"  ->  "+v);
+  }
+  if (!sigRows.length) T("Keine Signale im Zeitraum.");
+  L.push({t:"",s:6}); H2("Nachrichten des Signalgebers (neueste 60)");
+  const ups = (raw.upds||[]).filter(u=>u.ts>=cut).sort((x,y)=>y.ts-x.ts);
+  for (const u of ups) T(fmtT(u.ts)+"  "+updText(u));
+  if (!ups.length) T("Keine Nachrichten im Zeitraum.");
   L.push({t:"",s:6}); H2("Trades (neueste 40)");
   for (const x of ex.slice(0,40)) { const e=x._e||{}; T(fmtT(x.time)+"  "+(e.type===0?"BUY":"SELL")+" "+x.volume+" Lot  "+(e.price||"?")+" -> "+x.price+"  "+fm(net(x))+"  "+exitReason(x)); }
   L.push({t:"",s:8}); T("Automatisch erstellt vom REX-TRADING-System. Keine Anlageberatung.");
