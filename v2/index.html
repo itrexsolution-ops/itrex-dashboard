@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:30</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:35</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -1162,6 +1162,8 @@ function pTelegram() {
     for (const nm of ord) list.push({tg_id:"sig:"+nm.toLowerCase(), name:nm, kind:"aus Signalen", members:null});
   }
   const known=new Set(Object.keys(S.cfg.groups||{}).map(x=>x.toLowerCase()));
+  // Freigaben stehen in live_state.trader.groups je Konto (live/demo).
+  for (const r of (S.D.lst||[])) for (const g of ((r.data&&r.data.trader&&r.data.trader.groups)||[])) known.add(String(g).toLowerCase());
   const today=dayKey(now()), upd=S.D.tg.length?Math.max(...S.D.tg.map(x=>x.ts)):null;
   const hb=statusOf(S.acc);
   const cards=list.sort((a,b)=>(b.members||0)-(a.members||0)).map(d=>{
