@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:10</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:25</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -413,19 +413,35 @@ async function ensureSigRaw(n) {
   if ((S.sigraw && S.sigraw.g===n) || S.sigrawLoading===n) return;
   S.sigrawLoading = n;
   try {
-    const {data, error} = await sb.from("signals").select("ts,kind,side,entry_lo,entry_hi,sl,tps,raw").eq("group_name",n).order("ts",{ascending:false}).limit(40);
-    if (error) throw error;
-    S.sigraw = {g:n, rows:data||[]};
-  } catch(e) { S.sigraw = {g:n, rows:[], err:(e&&e.message)||"Fehler"}; }
+    const [s, u] = await Promise.all([
+      sb.from("signals").select("ts,kind,side,entry_lo,entry_hi,sl,tps,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
+      sb.from("updates_log").select("ts,kind,level,pips,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
+    ]);
+    if (s.error) throw s.error;
+    S.sigraw = {g:n, rows:(s.data||[]), upds:(u.error?[]:(u.data||[]))};
+  } catch(e) { S.sigraw = {g:n, rows:[], upds:[], err:(e&&e.message)||"Fehler"}; }
   S.sigrawLoading = null;
   if (S.gsec==="sigs" && S.gmenu===n) render();
+}
+function updCard(u) {
+  // Interpretation der Management-Nachrichten des Signalgebers.
+  const M = {
+    TP_HIT: u.level ? `Ziel TP${u.level} erreicht` : "Ziel (TP) erreicht",
+    SL_HIT: "Stop-Loss erreicht (Verlust)",
+    BREAKEVEN: "Stop auf Einstieg gezogen - ab da kein Verlust mehr moeglich",
+    CANCEL: "Setup storniert - der Bot hat wartende Orders dieser Gruppe geloescht",
+  };
+  const m = M[u.kind] || "Hinweis des Signalgebers";
+  const pips = u.pips!=null ? ` · ${u.pips>0?"+":""}${u.pips} Pips` : "";
+  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}${pips}</b><span class="tag">Nachricht</span></div>
+   ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
 }
 function sigSec(a, n) {
   const d = S.sigraw && S.sigraw.g===n ? S.sigraw : null;
   let list;
   if (!d) list = `<div class="note">Lade Signale ...</div>`;
   else if (d.err) list = `<div class="note">Signale nicht ladbar: ${esc(d.err)}</div>`;
-  else if (!d.rows.length) list = `<div class="note">Keine gespeicherten Signaltexte.</div>`;
+  else if (!d.rows.length && !(d.upds||[]).length) list = `<div class="note">Keine gespeicherten Signaltexte.</div>`;
   else list = d.rows.map(x=>{
     const dec = S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-x.ts)<180);
     const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
@@ -442,14 +458,16 @@ function sigSec(a, n) {
     const moLine = (S.mo||[]).filter(m=>m.sigts===x.ts && m.g===n).map(m=>`<div class="note" style="margin-top:6px">TP${m.i+1} (${m.tp}): ${m.status==="sende"?"Sende an PC ...":m.status==="pc"?"PC prueft Kurs und Limits ...":m.status==="ok"?`<b class="pos">Eroeffnet:</b> ${esc(m.result||"")}`:m.status==="abgelehnt"?`<b class="neg">Abgelehnt:</b> ${esc(m.result||"")}`:`<b class="neg">Fehler:</b> ${esc(m.result||"")}`}</div>`).join("");
     const moBtns = canMo ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${tpsA.slice(0,3).map((tp,i)=>`<button class="sec" style="min-height:44px;font-size:14px" data-mog="${esc(n)}" data-moside="${x.side}" data-mosl="${x.sl}" data-motp="${tp}" data-moi="${i}" data-mots="${x.ts}" ${(S.mo||[]).some(m=>m.sigts===x.ts&&m.g===n&&m.i===i&&["sende","pc"].includes(m.status))?"disabled":""}>+ Position TP${i+1}</button>`).join("")}</div>${moLine}`
       : (a==="demo"&&fresh&&(x.side==="BUY"||x.side==="SELL")?`<div class="note" style="margin-top:6px">Manuell oeffnen nur mit SL und Ziel moeglich.</div>`:"");
-    return `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
+    return { ts: x.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
      <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · TP ${tps}</div>
      ${moBtns}
-     ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>`;
-  }).join("");
+     ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>` };
+  });
+  if (Array.isArray(list)) list = list.concat((d.upds||[]).map(updCard)).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
   const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
     : `<div class="note" style="margin-top:6px">Manuelles Oeffnen auf LIVE gibt es erst nach deiner ausdruecklichen Freigabe. Auf DEMO kannst du es unten je Signal nutzen.</div>`;
-  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:40} Signale dieser Gruppe und was der Bot daraus gemacht hat.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
+  const nUpd = d ? (d.upds||[]).length : 0;
+  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
 }
 function repSec(a, n) {
   const days = S.repdays||10;
