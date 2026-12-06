@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:35</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:40</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -256,7 +256,7 @@ async function load() {
       q("positions","ts,account,ticket,symbol,type,volume,price_open,sl,tp,profit,comment", r=>r.order("ts",{ascending:false}).limit(200)),
       q("log","ts,level,account,msg", r=>r.in("level",["WARN","ERROR"]).order("ts",{ascending:false}).limit(60)),
       q("heartbeat","ts,account,ok,note", r=>r.order("ts",{ascending:false}).limit(80)),
-      qall("signals","ts,group_name","ts",3000,r=>r.gte("ts",since)),
+      qall("signals","ts,group_name,kind,side,entry_lo,entry_hi,sl,tps","ts",3000,r=>r.gte("ts",since)),
       q("copier_config","id,ts,key,data", r=>r.order("id",{ascending:false}).limit(200)).catch(()=>[]),
       q("copier_events","ts,target,action,src_price,tgt_price,dev_pips,delay_s,ok,info", r=>r.order("ts",{ascending:false}).limit(50)).catch(()=>[]),
       q("copier_pubkey","ts,fp", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
@@ -849,6 +849,35 @@ function tvChart() {
    <iframe title="Gold-Chart" src="${src}" style="width:100%;height:400px;border:0;border-radius:10px" loading="lazy"></iframe>
    <div class="note">Live-Chart von TradingView. Zum Vergroessern im Chart auf das Vollbild-Symbol tippen.</div></div>`;
 }
+function verdictLine(a, s) {
+  const d = S.D.dec.find(x => x.account===a && x.group_name===s.group_name && Math.abs(x.ts - s.ts) <= 300 && x.side===s.side)
+        || S.D.dec.find(x => x.account===a && x.group_name===s.group_name && Math.abs(x.ts - s.ts) <= 300);
+  if (!d) return `<span class="note">-</span>`;
+  if (d.verdict==="GESENDET") return `<b class="pos">gehandelt</b>${d.lot?" "+d.lot+" Lot":""}`;
+  if (d.verdict==="ABGELEHNT") return `<span class="neg">abgelehnt</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
+  return `<span class="warn">${esc(d.verdict)}</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
+}
+function sigArchiveList(a) {
+  const f = (S.sigq||"").toLowerCase();
+  const list = S.D.sigs.filter(x=>inPer(x.ts,S.per) && (!f || (x.group_name||"").toLowerCase().includes(f))).slice(0,120);
+  const cards = list.map(s=>{
+    const tps = Array.isArray(s.tps) ? s.tps.join(" / ") : (s.tps||"-");
+    return `<div class="tcard">
+     <div class="row2"><b>${esc(s.group_name)}</b><span class="note">${fmtT(s.ts)} · ${esc(s.kind||"")}</span></div>
+     <div style="margin-top:4px">${s.side||"?"} · Entry ${s.entry_lo??"?"} – ${s.entry_hi??"?"} · SL ${s.sl??"?"} · TP ${esc(String(tps))}</div>
+     <div class="note" style="margin-top:4px">LIVE: ${verdictLine("live",s)}</div>
+     <div class="note">DEMO: ${verdictLine("demo",s)}</div>
+    </div>`; }).join("");
+  return (cards||`<div class="note">Keine Signale im Zeitraum.</div>`)
+    + (S.D.sigs.filter(x=>inPer(x.ts,S.per)).length>120?`<div class="note">Nur die neuesten 120 gezeigt — Filter nutzen.</div>`:"");
+}
+window.sigqInput = el => { S.sigq=el.value; const t=document.getElementById("sigarchlist"); if (t) t.innerHTML=sigArchiveList(S.acc); };
+function sigArchiveCard(a) {
+  return `<div class="card"><h2>Signal-Archiv (alle Gruppen, ${PER[S.per]})</h2>
+   <div class="note">Jedes empfangene Signal Punkt fuer Punkt: Richtung, Zone, SL, TP — und was der Bot auf LIVE und DEMO daraus gemacht hat. Zum Vergleichen der Gruppen.</div>
+   <input id="sigq" placeholder="Gruppe filtern" value="${esc(S.sigq||"")}" style="width:100%;margin:8px 0" oninput="sigqInput(this)">
+   <div id="sigarchlist">${sigArchiveList(a)}</div></div>`;
+}
 function compareCard(a) {
   const g = groupStats(a), names = Object.keys(g).filter(n=>Object.keys(g[n].p).length).sort((x,y)=>(g[y].p.all?.pl||0)-(g[x].p.all?.pl||0));
   if (!names.length) return "";
@@ -875,7 +904,7 @@ function pAnalysis() {
     <div class="kpi"><b>${P.n}</b><span>Trades</span></div>
     <div class="kpi"><b>${P.n?Math.round(100*P.win/P.n)+"%":"-"}</b><span>Treffer</span></div>
    </div></div>`
-  + groupCards(a) + compareCard(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}
+  + groupCards(a) + compareCard(a) + sigArchiveCard(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}
    <div style="margin-top:10px"><button class="sec" id="pdfall" style="width:100%;min-height:52px;font-size:16px">Wochenbericht als PDF (alle Gruppen)</button></div></div>`;
 }
 function reportAllPdf() {
