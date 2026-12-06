@@ -431,7 +431,7 @@ function sigSec(a, n) {
     const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
     const vcls = dec&&dec.verdict==="GESENDET"?"pos":"";
     const entr = x.entry_lo!=null ? (x.entry_lo + (x.entry_hi&&x.entry_hi!==x.entry_lo?(" - "+x.entry_hi):"")) : "-";
-    const tpsA = Array.isArray(x.tps) ? x.tps : [];
+    const tpsA = Array.isArray(x.tps) ? x.tps : (typeof x.tps==="string" && x.tps.trim().startsWith("[") ? (()=>{ try { const a=JSON.parse(x.tps.replace(/'/g,'"')); return Array.isArray(a)?a.map(Number).filter(v=>v>0):[]; } catch(e) { return []; } })() : []);
     const tps = tpsA.length ? tpsA.join(" / ") : (x.tps||"-");
     // Zusatzposition per Knopf (nur Demo, nur frische Signale mit SL+TP+Seite).
     // Der PC prueft Kurs, Limits und SL-Seite live und oeffnet zum Marktpreis;
