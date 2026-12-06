@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:35</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:55</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -249,7 +249,7 @@ async function load() {
   try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
     const since = now() - 35*86400;
-    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst] = await Promise.all([
+    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst, ms] = await Promise.all([
       q("account_snap","ts,account,balance,equity,credit,margin_free,positions", r=>r.gte("ts",since).order("ts",{ascending:false}).limit(1500)),
       qall("decisions","ts,account,group_name,side,lot,risk_pct,mode,verdict,reason,sl","ts",5000,r=>r.gte("ts",since)),
       qall("deals","account,ticket,time,symbol,type,entry,volume,price,profit,commission,swap,position_id,comment","time",8000,r=>r.gte("time",since)),
@@ -264,8 +264,9 @@ async function load() {
       q("agent_cmds","id,ts,kind,params,status,result,done_ts", r=>r.order("id",{ascending:false}).limit(15)).catch(()=>[]),
       q("agent_status","ts,data", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
       q("live_state","account,ts,data", r=>r.limit(4)).catch(()=>[]),
+      q("market_state","ts,symbol,account,data", r=>r.order("ts",{ascending:false}).limit(12)).catch(()=>[]),
     ]);
-    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,err:null};
+    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,ms:ms||[],err:null};
     S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
     S.loadedAt = now();
   } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
@@ -575,9 +576,27 @@ function homeGroups(a) {
      <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div></button>`; }).join("");
   return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Signale ansehen, Zusatzposition oeffnen (Demo), Bericht, Einstellungen.</div></div>`;
 }
+function marketCard(a) {
+  const rows = (S.D.ms||[]).filter(x=>x.account===a);
+  if (!rows.length) return "";
+  const perSym = {};
+  for (const r of rows) { if (!perSym[r.symbol]) { try { perSym[r.symbol] = JSON.parse(r.data); } catch(e){} } }
+  const items = Object.values(perSym).filter(Boolean).map(d=>{
+    const age = Math.max(0, now()-(d.ts||0));
+    const dot = d.ampel==="gruen"?"#22c55e":d.ampel==="gelb"?"#f59e0b":"#ef4444";
+    const news = d.news ? `News: ${esc(d.news)}${d.news_min!=null?` (${d.news_min>0?("in "+d.news_min+" min"):("vor "+(-d.news_min)+" min")})`:""}` : "Keine relevanten News";
+    return `<div style="border-top:1px solid var(--line);padding:10px 0">
+     <div class="row2"><b style="font-size:18px"><span style="color:${dot};font-size:22px">&#9679;</span> ${esc(d.label||d.symbol)}</b><b style="font-size:18px">${d.score}/100</b></div>
+     <div class="note" style="margin-top:4px">${esc(d.session||"-")} · Volatilitaet: ${esc(d.vol||"-")} · Trend: ${esc(d.trend||"-")}</div>
+     <div class="note">Spread: ${d.spread!=null?(d.spread+" USD"):"-"} · ${news}</div>
+     <div class="note" style="opacity:.7">Stand: vor ${Math.round(age/60)} min</div></div>`;
+  }).join("");
+  return `<div class="card"><h2>Marktlage (${a.toUpperCase()})</h2>${items}<div class="note" style="margin-top:6px">Zeigt nur, wie guenstig die Bedingungen gerade sind (Volatilitaet, Trend, Session, Spread, News). Das ist KEINE Gewinn-Prognose und keine Empfehlung. Der Bot handelt dadurch nicht anders.</div></div>`;
+}
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
   return `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
+   + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
    + accCard(S.acc)
    + tradeCenter();
