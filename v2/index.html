@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 12:00</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:30</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -185,7 +185,9 @@ $("go").onclick = async () => {
   $("lerr").textContent = "";
   const {error} = await sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
   if (error) { $("lerr").textContent = "Login fehlgeschlagen"; return; }
-  start();
+  // Frischer Seitenaufruf mit gespeicherter Sitzung: verhindert veraltete Token
+  // beim ersten Datenladen (sonst kurzzeitig "permission denied" direkt nach dem Login).
+  location.reload();
 };
 $("pw").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
 $("forgot").onclick = async () => {
@@ -1151,6 +1153,14 @@ function reportPdf(n) {
 }
 function pTelegram() {
   const seen={}, list=[]; for (const d of S.D.tg) if (!seen[d.tg_id]) { seen[d.tg_id]=1; list.push(d); }
+  // Ersatzquelle, solange der PC keine Gruppenliste liefert: Namen aus empfangenen
+  // Signalen und Entscheidungen (35 Tage), damit die Seite nie leer ist.
+  if (!list.length) {
+    const names={}, ord=[];
+    for (const s of (S.D.sigs||[])) { const k=(s.group_name||"").toLowerCase(); if (k && !names[k]) { names[k]=1; ord.push(s.group_name); } }
+    for (const d of (S.D.dec||[])) { const k=(d.group_name||"").toLowerCase(); if (k && !names[k]) { names[k]=1; ord.push(d.group_name); } }
+    for (const nm of ord) list.push({tg_id:"sig:"+nm.toLowerCase(), name:nm, kind:"aus Signalen", members:null});
+  }
   const known=new Set(Object.keys(S.cfg.groups||{}).map(x=>x.toLowerCase()));
   const today=dayKey(now()), upd=S.D.tg.length?Math.max(...S.D.tg.map(x=>x.ts)):null;
   const hb=statusOf(S.acc);
