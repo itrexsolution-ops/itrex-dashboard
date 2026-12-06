@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 17:40</div></div>
+<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:10</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -431,12 +431,25 @@ function sigSec(a, n) {
     const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
     const vcls = dec&&dec.verdict==="GESENDET"?"pos":"";
     const entr = x.entry_lo!=null ? (x.entry_lo + (x.entry_hi&&x.entry_hi!==x.entry_lo?(" - "+x.entry_hi):"")) : "-";
-    const tps = Array.isArray(x.tps) ? x.tps.join(" / ") : (x.tps||"-");
+    const tpsA = Array.isArray(x.tps) ? x.tps : [];
+    const tps = tpsA.length ? tpsA.join(" / ") : (x.tps||"-");
+    // Zusatzposition per Knopf (nur Demo, nur frische Signale mit SL+TP+Seite).
+    // Der PC prueft Kurs, Limits und SL-Seite live und oeffnet zum Marktpreis;
+    // Schliessen laeuft automatisch ueber SL/TP/Break-even wie beim Signalgeber.
+    const fresh = now()-x.ts < 86400;
+    const canMo = a==="demo" && fresh && (x.side==="BUY"||x.side==="SELL") && x.sl>0 && tpsA.length>0;
+    const moKey = (i) => `${x.ts}|${i}`;
+    const moLine = (S.mo||[]).filter(m=>m.sigts===x.ts && m.g===n).map(m=>`<div class="note" style="margin-top:6px">TP${m.i+1} (${m.tp}): ${m.status==="sende"?"Sende an PC ...":m.status==="pc"?"PC prueft Kurs und Limits ...":m.status==="ok"?`<b class="pos">Eroeffnet:</b> ${esc(m.result||"")}`:m.status==="abgelehnt"?`<b class="neg">Abgelehnt:</b> ${esc(m.result||"")}`:`<b class="neg">Fehler:</b> ${esc(m.result||"")}`}</div>`).join("");
+    const moBtns = canMo ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${tpsA.slice(0,3).map((tp,i)=>`<button class="sec" style="min-height:44px;font-size:14px" data-mog="${esc(n)}" data-moside="${x.side}" data-mosl="${x.sl}" data-motp="${tp}" data-moi="${i}" data-mots="${x.ts}" ${(S.mo||[]).some(m=>m.sigts===x.ts&&m.g===n&&m.i===i&&["sende","pc"].includes(m.status))?"disabled":""}>+ Position TP${i+1}</button>`).join("")}</div>${moLine}`
+      : (a==="demo"&&fresh&&(x.side==="BUY"||x.side==="SELL")?`<div class="note" style="margin-top:6px">Manuell oeffnen nur mit SL und Ziel moeglich.</div>`:"");
     return `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
      <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · TP ${tps}</div>
+     ${moBtns}
      ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>`;
   }).join("");
-  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:40} Signale dieser Gruppe und was der Bot daraus gemacht hat.</div><div style="margin-top:8px">${list}</div></div>`;
+  const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
+    : `<div class="note" style="margin-top:6px">Manuelles Oeffnen auf LIVE gibt es erst nach deiner ausdruecklichen Freigabe. Auf DEMO kannst du es unten je Signal nutzen.</div>`;
+  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:40} Signale dieser Gruppe und was der Bot daraus gemacht hat.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
 }
 function repSec(a, n) {
   const days = S.repdays||10;
@@ -500,14 +513,29 @@ function toastCheck() {
   setTimeout(()=>{ const t=$("toast"); if(t) t.remove(); }, 20000);
 }
 function homeGroups(a) {
-  const g = groupStats(a), st = accStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
-  const cards = names.map(n=>{ const o=g[n], p=o.p[S.per]||{n:0,w:0,pl:0};
-    const open = st.open.filter(x=>grpOf(x)===n).length;
+  const g = groupStats(a), st = accStats(a);
+  // Alle bekannten Gruppen zeigen, auch ohne Trades im Zeitraum (S.cfg.groups,
+  // live_state-Listen, Signal-Namen der letzten 35 Tage).
+  const names = new Set(Object.keys(g));
+  for (const n of Object.keys(S.cfg.groups||{})) names.add(n);
+  for (const r of (S.D.lst||[])) for (const x of ((r.data&&r.data.trader&&r.data.trader.groups)||[])) names.add(String(x));
+  for (const x of S.D.sigs) if (x.group_name) names.add(x.group_name);
+  const lastSig = n => { const x = S.D.sigs.find(y=>y.group_name===n); return x?x.ts:0; };
+  const arr = [...names].sort((x,y)=>{
+    const ox = st.open.filter(p=>grpOf(p)===x).length, oy = st.open.filter(p=>grpOf(p)===y).length;
+    if (ox!==oy) return oy-ox;  // Gruppen mit offenen Positionen zuerst
+    return lastSig(y)-lastSig(x);  // dann frischestes Signal zuerst
+  });
+  const cards = arr.map(n=>{ const o=g[n]||{sig:0,p:{}}, p=o.p[S.per]||{n:0,w:0,pl:0};
+    const openL = st.open.filter(x=>grpOf(x)===n);
+    const fl = openL.length && st.openFresh ? openL.reduce((s,x)=>s+(x.profit||0),0) : null;
     const mode = traderMode(n), pill = mode==="live"?`<span class="pill">LIVE</span>`:mode==="demo"?`<span class="pill">DEMO</span>`:`<span class="tag">aus</span>`;
+    const lt = lastSig(n);
     return `<button class="gcard" onclick="gmenu('${esc(n).replace(/'/g,"\\'")}')">
-     <div class="row2"><b style="font-size:17px">${esc(n)}</b><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">${p.n} Trades · ${o.sig} Signale${open?` · <b>${open} offen</b>`:""}</span>${pill}</div></button>`; }).join("");
-  return `<div class="card"><h2>Gruppen (${a.toUpperCase()}, ${PER[S.per]})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Läuft gerade, Signale, Bericht, Einstellungen.</div></div>`;
+     <div class="row2"><b style="font-size:17px">${esc(n)}</b>${pill}</div>
+     <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
+     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div></button>`; }).join("");
+  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Signale ansehen, Zusatzposition oeffnen (Demo), Bericht, Einstellungen.</div></div>`;
 }
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
@@ -746,6 +774,36 @@ function copyRow(n) {
   return `<div class="note" style="margin-top:12px">Diese Einstellung auf eine andere Gruppe kopieren (${S.acc.toUpperCase()}). Caps und SL-Pflicht prueft der PC dort genauso.</div>
    <div style="display:flex;gap:8px;margin-top:6px"><select id="copytgt" style="flex:1;min-height:52px;font-size:16px">${others.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
    <button class="sec" id="copybtn" style="min-height:52px;min-width:110px;font-size:16px" ${S.aal2&&t?"":"disabled"}>Kopieren</button></div>`;
+}
+// ---- Manuell oeffnen (Demo): sendet agent_cmds kind=manual_open und pollt das Ergebnis.
+// S.mo = laufende/abgeschlossene Anfragen: {g, i, tp, sigts, nonce, status, result, ts}
+async function moSend(g, side, sl, tp, i, sigts) {
+  if (!S.aal2) { askMfa(); return; }
+  S.mo = S.mo || [];
+  const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+  const entry = { g, i, tp, sigts, nonce, status: "sende", result: "", ts: now() };
+  S.mo.push(entry); render();
+  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "manual_open", params: { group: g, side, sl, tp }, nonce });
+  if (error) { entry.status = "fehler"; entry.result = error.message; render(); return; }
+  entry.status = "pc"; render();
+  try { await sb.from("copier_config").insert({ key: "trader_log", data: { ts: now(), nonce, manual_open: { group: g, side, sl, tp } } }); } catch (e) {}
+  for (let k = 0; k < 40; k++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try {
+      const { data } = await sb.from("agent_cmds").select("status,result").eq("nonce", nonce).limit(1);
+      const row = data && data[0];
+      if (row && row.status && row.status !== "neu") {
+        entry.status = row.status === "ok" ? "ok" : "abgelehnt";
+        entry.result = row.result || "";
+        render(); load(); return;
+      }
+    } catch (e) {}
+  }
+  entry.status = "fehler"; entry.result = "Keine Antwort vom PC nach 2 Min. Im Protokoll pruefen.";
+  render();
+}
+function bindMo() {
+  document.querySelectorAll("[data-mog]").forEach(b => b.onclick = () => moSend(b.dataset.mog, b.dataset.moside, +b.dataset.mosl, +b.dataset.motp, +b.dataset.moi, +b.dataset.mots));
 }
 function empfangLine(a, n) {
   const hb=statusOf(a), x=S.D.sigs.find(y=>y.group_name===n);
@@ -1250,7 +1308,7 @@ function render() {
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
   if (S.page==="home") { const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
-  if (S.page==="home" && S.gmenu && S.gsec==="sigs") ensureSigRaw(S.gmenu);
+  if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
   const pg=$("pdfgrp"); if (pg) pg.onclick=()=>reportGroupPdf(S.acc, S.gmenu, S.repdays||10);
   if (S.page==="more") bindMore(); if (S.page==="analysis") { bindRange(); if (S.gdetail) { bindTrader(S.gdetail); bindTraderMode(S.gdetail); } } if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
 }
