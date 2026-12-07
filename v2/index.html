@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 07.12.2026 03:15</div></div>
+<div class="verfoot">REX TRADING &middot; Version 07.12.2026 09:25</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -249,7 +249,7 @@ async function load() {
   try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
     const since = now() - 35*86400;
-    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst, ms] = await Promise.all([
+    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst, ms, gstats] = await Promise.all([
       q("account_snap","ts,account,balance,equity,credit,margin_free,positions", r=>r.gte("ts",since).order("ts",{ascending:false}).limit(1500)),
       qall("decisions","ts,account,group_name,side,lot,risk_pct,mode,verdict,reason,sl","ts",5000,r=>r.gte("ts",since)),
       qall("deals","account,ticket,time,symbol,type,entry,volume,price,profit,commission,swap,position_id,comment","time",8000,r=>r.gte("time",since)),
@@ -265,8 +265,9 @@ async function load() {
       q("agent_status","ts,data", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
       q("live_state","account,ts,data", r=>r.limit(4)).catch(()=>[]),
       q("market_state","ts,symbol,account,data", r=>r.order("ts",{ascending:false}).limit(12)).catch(()=>[]),
+      q("group_stats","ts,group_name,data", r=>r.order("ts",{ascending:false}).limit(60)).catch(()=>[]),
     ]);
-    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,ms:ms||[],err:null};
+    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,ms:ms||[],gs:gstats||[],err:null};
     S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
     S.loadedAt = now();
   } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
@@ -600,11 +601,37 @@ function marketCard(a) {
   }).join("");
   return `<div class="card"><h2>Marktlage (${a.toUpperCase()})</h2>${items}<div class="note" style="margin-top:6px">Zeigt nur, wie guenstig die Bedingungen gerade sind (Volatilitaet, Trend, Session, Spread, News). Das ist KEINE Gewinn-Prognose und keine Empfehlung. Der Bot handelt dadurch nicht anders.</div></div>`;
 }
+function groupStatsCard() {
+  const rows = S.D.gs||[];
+  if (!rows.length) return "";
+  const perG = {};
+  for (const r of rows) { if (!perG[r.group_name]) { try { perG[r.group_name] = JSON.parse(r.data); } catch(e){} } }
+  const VN = {B:"Alles bei TP1 raus", D:"Alles bei TP3, Absicherung ab TP1 auf Einstieg", BE2:"Wie TP3, Absicherung erst ab TP2", RUN:"Haelfte bei TP3, Rest laeuft weiter", E:"Stop zieht hinterher (unter letztem Tief)"};
+  const items = Object.keys(perG).sort().map(g=>{
+    const d = perG[g]; if (!d) return "";
+    const pct = (k,n)=> n? Math.round(100*k/n)+"%" : "-";
+    const tp = d.tp||{};
+    const tpLine = ["tp1","tp2","tp3","tp4"].filter(k=>tp[k]).map((k,i)=> i===0 ? ("TP1 "+pct(tp[k][0],tp[k][1])) : ("TP"+(i+1)+" "+pct(tp[k][0],tp[k][1])+" der TP"+i)).join(" · ");
+    const rev = d.rev||{};
+    const revLine = Object.keys(rev).sort().map(k=>"nach "+k.toUpperCase()+": "+rev[k][0]+" von "+rev[k][1]).join(" · ");
+    const V = d.variants||{};
+    const vLine = Object.keys(VN).filter(k=>V[k]).map(k=>{ const v=V[k]; return `<div class="note" style="margin-top:2px">${VN[k]}: <b>${v.r>0?"+":""}${v.r} R</b> (n=${v.n}${v.n<30?", wenig": ""})</div>`; }).join("");
+    const vs = d.vorschlag ? `<div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Rechen-Vorschlag (erst Demo):</span></div><div style="margin-top:2px"><b>${VN[d.vorschlag.name]||d.vorschlag.name}</b> <span class="note">${d.vorschlag.r>0?"+":""}${d.vorschlag.r} R, ca. ${d.vorschlag.eur>0?"+":""}${d.vorschlag.eur} EUR je Signal bei 0,01 (n=${d.vorschlag.n})</span></div>`
+      : `<div class="note" style="margin-top:6px">Noch zu wenig Daten fuer einen Vorschlag (jede Variante n&lt;30) - Bot sammelt weiter.</div>`;
+    return `<div style="border-top:1px solid var(--line);padding:10px 0">
+     <div class="row2"><b style="font-size:17px">${esc(g)}</b><span class="note" style="margin:0">${d.n} Signale${d.klein?" · wenig Daten":""}</span></div>
+     <div class="note" style="margin-top:4px">Erreicht (Preis): ${tpLine||"-"}</div>
+     ${revLine?`<div class="note">Dreht um ${revLine}</div>`:""}
+     ${vLine}${vs}</div>`;
+  }).join("");
+  return `<div class="card"><h2>Signalgeber-Statistik</h2>${items}<div class="note" style="margin-top:6px">Aus M1-Kerzen gerechnet, Sicherung zuerst, Kosten abgezogen. R = Vielfaches des Risikos (Abstand zum Stop). wenig Daten = noch nicht belastbar. Das ist Rueckblick, keine Gewinn-Prognose. Meldungen der Signalgeber sind deren Angaben, keine Broker-Daten. Aendert am Handel nichts.</div></div>`;
+}
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
   return `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
+   + groupStatsCard()
    + accCard(S.acc)
    + tradeCenter();
 }
