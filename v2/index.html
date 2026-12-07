@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 06.12.2026 23:59</div></div>
+<div class="verfoot">REX TRADING &middot; Version 07.12.2026 03:15</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -425,20 +425,25 @@ async function ensureSigRaw(n) {
   if (S.gsec==="sigs" && S.gmenu===n) render();
 }
 function updText(u) {
+  // Management-Nachrichten des Signalgebers: als dessen Anweisung/Meldung beschriften,
+  // ohne Versprechen (Slippage, Spread und Gebuehren koennen das Ergebnis veraendern).
   const M = {
-    TP_HIT: u.level ? `Ziel TP${u.level} erreicht` : "Ziel (TP) erreicht",
-    SL_HIT: "Stop-Loss erreicht (Verlust)",
-    BREAKEVEN: "Stop auf Einstieg gezogen - ab da kein Verlust mehr moeglich",
-    CANCEL: "Setup storniert - der Bot hat wartende Orders dieser Gruppe geloescht",
+    TP_HIT: u.level ? `Signalgeber meldet: Ziel TP${u.level} erreicht` : "Signalgeber meldet: Ziel (TP) erreicht",
+    SL_HIT: "Signalgeber meldet: Stop-Loss erreicht",
+    BREAKEVEN: "Signalgeber-Anweisung: Stop auf Einstieg setzen (Break-even)",
+    CANCEL: "Signalgeber-Anweisung: Setup stornieren / wartende Orders loeschen",
   };
   const m = M[u.kind] || "Hinweis des Signalgebers";
-  const pips = u.pips!=null ? ` (${u.pips>0?"+":""}${u.pips} Pips)` : "";
+  const pips = u.pips!=null ? ` (${u.pips>0?"+":""}${u.pips} Pips laut Signalgeber)` : "";
   return m + pips;
 }
-function updCard(u) {
-  // Interpretation der Management-Nachrichten des Signalgebers.
+function updCard(u, a, n) {
   const m = updText(u);
-  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}</b><span class="tag">Nachricht</span></div>
+  // Bot-Aktion nur zeigen, wenn eine passende Entscheidung aufgezeichnet ist.
+  const dec = S.D && S.D.dec ? S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-u.ts)<300) : null;
+  const botLine = dec ? `<div class="note" style="margin-top:4px">Bot: ${esc(dec.verdict||"")}${dec.reason?(" - "+esc(dec.reason)):""}</div>` : "";
+  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}</b><span class="tag">Signalgeber</span></div>
+   ${botLine}
    ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
 }
 function sigSec(a, n) {
@@ -468,11 +473,11 @@ function sigSec(a, n) {
      ${moBtns}
      ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>` };
   });
-  if (Array.isArray(list)) list = list.concat((d.upds||[]).map(updCard)).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
+  if (Array.isArray(list)) list = list.concat((d.upds||[]).map(u=>updCard(u,a,n))).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
   const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
     : `<div class="note" style="margin-top:6px">Manuelles Oeffnen auf LIVE gibt es erst nach deiner ausdruecklichen Freigabe. Auf DEMO kannst du es unten je Signal nutzen.</div>`;
   const nUpd = d ? (d.upds||[]).length : 0;
-  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
+  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen. Erfasst werden Signale und Management-Nachrichten (Texte gekuerzt); der restliche Chat der Gruppe wird nicht gespeichert.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
 }
 function repSec(a, n) {
   const days = S.repdays||10;
@@ -510,6 +515,7 @@ async function reportGroupPdf(a, n, days) {
   const fm=v=>(v==null?"-":(v>0?"+":"")+v.toFixed(2)+" EUR");
   H("REX TRADING - Gruppenbericht"); H2(n);
   T("Konto: "+a.toUpperCase()+"  Zeitraum: letzte "+days+" Tage  Erstellt: "+fmtT(now()));
+  T("Erfasst: Signale und Management-Nachrichten des Signalgebers (Texte gekuerzt). Der restliche Chat-Verlauf wird nicht gespeichert.");
   L.push({t:"",s:6});
   T("Netto: "+fm(ex.length?pl:null)+"   Trades: "+ex.length+"   Treffer: "+(ex.length?Math.round(100*win/ex.length)+"%":"-")+"   Signale: "+sig);
   L.push({t:"",s:6}); H2("Pro Tag");
@@ -524,7 +530,7 @@ async function reportGroupPdf(a, n, days) {
     T(fmtT(x.ts)+"  "+(x.side||x.kind||"")+"  Entry "+entr+"  SL "+(x.sl||"-")+"  TP "+(parseTps(x.tps).join("/")||"-")+"  ->  "+v);
   }
   if (!sigRows.length) T("Keine Signale im Zeitraum.");
-  L.push({t:"",s:6}); H2("Nachrichten des Signalgebers (neueste 60)");
+  L.push({t:"",s:6}); H2("Nachrichten des Signalgebers (neueste 60, jeweils Anweisung/Meldung des Signalgebers)");
   const ups = (raw.upds||[]).filter(u=>u.ts>=cut).sort((x,y)=>y.ts-x.ts);
   for (const u of ups) T(fmtT(u.ts)+"  "+updText(u));
   if (!ups.length) T("Keine Nachrichten im Zeitraum.");
