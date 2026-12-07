@@ -124,7 +124,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
   <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 07.12.2026 09:25</div></div>
+<div class="verfoot">REX TRADING &middot; Version 07.12.2026 10:35</div></div>
 <nav id="tabs">
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
@@ -618,13 +618,39 @@ function groupStatsCard() {
     const vLine = Object.keys(VN).filter(k=>V[k]).map(k=>{ const v=V[k]; return `<div class="note" style="margin-top:2px">${VN[k]}: <b>${v.r>0?"+":""}${v.r} R</b> (n=${v.n}${v.n<30?", wenig": ""})</div>`; }).join("");
     const vs = d.vorschlag ? `<div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Rechen-Vorschlag (erst Demo):</span></div><div style="margin-top:2px"><b>${VN[d.vorschlag.name]||d.vorschlag.name}</b> <span class="note">${d.vorschlag.r>0?"+":""}${d.vorschlag.r} R, ca. ${d.vorschlag.eur>0?"+":""}${d.vorschlag.eur} EUR je Signal bei 0,01 (n=${d.vorschlag.n})</span></div>`
       : `<div class="note" style="margin-top:6px">Noch zu wenig Daten fuer einen Vorschlag (jede Variante n&lt;30) - Bot sammelt weiter.</div>`;
+    const akt = d.aktiv || "AUS";
+    const swb = ["AUS","B","D","BE2","RUN"].map(v=>`<button class="sec" data-sv="${esc(g)}|${v}" style="flex:1;min-height:48px;font-size:15px${v===akt?";font-weight:700;border-color:var(--acc);color:var(--acc)":""}">${v}</button>`).join("");
+    const svmsg = (S.sv && S.sv.g===g) ? `<div class="note" style="margin-top:4px">${esc(S.sv.msg)}</div>` : "";
+    const sw = `<div class="note" style="margin-top:8px">Demo-Variante (wirkt nur aufs Testkonto, Live bleibt unberuehrt):</div><div style="display:flex;gap:6px;margin-top:4px">${swb}</div>${svmsg}`;
     return `<div style="border-top:1px solid var(--line);padding:10px 0">
      <div class="row2"><b style="font-size:17px">${esc(g)}</b><span class="note" style="margin:0">${d.n} Signale${d.klein?" · wenig Daten":""}</span></div>
      <div class="note" style="margin-top:4px">Erreicht (Preis): ${tpLine||"-"}</div>
      ${revLine?`<div class="note">Dreht um ${revLine}</div>`:""}
-     ${vLine}${vs}</div>`;
+     ${vLine}${vs}${sw}</div>`;
   }).join("");
-  return `<div class="card"><h2>Signalgeber-Statistik</h2>${items}<div class="note" style="margin-top:6px">Aus M1-Kerzen gerechnet, Sicherung zuerst, Kosten abgezogen. R = Vielfaches des Risikos (Abstand zum Stop). wenig Daten = noch nicht belastbar. Das ist Rueckblick, keine Gewinn-Prognose. Meldungen der Signalgeber sind deren Angaben, keine Broker-Daten. Aendert am Handel nichts.</div></div>`;
+  return `<div class="card"><h2>Signalgeber-Statistik</h2>${items}<div class="note" style="margin-top:6px">Aus M1-Kerzen gerechnet, Sicherung zuerst, Kosten abgezogen. R = Vielfaches des Risikos (Abstand zum Stop). wenig Daten = noch nicht belastbar. Das ist Rueckblick, keine Gewinn-Prognose. Meldungen der Signalgeber sind deren Angaben, keine Broker-Daten. Der Demo-Schalter aendert nur das Testkonto; Live laeuft unveraendert weiter.</div></div>`;
+}
+async function svSend(g, v) {
+  S.sv = {g, msg: "Sende an PC ..."}; render();
+  const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "set_variant", params: { group: g, variant: v, approved_by: "dashboard-arment" }, nonce });
+  if (error) { S.sv = {g, msg: "Fehler: " + error.message}; render(); return; }
+  S.sv = {g, msg: "An PC gesendet, warte auf Antwort ..."}; render();
+  for (let k = 0; k < 40; k++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try {
+      const { data } = await sb.from("agent_cmds").select("status,result").eq("nonce", nonce).limit(1);
+      const row = data && data[0];
+      if (row && row.status && row.status !== "neu") {
+        S.sv = {g, msg: (row.status === "ok" ? "Uebernommen. " : "Abgelehnt: ") + (row.result || "")};
+        render(); load(); return;
+      }
+    } catch (e) {}
+  }
+  S.sv = {g, msg: "Keine Antwort vom PC nach 2 Min. Im Protokoll pruefen."}; render();
+}
+function bindSv() {
+  document.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { const [g, v] = b.dataset.sv.split("|"); svSend(g, v); });
 }
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
@@ -1397,7 +1423,7 @@ function render() {
   const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram};
   for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
-  if (S.page==="home") { const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
+  if (S.page==="home") { bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
   if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
   const pg=$("pdfgrp"); if (pg) pg.onclick=()=>reportGroupPdf(S.acc, S.gmenu, S.repdays||10);
