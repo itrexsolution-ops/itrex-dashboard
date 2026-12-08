@@ -51,7 +51,6 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:
 .tcard{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:10px}.row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.tcard .pl{font-size:22px;font-weight:700;letter-spacing:-.01em}.tcard .acts{display:flex;gap:8px;margin-top:10px}.tcard .acts button{flex:1;font-size:14px;min-height:40px;padding:8px 10px}.acchide{font-size:13px;color:var(--acc);background:none;border:0;cursor:pointer;min-height:0;padding:4px 6px}
 svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.hide{display:none!important}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer;max-width:600px;margin:auto}
-.sumrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.sumc{margin-bottom:0!important}.selc{outline:2px solid var(--ac,#2a7de1)}
 .accswipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .accswipe::-webkit-scrollbar{display:none}
 .accswipe>*{min-width:100%;scroll-snap-align:start}
@@ -95,8 +94,6 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
  .page{max-width:1100px}
 }
 @media(display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea{user-select:text;-webkit-user-select:text}}
-table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-size:12px;color:var(--mut,#777);text-align:left;padding:4px 6px;white-space:nowrap}table.cmp td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}.toast{position:fixed;left:12px;right:12px;top:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
-@media print{#tabs,.toast,#banners,#upd,.verfoot,#refresh{display:none!important}}
 </style>
 </head>
 <body>
@@ -122,11 +119,11 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 <div class="page" id="banners"></div>
 <div class="page" style="padding-top:0">
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
-  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
+  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div><div id="p_akademie" class="hide"></div>
 </div>
-<div class="verfoot">REX TRADING &middot; Version 07.12.2026 10:35</div></div>
+<div class="verfoot">REX TRADING &middot; Version 08.12.2026 17:10</div></div>
 <nav id="tabs">
-  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
   <button data-p="analysis"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button>
   <button data-p="copier"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copier</button>
@@ -134,6 +131,96 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 </nav></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* Rexi Akademie, Reiter-Modul fuer das Dashboard. Keine Abhaengigkeiten.
+   Einbau: script-Tag, dann AKA.mount(document.getElementById("p_akademie"), sb)
+   sb = vorhandener supabase-js Client mit {db:{schema:"itrex"}}. Das Modul macht kein Login selbst (Dashboard-Login + 2FA gilt).
+   Inhalte kommen nur aus Supabase (RLS). Ohne Berechtigung zeigt es "kein Zugriff". */
+(function(){
+const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#94a3b8;--g:#FF6A00;--gd:#b34a00;--o:#0EA5B7;--ok:#22c55e;--okd:#14532d;--rd:#7f1d1d;--r:#ef4444;--b:#8b5cf6;--rad:20px;color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+.akd *{box-sizing:border-box}.akd.grau{--bg:#1f2328;--card:#2b3036;--line:#3d444d;--g:#22c55e;--gd:#15803d;--o:#f59e0b}
+.akd .row{display:flex;align-items:center;gap:10px}.akd .sp{flex:1}.akd .pill{background:var(--card);border-radius:20px;padding:4px 12px;font-weight:700;font-size:14px}
+.akd .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.akd .bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.akd .card{background:var(--card);border-radius:var(--rad);padding:16px;margin:12px 0}
+.akd .banner{margin:18px 0 6px;padding:14px 16px;border-radius:var(--rad);color:#fff}.akd .banner b{font-size:13px;opacity:.85}.akd .banner div.t{font-size:18px;font-weight:800}
+.akd .ban0{background:linear-gradient(135deg,#dc2626,#7c3aed)}.akd .ban1{background:linear-gradient(135deg,#7c3aed,#2563eb)}.akd .ban2{background:linear-gradient(135deg,#2563eb,#0EA5B7)}.akd .ban3{background:linear-gradient(135deg,#FF6A00,#dc2626)}
+.akd .node{display:flex;padding:10px 0}.akd .dot{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;box-shadow:0 6px 0 #0006;cursor:pointer;color:#fff}
+.akd .done{background:var(--ok)}.akd .cur{background:var(--o)}.akd .lock{background:var(--line);color:var(--mut)}
+.akd .lbl{text-align:center;font-size:12px;color:var(--mut);margin-top:-4px}
+.akd .btn{display:block;width:100%;background:var(--g);color:#fff;border:0;border-bottom:4px solid var(--gd);border-radius:14px;padding:14px;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer}
+.akd .ans{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px;font-size:16px;margin-top:10px;cursor:pointer}
+.akd .ans.ok{border-color:var(--ok);background:var(--okd)}.akd .ans.bad{border-color:var(--r);background:var(--rd)}
+.akd .fb{margin:14px 0;padding:12px;border-radius:var(--rad);font-size:14px}.akd .src{display:inline-block;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px;color:#38bdf8}
+.akd .msg{max-width:90%;padding:10px 14px;border-radius:16px;margin:8px 0;font-size:15px;white-space:pre-wrap}.akd .u{background:var(--gd);margin-left:auto}.akd .a{background:var(--card)}
+.akd .tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.akd .tab{background:var(--card);color:var(--mut);border:0;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer}.akd .tab.on{background:var(--g);color:#fff}
+.akd input.q{width:100%;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:20px;padding:12px 14px;font-size:16px}
+.akd .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.akd .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.akd .note{font-size:12px;color:var(--mut);text-align:center;padding:8px}.akd .tag{background:var(--b);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}.akd a{color:var(--o)}`;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mm=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function mount(el,sb){
+  if(!document.getElementById("akd-css")){const st=document.createElement("style");st.id="akd-css";st.textContent=CSS;document.head.appendChild(st)}
+  el.classList.add("akd");if(localStorage.akdTheme==="grau")el.classList.add("grau");
+  const S={tab:"path",data:null,lesson:null,Q:[],qi:0,picked:null,right:0,chat:[],err:null,streak:{days:0,xp:0}};
+  const draw=()=>{el.innerHTML=view()};
+  async function load(){
+    try{
+      const [co,le,pr,st,qc]=await Promise.all([
+        sb.from("aka_course").select("id,title,pos").order("pos"),
+        sb.from("aka_lesson").select("id,course_id,title,pos,drive_id").order("pos"),
+        sb.from("aka_progress").select("lesson_id,status,best"),
+        sb.from("aka_streak").select("days,xp").maybeSingle(),
+        sb.from("aka_question").select("lesson_id")]);
+      for(const r of [co,le,pr,qc]) if(r.error) throw r.error;
+      if(!co.data.length){S.err="Noch keine Kurse oder kein Zugriff.";}
+      const prog={};pr.data.forEach(p=>prog[p.lesson_id]=p);const qn={};qc.data.forEach(q=>qn[q.lesson_id]=(qn[q.lesson_id]||0)+1);
+      S.data=co.data.map(c=>({...c,lessons:le.data.filter(l=>l.course_id===c.id).map(l=>({...l,status:(prog[l.id]||{}).status||"offen",nq:qn[l.id]||0}))}));
+      S.streak=st.data||{days:0,xp:0};
+    }catch(e){S.err="Kein Zugriff oder Fehler: "+(e.message||e)}
+    draw();
+  }
+  function hdr(){return `<div class="row" style="margin:8px 0"><b style="font-size:18px">Rexi <span style="color:var(--g)">Akademie</span></b><div class="sp"></div><span class="pill">🔥 ${S.streak.days||0}</span><span class="pill">⭐ ${S.streak.xp||0} XP</span></div><div class="tabs">${[["path","Pfad"],["videos","Videos"],["chat","Rexi"],["tv","TradingView"],["me","Fortschritt"]].map(([k,l])=>`<button class="tab ${S.tab==k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join("")}<button class="tab" data-a="theme">🎨</button></div>`}
+  function view(){
+    if(S.err&&!S.data)return `<div class="card">${esc(S.err)}</div>`;
+    if(!S.data)return `<div class="card">Lade ...</div>`;
+    if(S.tab==="lesson")return lesson();if(S.tab==="quiz")return quiz();
+    return hdr()+(S.err?`<div class="card">${esc(S.err)}</div>`:"")+({path,videos,chat,tv,me}[S.tab]||path)();
+  }
+  const all=()=>S.data.flatMap(c=>c.lessons);
+  function path(){const A=all(),dn=A.filter(l=>l.status==="bestanden").length;let h=`<div class="card"><div class="row"><b>Gesamtfortschritt</b><div class="sp"></div>${dn}/${A.length}</div><div class="bar" style="margin-top:8px"><i style="width:${A.length?dn/A.length*100:0}%"></i></div></div>`,first=true;
+    S.data.forEach((c,ci)=>{const d=c.lessons.filter(l=>l.status==="bestanden").length;h+=`<div class="banner ban${ci%4}"><b>KURS ${ci+1}</b><div class="t">${esc(c.title)}</div><div class="bar" style="margin-top:8px;background:#0005"><i style="width:${c.lessons.length?d/c.lessons.length*100:0}%;background:#fff"></i></div></div>`;
+      c.lessons.forEach((l,i)=>{const off=[0,50,80,50,0,-50,-80,-50][i%8];let cls="lock",ic="🔒";if(l.status==="bestanden"){cls="done";ic="✔"}else if(first){cls="cur";ic="★";first=false}
+        h+=`<div class="node" style="justify-content:center"><button class="dot ${cls}" style="transform:translateX(${off}px)" ${cls==="lock"?"":`data-a="open" data-v="${l.id}"`}>${ic}</button></div><div class="lbl">${esc(l.title)}</div>`})});return h}
+  function videos(){return "<h2>Videos</h2>"+S.data.map(c=>`<div class="card"><span class="tag">${c.lessons.length}</span> <b>${esc(c.title)}</b>`+c.lessons.map(l=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer" data-a="open" data-v="${l.id}"><span>▶️</span><span>${esc(l.title)}</span></div>`).join("")+"</div>").join("")}
+  function lesson(){const l=S.lesson;return `<div class="row" style="margin:8px 0"><button class="tab" data-a="tab" data-v="path">✕</button><b>${esc(l.title)}</b></div><div class="card">`+(l.drive_id?`<div class="player"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(l.drive_id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="note">Das Video spielt nur, wenn du im Browser mit dem Google-Konto angemeldet bist, in dem es liegt. Nichts ist öffentlich.</div>`:`<div class="note">Kein Video verknüpft.</div>`)+`</div>`+
+    (S.Q.length?`<button class="btn" data-a="quiz">Quiz starten (${S.Q.length} Fragen)</button>`:`<div class="note">Noch keine Quizfragen für diese Lektion.</div><button class="btn" data-a="finish" data-v="100">Als gesehen markieren</button>`)}
+  function quiz(){if(S.qi>=S.Q.length){const sc=Math.round(S.right/S.Q.length*100);return `<div class="card" style="text-align:center"><div style="font-size:44px">${sc>=80?"🎉":"💪"}</div><h2>${sc} %</h2><div>${sc>=80?"Bestanden!":"Noch nicht ganz, versuch es nochmal (ab 80 % bestanden)."}</div><button class="btn" data-a="finish" data-v="${sc}">Weiter</button></div>`}
+    const q=S.Q[S.qi],p=S.picked;let h=`<div class="row" style="margin:8px 0"><button class="tab" data-a="tab" data-v="path">✕</button><div class="bar sp"><i style="width:${S.qi/S.Q.length*100}%"></i></div></div><h2 style="font-size:19px">${esc(q.q)}</h2>`+q.answers.map((a,i)=>`<button class="ans ${p?(i===p.correct?'ok':i===p.choice?'bad':''):''}" data-a="pick" data-v="${i}">${esc(a)}</button>`).join("");
+    if(p)h+=`<div class="fb" style="background:${p.ok?'var(--okd)':'var(--rd)'}"><b>${p.ok?"Richtig! +10 XP":"Nicht ganz."}</b><br>${esc(p.explain)}<br><span class="src">▶ ${esc(p.source)}</span><br><a data-a="flag" data-v="${q.id}" style="font-size:12px;cursor:pointer">Frage meldet falsch</a></div><button class="btn" data-a="next">Weiter</button>`;return h}
+  function chat(){return `<div style="text-align:center;padding:10px"><div style="font-size:44px">🦖</div><b>Rexi</b><div class="note">Dein Trading-Coach. Antwortet nur aus dem Akademie-Material.</div></div>`+S.chat.map(m=>`<div class="msg ${m.me?'u':'a'}">${esc(m.t)}${(m.s||[]).map(s=>`<br><span class="src">▶ ${esc(s)}</span>`).join("")}</div>`).join("")+`<div style="margin-top:12px"><input class="q" id="akd-q" placeholder="Frag Rexi ..."><button class="btn" data-a="ask">Fragen</button></div>`}
+  function tv(){return `<h2>TradingView</h2><div class="card"><b>Dein Konto</b><div class="note" style="text-align:left">Verbindung über Links. Dein Login bleibt bei TradingView.</div><a href="https://www.tradingview.com/chart/" target="_blank" rel="noopener"><button class="btn" style="background:var(--o)">TradingView öffnen ↗</button></a></div><div class="card"><b>Anleitungen</b><div class="note" style="text-align:left">Frag Rexi, z.B. "Wie zeichne ich Support und Resistance?".</div><button class="btn" data-a="tab" data-v="chat">Rexi fragen</button></div><div class="card" style="opacity:.75"><span class="tag">SPÄTER</span> <b>Zeichen-Hilfe</b><div class="note" style="text-align:left">Linien zeichnen und prüfen: eigener späterer Schritt.</div></div>`}
+  function me(){return "<h2>Dein Fortschritt</h2>"+S.data.map(c=>{const d=c.lessons.filter(l=>l.status==="bestanden").length;return `<div class="card"><div class="row"><b>${esc(c.title)}</b><div class="sp"></div>${d}/${c.lessons.length}</div><div class="bar" style="margin-top:8px"><i style="width:${c.lessons.length?d/c.lessons.length*100:0}%"></i></div></div>`}).join("")}
+  const find=id=>all().find(l=>String(l.id)===String(id));
+  const act={
+    tab:v=>{S.tab=v;draw()},
+    theme:()=>{el.classList.toggle("grau");localStorage.akdTheme=el.classList.contains("grau")?"grau":""},
+    open:async v=>{S.lesson=find(v);const r=await sb.from("aka_question").select("id,q,answers,source").eq("lesson_id",S.lesson.id).eq("flagged",false);S.Q=r.data||[];S.qi=0;S.picked=null;S.right=0;S.tab="lesson";draw()},
+    quiz:()=>{S.tab="quiz";S.qi=0;S.picked=null;S.right=0;draw()},
+    pick:async v=>{if(S.picked)return;const r=await sb.rpc("aka_answer_check",{qid:S.Q[S.qi].id,choice:+v});if(r.error){alert(r.error.message);return}const x=r.data[0]||r.data;S.picked={choice:+v,ok:x.ok,correct:x.correct,explain:x.explain,source:x.source};if(x.ok){S.right++;S.streak.xp=(S.streak.xp||0)+10}draw()},
+    next:()=>{S.qi++;S.picked=null;draw()},
+    flag:async v=>{await sb.rpc("aka_flag",{qid:+v});alert("Gemeldet, Frage wird nicht mehr gezeigt.")},
+    finish:async v=>{const sc=+v;await sb.from("aka_progress").upsert({user_id:(await sb.auth.getUser()).data.user.id,lesson_id:S.lesson.id,status:sc>=80?"bestanden":"gesehen",best:sc,last_try:new Date().toISOString().slice(0,10)});S.tab="path";await load()},
+    ask:async()=>{const q=(document.getElementById("akd-q").value||"").trim();if(!q)return;S.chat.push({me:1,t:q});draw();const r=await sb.rpc("aka_search",{q,k:4});
+      if(r.error||!r.data||!r.data.length){S.chat.push({t:r.error?"Fehler: "+r.error.message:"Dazu habe ich nichts im Akademie-Material gefunden."});}
+      else S.chat.push({t:"(Suchmodus, noch ohne KI) Passende Stellen:\n\n"+r.data.map(x=>`- ${x.lesson_title}, ${mm(x.start_sec)}: ${x.text.slice(0,280)} ...`).join("\n\n"),s:r.data.map(x=>`${x.course_title} > ${x.lesson_title}, ${mm(x.start_sec)}`)});
+      draw()}
+  };
+  el.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&act[t.dataset.a])act[t.dataset.a](t.dataset.v)});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="akd-q")act.ask()});
+  draw();load();
+}
+window.AKA={mount};
+})();
+
 const URL_ = "https://myxzkcvtkyriekhxxijq.supabase.co";
 const KEY_ = "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9"; // oeffentlich; Schutz = Login + RLS
 const sb = supabase.createClient(URL_, KEY_, {db:{schema:"itrex"}});
@@ -185,9 +272,7 @@ $("go").onclick = async () => {
   $("lerr").textContent = "";
   const {error} = await sb.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
   if (error) { $("lerr").textContent = "Login fehlgeschlagen"; return; }
-  // Frischer Seitenaufruf mit gespeicherter Sitzung: verhindert veraltete Token
-  // beim ersten Datenladen (sonst kurzzeitig "permission denied" direkt nach dem Login).
-  location.reload();
+  start();
 };
 $("pw").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
 $("forgot").onclick = async () => {
@@ -236,12 +321,12 @@ $("mfago").onclick = async () => {
 function askMfa() { $("app").classList.add("hide"); $("mfa").classList.remove("hide"); }
 
 // ---------- Navigation ----------
-document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () => { S.page=b.dataset.p; S.gmenu=null; S.gsec=null; window.scrollTo(0,0); render(); });
+document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () => { S.page=b.dataset.p; window.scrollTo(0,0); render(); });
 $("back").onclick = () => { S.page="more"; window.scrollTo(0,0); render(); };
 $("persel").innerHTML = Object.entries(PER).map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); $("persel").onchange = () => { S.per=$("persel").value; render(); };
 document.querySelectorAll("#accseg button").forEach(b => b.onclick = () => { S.acc=b.dataset.a; render(); });
-const TITLES = {agent:"PC-Agent",home:"Trading-Programm",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram-Gruppen"};
-const SUB = {agent:1,log:1,sec:1,telegram:1};
+const TITLES = {agent:"PC-Agent",home:"Uebersicht",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram",akademie:"Akademie"};
+const SUB = {agent:1,log:1,sec:1,telegram:1,akademie:1};
 
 // ---------- Laden ----------
 async function load() {
@@ -249,14 +334,14 @@ async function load() {
   try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
     const since = now() - 35*86400;
-    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst, ms, gstats] = await Promise.all([
+    const [snaps, dec, deals, pos, logs, hb, sigs, cfg, ev, pub, tg, acmd, ast, lst] = await Promise.all([
       q("account_snap","ts,account,balance,equity,credit,margin_free,positions", r=>r.gte("ts",since).order("ts",{ascending:false}).limit(1500)),
       qall("decisions","ts,account,group_name,side,lot,risk_pct,mode,verdict,reason,sl","ts",5000,r=>r.gte("ts",since)),
       qall("deals","account,ticket,time,symbol,type,entry,volume,price,profit,commission,swap,position_id,comment","time",8000,r=>r.gte("time",since)),
       q("positions","ts,account,ticket,symbol,type,volume,price_open,sl,tp,profit,comment", r=>r.order("ts",{ascending:false}).limit(200)),
       q("log","ts,level,account,msg", r=>r.in("level",["WARN","ERROR"]).order("ts",{ascending:false}).limit(60)),
       q("heartbeat","ts,account,ok,note", r=>r.order("ts",{ascending:false}).limit(80)),
-      qall("signals","ts,group_name,kind,side,entry_lo,entry_hi,sl,tps","ts",3000,r=>r.gte("ts",since)),
+      qall("signals","ts,group_name","ts",3000,r=>r.gte("ts",since)),
       q("copier_config","id,ts,key,data", r=>r.order("id",{ascending:false}).limit(200)).catch(()=>[]),
       q("copier_events","ts,target,action,src_price,tgt_price,dev_pips,delay_s,ok,info", r=>r.order("ts",{ascending:false}).limit(50)).catch(()=>[]),
       q("copier_pubkey","ts,fp", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
@@ -264,16 +349,13 @@ async function load() {
       q("agent_cmds","id,ts,kind,params,status,result,done_ts", r=>r.order("id",{ascending:false}).limit(15)).catch(()=>[]),
       q("agent_status","ts,data", r=>r.order("id",{ascending:false}).limit(1)).catch(()=>[]),
       q("live_state","account,ts,data", r=>r.limit(4)).catch(()=>[]),
-      q("market_state","ts,symbol,account,data", r=>r.order("ts",{ascending:false}).limit(12)).catch(()=>[]),
-      q("group_stats","ts,group_name,data", r=>r.order("ts",{ascending:false}).limit(60)).catch(()=>[]),
     ]);
-    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,ms:ms||[],gs:gstats||[],err:null};
+    S.D = {snaps,dec,deals,pos,logs,hb,sigs,ev,pub,tg,acmd,ast,lst,err:null};
     S.cfg = {}; for (const c of cfg) if (!(c.key in S.cfg)) S.cfg[c.key] = c.data;   // neuester Eintrag je Key
     S.loadedAt = now();
   } catch(e) { S.D = S.D || {snaps:[],dec:[],deals:[],pos:[],logs:[],hb:[],sigs:[],ev:[],pub:[],tg:[],acmd:[],ast:[]}; S.D.err = e.message; }
   S.loading = false;
   render();
-  toastCheck();
 }
 
 // ---------- Berechnungen (nur belegte Zahlen) ----------
@@ -367,298 +449,10 @@ function spark(snaps) {
   const pts = p.map((x,i)=>`${(i/(p.length-1))*600},${80-((x.equity-mn)/rg)*70}`).join(" ");
   return `<h2 style="margin-top:10px">Equity 7 Tage</h2><svg class="ch" viewBox="0 0 600 85" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points="${pts}"/></svg><div class="note">Min ${n2(mn)} · Max ${n2(mx)}</div>`;
 }
-function sumCard(a) {
-  const st = accStats(a), s0 = statusOf(a), P = periodNums(st, S.per), L = st.last;
-  const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
-  return `<button class="gcard sumc ${S.acc===a?"selc":""}" onclick="S.acc='${a}';S.gmenu=null;render()">
-   <div class="row2"><b style="font-size:17px">${a==="live"?"LIVE":"DEMO"}</b><span class="pill"><i class="dot" style="background:${s0.ok?"var(--ok)":"var(--bad)"}"></i>${s0.ok?"verbunden":"still"}</span></div>
-   <div style="font-size:24px;font-weight:700;margin-top:6px">${L?n2(L.equity):"-"}</div>
-   <div class="note" style="margin:0">Equity ${a==="live"?"EUR":"USD"}</div>
-   <div class="note" style="margin-top:6px">${PER[S.per]}: <b class="${cls(P.pl)}">${P.gap&&!P.n?"n/v":sg(P.pl)}</b> (${P.n} Trades)</div>
-   <div class="note" style="margin:0">Offen: ${st.open.length}${fl!=null?" · <b class='"+cls(fl)+"'>"+sg(fl)+"</b>":""}</div></button>`;
-}
-const IMPROVE = [
-  "BTC wird jetzt gelesen und im Demo-Konto gehandelt (auch am Wochenende). Live bleibt gesperrt.",
-  "Gruppe Gold VIP Signal TM wird gelesen. Ohne Stop-Loss und Ziel wird nie gehandelt.",
-  "Weiterleitung an die Testgruppe: nur Signale, Updates und Kurz-Hinweise. Werbung, Gold Sniper, Account Management und Links werden gefiltert.",
-  "Bilder, Videos und GIFs mit Signal-Text gehen mit, mit Weiterleitungs- und Speicher-Sperre.",
-  "Wochenend-Sperre fuer Gold bleibt, Positionen werden sicher geschlossen.",
-  "Doppelte Protokoll-Eintraege (Pending geloescht) behoben."
-];
-window.gmenu = n => { S.gmenu = n; S.gsec = null; render(); };
-window.gsec = k => { S.gsec = k; render(); };
-function gmenuView(a) {
-  const n = S.gmenu, st = accStats(a), g = groupStats(a)[n] || {sig:0,sent:0,rej:0,p:{}};
-  const mine = st.open.filter(x=>grpOf(x)===n);
-  const be = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per) && exitReason(x)==="Break Even").length;
-  const q = n.replace(/'/g,"\\'");
-  const btn = (k,l,sub) => `<button class="gcard" onclick="gsec('${k}')"><div class="row2"><b>${l}</b><span class="chev">&#8250;</span></div><div class="note" style="margin:4px 0 0">${sub}</div></button>`;
-  let body = "";
-  if (!S.gsec) body = btn("run","Läuft gerade",`${mine.length} offene Position(en) · Break Even im Zeitraum: ${be}`)
-    + btn("sigs","Signale & Nachrichten",`${g.sig} Signale im Zeitraum`)
-    + btn("rep","Bericht","10 Tage oder 1 Monat, als PDF druckbar")
-    + btn("set","Einstellungen","Modus, Positionen, Break-Even, Limits");
-  else if (S.gsec==="run") {
-    const be2 = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per)); 
-    body = `<div class="card"><h2>Laufende Trades (${a.toUpperCase()})</h2>${mine.map(x=>`<div class="tcard"><div class="row2"><b>${x.type===0?"BUY":"SELL"} · ${x.volume} Lot</b><span class="pl ${cls(x.profit)}">${sg(x.profit)}</span></div><div class="note" style="margin-top:4px">Entry ${x.price_open} · SL ${x.sl||"-"} · TP ${x.tp||"-"}</div></div>`).join("")||`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
-     <div class="note">Stand ${st.openTs?fmtT(st.openTs):"-"}${st.openFresh?"":" · veraltet"}</div></div>
-     <div class="card"><h2>Break Even (${PER[S.per]})</h2><div class="kpis"><div class="kpi"><b>${be}</b><span>auf Break Even</span></div><div class="kpi"><b>${be2.length}</b><span>Trades geschlossen</span></div></div></div>`;
-  } else if (S.gsec==="ana") { return `<div class="card"><button class="acchide" onclick="gsec(null)">&#8592; Zurueck</button><h2 style="font-size:22px;margin:6px 0">${esc(n)}</h2></div>` + groupDetail(a).replace('onclick="gclose()">← Alle Gruppen','onclick="gsec(null)">← Zurueck'); }
-  else if (S.gsec==="imp") body = `<div class="card"><h2>Was wurde verbessert</h2>${IMPROVE.map(t=>`<div class="note" style="margin:0 0 8px;color:var(--tx)">&#8226; ${esc(t)}</div>`).join("")}</div>`;
-  else if (S.gsec==="tg") body = `<div class="card"><h2>Telegram</h2><div class="note">${empfangLine(a,n)}</div><div class="note" style="margin-top:6px">Nur lesen, kein Beitritt. Gruppenliste und Einstellung: Mehr, Telegram-Gruppen.</div></div>`;
-  else if (S.gsec==="sigs") body = sigSec(a,n);
-  else if (S.gsec==="rep") body = repSec(a,n);
-  else if (S.gsec==="set") body = `<div class="card"><h2>Modus der Gruppe</h2><div class="note">Aus = keine neuen Trades. Demo/Live erst nach Bestaetigung am PC und 2-Faktor. Harte Limits und SL-Pflicht kann niemand ausschalten; Live-Regeln (Lot, Risiko) aendern sich nur mit deinem Ja.</div></div>` + traderMode3(n) + stratCard(n) + `<div class="card"><h2>Telegram</h2><div class="note">${empfangLine(a,n)}</div><div class="note" style="margin-top:6px">Nur lesen, kein Beitritt. Gruppenliste: Mehr, Telegram-Gruppen.</div></div><div class="card"><h2>Was wurde verbessert</h2>${IMPROVE.map(t=>`<div class="note" style="margin:0 0 8px;color:var(--tx)">&#8226; ${esc(t)}</div>`).join("")}</div>`;
-  return `<div class="card"><button class="acchide" onclick="${S.gsec?"gsec(null)":"gmenu(null)"}">&#8592; ${S.gsec?"Zurueck":"Alle Gruppen"}</button><h2 style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2><div class="note">${a.toUpperCase()} · ${PER[S.per]}</div></div>${body}`;
-}
-async function ensureSigRaw(n) {
-  if ((S.sigraw && S.sigraw.g===n) || S.sigrawLoading===n) return;
-  S.sigrawLoading = n;
-  try {
-    const [s, u] = await Promise.all([
-      sb.from("signals").select("ts,kind,side,entry_lo,entry_hi,sl,tps,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
-      sb.from("updates_log").select("ts,kind,level,pips,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
-    ]);
-    if (s.error) throw s.error;
-    S.sigraw = {g:n, rows:(s.data||[]), upds:(u.error?[]:(u.data||[]))};
-  } catch(e) { S.sigraw = {g:n, rows:[], upds:[], err:(e&&e.message)||"Fehler"}; }
-  S.sigrawLoading = null;
-  if (S.gsec==="sigs" && S.gmenu===n) render();
-}
-function updText(u) {
-  // Management-Nachrichten des Signalgebers: als dessen Anweisung/Meldung beschriften,
-  // ohne Versprechen (Slippage, Spread und Gebuehren koennen das Ergebnis veraendern).
-  const M = {
-    TP_HIT: u.level ? `Signalgeber meldet: Ziel TP${u.level} erreicht` : "Signalgeber meldet: Ziel (TP) erreicht",
-    SL_HIT: "Signalgeber meldet: Stop-Loss erreicht",
-    BREAKEVEN: "Signalgeber-Anweisung: Stop auf Einstieg setzen (Break-even)",
-    CANCEL: "Signalgeber-Anweisung: Setup stornieren / wartende Orders loeschen",
-  };
-  const m = M[u.kind] || "Hinweis des Signalgebers";
-  const pips = u.pips!=null ? ` (${u.pips>0?"+":""}${u.pips} Pips laut Signalgeber)` : "";
-  return m + pips;
-}
-function updCard(u, a, n) {
-  const m = updText(u);
-  // Bot-Aktion nur zeigen, wenn eine passende Entscheidung aufgezeichnet ist.
-  const dec = S.D && S.D.dec ? S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-u.ts)<300) : null;
-  const botLine = dec ? `<div class="note" style="margin-top:4px">Bot: ${esc(dec.verdict||"")}${dec.reason?(" - "+esc(dec.reason)):""}</div>` : "";
-  return { ts: u.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(u.ts)} · ${esc(m)}</b><span class="tag">Signalgeber</span></div>
-   ${botLine}
-   ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
-}
-function sigSec(a, n) {
-  const d = S.sigraw && S.sigraw.g===n ? S.sigraw : null;
-  let list;
-  if (!d) list = `<div class="note">Lade Signale ...</div>`;
-  else if (d.err) list = `<div class="note">Signale nicht ladbar: ${esc(d.err)}</div>`;
-  else if (!d.rows.length && !(d.upds||[]).length) list = `<div class="note">Keine gespeicherten Signaltexte.</div>`;
-  else list = d.rows.map(x=>{
-    const dec = S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-x.ts)<180);
-    const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
-    const vcls = dec&&dec.verdict==="GESENDET"?"pos":"";
-    const entr = x.entry_lo!=null ? (x.entry_lo + (x.entry_hi&&x.entry_hi!==x.entry_lo?(" - "+x.entry_hi):"")) : "-";
-    const tpsA = Array.isArray(x.tps) ? x.tps : (typeof x.tps==="string" && x.tps.trim().startsWith("[") ? (()=>{ try { const a=JSON.parse(x.tps.replace(/'/g,'"')); return Array.isArray(a)?a.map(Number).filter(v=>v>0):[]; } catch(e) { return []; } })() : []);
-    const tps = tpsA.length ? tpsA.join(" / ") : (x.tps||"-");
-    // Zusatzposition per Knopf (nur Demo, nur frische Signale mit SL+TP+Seite).
-    // Der PC prueft Kurs, Limits und SL-Seite live und oeffnet zum Marktpreis;
-    // Schliessen laeuft automatisch ueber SL/TP/Break-even wie beim Signalgeber.
-    const fresh = now()-x.ts < 86400;
-    const canMo = a==="demo" && fresh && (x.side==="BUY"||x.side==="SELL") && x.sl>0 && tpsA.length>0;
-    const moKey = (i) => `${x.ts}|${i}`;
-    const moLine = (S.mo||[]).filter(m=>m.sigts===x.ts && m.g===n).map(m=>`<div class="note" style="margin-top:6px">TP${m.i+1} (${m.tp}): ${m.status==="sende"?"Sende an PC ...":m.status==="pc"?"PC prueft Kurs und Limits ...":m.status==="ok"?`<b class="pos">Eroeffnet:</b> ${esc(m.result||"")}`:m.status==="abgelehnt"?`<b class="neg">Abgelehnt:</b> ${esc(m.result||"")}`:`<b class="neg">Fehler:</b> ${esc(m.result||"")}`}</div>`).join("");
-    const moBtns = canMo ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${tpsA.slice(0,3).map((tp,i)=>`<button class="sec" style="min-height:44px;font-size:14px" data-mog="${esc(n)}" data-moside="${x.side}" data-mosl="${x.sl}" data-motp="${tp}" data-moi="${i}" data-mots="${x.ts}" ${(S.mo||[]).some(m=>m.sigts===x.ts&&m.g===n&&m.i===i&&["sende","pc"].includes(m.status))?"disabled":""}>+ Position TP${i+1}</button>`).join("")}</div>${moLine}`
-      : (a==="demo"&&fresh&&(x.side==="BUY"||x.side==="SELL")?`<div class="note" style="margin-top:6px">Manuell oeffnen nur mit SL und Ziel moeglich.</div>`:"");
-    return { ts: x.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
-     <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · TP ${tps}</div>
-     ${moBtns}
-     ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>` };
-  });
-  if (Array.isArray(list)) list = list.concat((d.upds||[]).map(u=>updCard(u,a,n))).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
-  const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
-    : `<div class="note" style="margin-top:6px">Manuelles Oeffnen auf LIVE gibt es erst nach deiner ausdruecklichen Freigabe. Auf DEMO kannst du es unten je Signal nutzen.</div>`;
-  const nUpd = d ? (d.upds||[]).length : 0;
-  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen. Erfasst werden Signale und Management-Nachrichten (Texte gekuerzt); der restliche Chat der Gruppe wird nicht gespeichert.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
-}
-function repSec(a, n) {
-  const days = S.repdays||10;
-  const st = accStats(a), cut = now()-days*86400;
-  const ex = st.exits.filter(x=>grpOf(x)===n && x.time>=cut).sort((x,y)=>y.time-x.time);
-  const pl = ex.reduce((s,x)=>s+net(x),0), win = ex.filter(x=>net(x)>0).length;
-  const sig = S.D.sigs.filter(x=>x.group_name===n && x.ts>=cut).length;
-  const dec = S.D.dec.filter(x=>x.account===a && x.group_name===n && x.ts>=cut);
-  const sent = dec.filter(x=>x.verdict==="GESENDET").length, rej = dec.filter(x=>x.verdict==="ABGELEHNT").length;
-  const daysum = {}; for (const x of ex) { const k=dayKey(x.time); const o=daysum[k]=daysum[k]||{pl:0,n:0}; o.pl+=net(x); o.n++; }
-  const dayRows = Object.keys(daysum).sort().reverse().map(k=>`<div class="row2" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${k} · ${daysum[k].n} Trades</span><b class="${cls(daysum[k].pl)}">${sg(daysum[k].pl)}</b></div>`).join("");
-  const b=(v,l)=>`<button class="${days===v?"pri":"sec"}" onclick="S.repdays=${v};render()" style="flex:1;min-height:48px;font-size:16px">${l}</button>`;
-  return `<div class="card"><h2>Bericht</h2>
-   <div style="display:flex;gap:8px;margin:6px 0 10px">${b(10,"10 Tage")}${b(14,"2 Wochen")}${b(30,"1 Monat")}</div>
-   <div class="kpis">
-    <div class="kpi"><b class="${cls(ex.length?pl:null)}">${ex.length?sg(pl):"-"}</b><span>Netto ${days} Tage</span></div>
-    <div class="kpi"><b>${ex.length}</b><span>Trades</span></div>
-    <div class="kpi"><b>${ex.length?Math.round(100*win/ex.length)+"%":"-"}</b><span>Treffer</span></div>
-    <div class="kpi"><b>${sig}</b><span>Signale</span></div>
-   </div>
-   <div class="note" style="margin-top:8px">Weg der Signale: ${sig} empfangen &#8594; ${sent} gesendet &#8594; ${ex.length} geschlossene Trades. ${rej} abgelehnt (Gruende in der Analyse).</div>
-   <h3 style="margin-top:10px">Pro Tag</h3>${dayRows||`<div class="note">Keine Trades im Zeitraum.</div>`}
-   <div style="margin-top:10px"><button class="sec" id="pdfgrp" style="width:100%;min-height:52px;font-size:16px">Als PDF speichern / drucken</button></div>
-   <div style="margin-top:8px"><button class="acchide" onclick="gsec('ana')">Mehr Details in der Analyse</button></div></div>`;
-}
-async function reportGroupPdf(a, n, days) {
-  const st=accStats(a), cut=now()-days*86400;
-  const ex=st.exits.filter(x=>grpOf(x)===n && x.time>=cut).sort((x,y)=>y.time-x.time);
-  const pl=ex.reduce((s,x)=>s+net(x),0), win=ex.filter(x=>net(x)>0).length;
-  const sig=S.D.sigs.filter(x=>x.group_name===n && x.ts>=cut).length;
-  await ensureSigRaw(n);
-  const raw = (S.sigraw && S.sigraw.g===n) ? S.sigraw : {rows:[], upds:[]};
-  const parseTps = v => { if (Array.isArray(v)) return v; if (typeof v==="string" && v.trim().startsWith("[")) { try { const p=JSON.parse(v.replace(/'/g,'"')); return Array.isArray(p)?p:[]; } catch(e){} } return []; };
-  const L=[]; const H=(t)=>L.push({t,s:16,b:1,gap:8}), H2=(t)=>L.push({t,s:12,b:1,gap:4}), T=(t)=>L.push({t,s:10});
-  const fm=v=>(v==null?"-":(v>0?"+":"")+v.toFixed(2)+" EUR");
-  H("REX TRADING - Gruppenbericht"); H2(n);
-  T("Konto: "+a.toUpperCase()+"  Zeitraum: letzte "+days+" Tage  Erstellt: "+fmtT(now()));
-  T("Erfasst: Signale und Management-Nachrichten des Signalgebers (Texte gekuerzt). Der restliche Chat-Verlauf wird nicht gespeichert.");
-  L.push({t:"",s:6});
-  T("Netto: "+fm(ex.length?pl:null)+"   Trades: "+ex.length+"   Treffer: "+(ex.length?Math.round(100*win/ex.length)+"%":"-")+"   Signale: "+sig);
-  L.push({t:"",s:6}); H2("Pro Tag");
-  const ds={}; for (const x of ex) { const k=dayKey(x.time); const o=ds[k]=ds[k]||{pl:0,n:0}; o.pl+=net(x); o.n++; }
-  for (const k of Object.keys(ds).sort().reverse()) T(k+":  "+fm(ds[k].pl)+"  ("+ds[k].n+" Trades)");
-  L.push({t:"",s:6}); H2("Signale und was der Bot daraus gemacht hat (neueste 60)");
-  const sigRows = (raw.rows||[]).filter(x=>x.ts>=cut).sort((x,y)=>y.ts-x.ts);
-  for (const x of sigRows) {
-    const dec = S.D.dec.find(y=>y.account===a && y.group_name===n && Math.abs(y.ts-x.ts)<180);
-    const v = dec ? (dec.verdict==="GESENDET"?"Gesendet":dec.verdict==="ABGELEHNT"?("Abgelehnt: "+(dec.reason||"")):dec.verdict) : "nicht gehandelt";
-    const entr = x.entry_lo!=null ? (x.entry_lo + (x.entry_hi&&x.entry_hi!==x.entry_lo?("-"+x.entry_hi):"")) : "Markt";
-    T(fmtT(x.ts)+"  "+(x.side||x.kind||"")+"  Entry "+entr+"  SL "+(x.sl||"-")+"  TP "+(parseTps(x.tps).join("/")||"-")+"  ->  "+v);
-  }
-  if (!sigRows.length) T("Keine Signale im Zeitraum.");
-  L.push({t:"",s:6}); H2("Nachrichten des Signalgebers (neueste 60, jeweils Anweisung/Meldung des Signalgebers)");
-  const ups = (raw.upds||[]).filter(u=>u.ts>=cut).sort((x,y)=>y.ts-x.ts);
-  for (const u of ups) T(fmtT(u.ts)+"  "+updText(u));
-  if (!ups.length) T("Keine Nachrichten im Zeitraum.");
-  L.push({t:"",s:6}); H2("Trades (neueste 40)");
-  for (const x of ex.slice(0,40)) { const e=x._e||{}; T(fmtT(x.time)+"  "+(e.type===0?"BUY":"SELL")+" "+x.volume+" Lot  "+(e.price||"?")+" -> "+x.price+"  "+fm(net(x))+"  "+exitReason(x)); }
-  L.push({t:"",s:8}); T("Automatisch erstellt vom REX-TRADING-System. Keine Anlageberatung.");
-  const blob=pdfMake(L), u=URL.createObjectURL(blob);
-  const el=document.createElement("a"); el.href=u; el.download="rex-"+n.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-"+days+"t.pdf"; el.click();
-  setTimeout(()=>URL.revokeObjectURL(u),5000);
-}
-function toastCheck() {
-  if (!S.D || !S.D.sigs || !S.D.sigs.length) return;
-  const newest = S.D.sigs[0];
-  const seen = +(localStorage.getItem("seenSig")||0);
-  if (!S.seenInit) { S.seenInit = true; if (!seen) { localStorage.setItem("seenSig", String(newest.ts)); return; } }
-  if (newest.ts <= seen) return;
-  localStorage.setItem("seenSig", String(newest.ts));
-  const alt = $("toast"); if (alt) alt.remove();
-  const div = document.createElement("div");
-  div.className = "toast"; div.id = "toast";
-  div.innerHTML = `<div style="flex:1"><b>Neues Signal: ${esc(newest.group_name||"")}</b><div class="note">${fmtT(newest.ts)} · antippen zum Ansehen</div></div><button class="sec" id="toastgo" style="min-height:44px">Ansehen</button><button class="sec" id="toastx" style="min-height:44px;min-width:44px">&times;</button>`;
-  document.body.appendChild(div);
-  div.querySelector("#toastx").onclick = () => div.remove();
-  div.querySelector("#toastgo").onclick = () => { S.page="home"; S.gmenu=newest.group_name; S.gsec="sigs"; div.remove(); window.scrollTo(0,0); render(); };
-  setTimeout(()=>{ const t=$("toast"); if(t) t.remove(); }, 20000);
-}
-function homeGroups(a) {
-  const g = groupStats(a), st = accStats(a);
-  // Alle bekannten Gruppen zeigen, auch ohne Trades im Zeitraum (S.cfg.groups,
-  // live_state-Listen, Signal-Namen der letzten 35 Tage).
-  const names = new Set(Object.keys(g));
-  for (const n of Object.keys(S.cfg.groups||{})) names.add(n);
-  for (const r of (S.D.lst||[])) for (const x of ((r.data&&r.data.trader&&r.data.trader.groups)||[])) names.add(String(x));
-  for (const x of S.D.sigs) if (x.group_name) names.add(x.group_name);
-  const lastSig = n => { const x = S.D.sigs.find(y=>y.group_name===n); return x?x.ts:0; };
-  const arr = [...names].sort((x,y)=>{
-    const ox = st.open.filter(p=>grpOf(p)===x).length, oy = st.open.filter(p=>grpOf(p)===y).length;
-    if (ox!==oy) return oy-ox;  // Gruppen mit offenen Positionen zuerst
-    return lastSig(y)-lastSig(x);  // dann frischestes Signal zuerst
-  });
-  const cards = arr.map(n=>{ const o=g[n]||{sig:0,p:{}}, p=o.p[S.per]||{n:0,w:0,pl:0};
-    const openL = st.open.filter(x=>grpOf(x)===n);
-    const fl = openL.length && st.openFresh ? openL.reduce((s,x)=>s+(x.profit||0),0) : null;
-    const mode = traderMode(n), pill = mode==="live"?`<span class="pill">LIVE</span>`:mode==="demo"?`<span class="pill">DEMO</span>`:`<span class="tag">aus</span>`;
-    const lt = lastSig(n);
-    return `<button class="gcard" onclick="gmenu('${esc(n).replace(/'/g,"\\'")}')">
-     <div class="row2"><b style="font-size:17px">${esc(n)}</b>${pill}</div>
-     <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div></button>`; }).join("");
-  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Signale ansehen, Zusatzposition oeffnen (Demo), Bericht, Einstellungen.</div></div>`;
-}
-function fmtMin(m){ return m>=2880 ? Math.round(m/1440)+" Tagen" : m>=120 ? Math.round(m/60)+" Std" : m+" min"; }
-function marketCard(a) {
-  const rows = (S.D.ms||[]).filter(x=>x.account===a);
-  if (!rows.length) return "";
-  const perSym = {};
-  for (const r of rows) { if (!perSym[r.symbol]) { try { perSym[r.symbol] = JSON.parse(r.data); } catch(e){} } }
-  const items = Object.values(perSym).filter(Boolean).map(d=>{
-    const age = Math.max(0, now()-(d.ts||0));
-    const dot = d.ampel==="gruen"?"#22c55e":d.ampel==="gelb"?"#f59e0b":"#ef4444";
-    const news = d.news ? `News: ${esc(d.news)}${d.news_min!=null?` (${d.news_min>0?("in "+fmtMin(d.news_min)):("vor "+fmtMin(-d.news_min))})`:""}` : "Keine relevanten News";
-    return `<div style="border-top:1px solid var(--line);padding:10px 0">
-     <div class="row2"><b style="font-size:18px"><span style="color:${dot};font-size:22px">&#9679;</span> ${esc(d.label||d.symbol)}</b><b style="font-size:18px">${d.score}/100</b></div>
-     <div class="note" style="margin-top:4px">${esc(d.session||"-")} · Volatilitaet: ${esc(d.vol||"-")} · Trend: ${esc(d.trend||"-")}</div>
-     <div class="note">Spread: ${d.spread!=null?(d.spread+" USD"):"-"} · ${news}</div>
-     <div class="note" style="opacity:.7">Stand: vor ${Math.round(age/60)} min</div></div>`;
-  }).join("");
-  return `<div class="card"><h2>Marktlage (${a.toUpperCase()})</h2>${items}<div class="note" style="margin-top:6px">Zeigt nur, wie guenstig die Bedingungen gerade sind (Volatilitaet, Trend, Session, Spread, News). Das ist KEINE Gewinn-Prognose und keine Empfehlung. Der Bot handelt dadurch nicht anders.</div></div>`;
-}
-function groupStatsCard() {
-  const rows = S.D.gs||[];
-  if (!rows.length) return "";
-  const perG = {};
-  for (const r of rows) { if (!perG[r.group_name]) { try { perG[r.group_name] = JSON.parse(r.data); } catch(e){} } }
-  const VN = {B:"Alles bei TP1 raus", D:"Alles bei TP3, Absicherung ab TP1 auf Einstieg", BE2:"Wie TP3, Absicherung erst ab TP2", RUN:"Haelfte bei TP3, Rest laeuft weiter", E:"Stop zieht hinterher (unter letztem Tief)"};
-  const items = Object.keys(perG).sort().map(g=>{
-    const d = perG[g]; if (!d) return "";
-    const pct = (k,n)=> n? Math.round(100*k/n)+"%" : "-";
-    const tp = d.tp||{};
-    const tpLine = ["tp1","tp2","tp3","tp4"].filter(k=>tp[k]).map((k,i)=> i===0 ? ("TP1 "+pct(tp[k][0],tp[k][1])) : ("TP"+(i+1)+" "+pct(tp[k][0],tp[k][1])+" der TP"+i)).join(" · ");
-    const rev = d.rev||{};
-    const revLine = Object.keys(rev).sort().map(k=>"nach "+k.toUpperCase()+": "+rev[k][0]+" von "+rev[k][1]).join(" · ");
-    const V = d.variants||{};
-    const vLine = Object.keys(VN).filter(k=>V[k]).map(k=>{ const v=V[k]; return `<div class="note" style="margin-top:2px">${VN[k]}: <b>${v.r>0?"+":""}${v.r} R</b> (n=${v.n}${v.n<30?", wenig": ""})</div>`; }).join("");
-    const vs = d.vorschlag ? `<div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Rechen-Vorschlag (erst Demo):</span></div><div style="margin-top:2px"><b>${VN[d.vorschlag.name]||d.vorschlag.name}</b> <span class="note">${d.vorschlag.r>0?"+":""}${d.vorschlag.r} R, ca. ${d.vorschlag.eur>0?"+":""}${d.vorschlag.eur} EUR je Signal bei 0,01 (n=${d.vorschlag.n})</span></div>`
-      : `<div class="note" style="margin-top:6px">Noch zu wenig Daten fuer einen Vorschlag (jede Variante n&lt;30) - Bot sammelt weiter.</div>`;
-    const akt = d.aktiv || "AUS";
-    const swb = ["AUS","B","D","BE2","RUN"].map(v=>`<button class="sec" data-sv="${esc(g)}|${v}" style="flex:1;min-height:48px;font-size:15px${v===akt?";font-weight:700;border-color:var(--acc);color:var(--acc)":""}">${v}</button>`).join("");
-    const svmsg = (S.sv && S.sv.g===g) ? `<div class="note" style="margin-top:4px">${esc(S.sv.msg)}</div>` : "";
-    const sw = `<div class="note" style="margin-top:8px">Demo-Variante (wirkt nur aufs Testkonto, Live bleibt unberuehrt):</div><div style="display:flex;gap:6px;margin-top:4px">${swb}</div>${svmsg}`;
-    return `<div style="border-top:1px solid var(--line);padding:10px 0">
-     <div class="row2"><b style="font-size:17px">${esc(g)}</b><span class="note" style="margin:0">${d.n} Signale${d.klein?" · wenig Daten":""}</span></div>
-     <div class="note" style="margin-top:4px">Erreicht (Preis): ${tpLine||"-"}</div>
-     ${revLine?`<div class="note">Dreht um ${revLine}</div>`:""}
-     ${vLine}${vs}${sw}</div>`;
-  }).join("");
-  return `<div class="card"><h2>Signalgeber-Statistik</h2>${items}<div class="note" style="margin-top:6px">Aus M1-Kerzen gerechnet, Sicherung zuerst, Kosten abgezogen. R = Vielfaches des Risikos (Abstand zum Stop). wenig Daten = noch nicht belastbar. Das ist Rueckblick, keine Gewinn-Prognose. Meldungen der Signalgeber sind deren Angaben, keine Broker-Daten. Der Demo-Schalter aendert nur das Testkonto; Live laeuft unveraendert weiter.</div></div>`;
-}
-async function svSend(g, v) {
-  S.sv = {g, msg: "Sende an PC ..."}; render();
-  const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
-  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "set_variant", params: { group: g, variant: v, approved_by: "dashboard-arment" }, nonce });
-  if (error) { S.sv = {g, msg: "Fehler: " + error.message}; render(); return; }
-  S.sv = {g, msg: "An PC gesendet, warte auf Antwort ..."}; render();
-  for (let k = 0; k < 40; k++) {
-    await new Promise(r => setTimeout(r, 3000));
-    try {
-      const { data } = await sb.from("agent_cmds").select("status,result").eq("nonce", nonce).limit(1);
-      const row = data && data[0];
-      if (row && row.status && row.status !== "neu") {
-        S.sv = {g, msg: (row.status === "ok" ? "Uebernommen. " : "Abgelehnt: ") + (row.result || "")};
-        render(); load(); return;
-      }
-    } catch (e) {}
-  }
-  S.sv = {g, msg: "Keine Antwort vom PC nach 2 Min. Im Protokoll pruefen."}; render();
-}
-function bindSv() {
-  document.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { const [g, v] = b.dataset.sv.split("|"); svSend(g, v); });
-}
 function pHome() {
-  if (S.gmenu) return gmenuView(S.acc);
-  return `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
-   + marketCard(S.acc)
-   + `<div id="homegroups">${homeGroups(S.acc)}</div>`
-   + groupStatsCard()
-   + accCard(S.acc)
+  return `<div class="accswipe" id="accsw" onscroll="accSwipe(this)">${accCard("live")}${accCard("demo")}</div>`
+   + `<div class="dots" id="accdot"><i class="${S.acc==="live"?"on":""}"></i><i class="${S.acc==="demo"?"on":""}"></i></div>`
+   + `<div id="homegroups">${groupCards(S.acc, 3)}</div>`
    + tradeCenter();
 }
 window.accSwipe = el => {
@@ -734,7 +528,6 @@ function groupStats(a) {
 const PCOLS = [["d1","Heute"],["d2","2 T"],["d3","3 T"],["d7","Woche"],["w2","2 Wo"],["w3","3 Wo"],["month","Monat"],["all","Gesamt"]];
 window.gopen = n => { S.gdetail = n; window.scrollTo(0,0); render(); };
 window.gclose = () => { S.gdetail = null; render(); };
-window.addEventListener("hashchange", () => { S.gmenu = null; });
 window.gopenA = n => { S.page="analysis"; S.gdetail = n; window.scrollTo(0,0); render(); };
 function groupCards(a, limit) {
   const g = groupStats(a), names = Object.keys(g).sort((x,y)=>(g[y].p[S.per]?.pl||0)-(g[x].p[S.per]?.pl||0));
@@ -791,9 +584,9 @@ function groupDetail(a) {
 }
 const TPN = Array.from({length:10},(_,i)=>i+1);
 const PRESETS = {
-  std:  {label:"Standard 3er", rows:[{tp:1,lot:null},{tp:2,lot:null},{tp:3,lot:null}], buf:3, beUsd:0, trail:false, skipTp:false},
-  safe: {label:"Vorsichtig 2er", rows:[{tp:1,lot:null},{tp:2,lot:null}], buf:3, beUsd:4, trail:false, skipTp:false},
-  trail:{label:"Trailing 5er", rows:[1,2,3,4,5].map(t=>({tp:t,lot:null})), buf:3, beUsd:0, trail:true, skipTp:false},
+  std:  {label:"Standard 3er", rows:[{tp:1,lot:null},{tp:2,lot:null},{tp:3,lot:null}], buf:3, trail:false, skipTp:false},
+  safe: {label:"Vorsichtig 2er", rows:[{tp:1,lot:null},{tp:2,lot:null}], buf:3, trail:false, skipTp:false},
+  trail:{label:"Trailing 5er", rows:[1,2,3,4,5].map(t=>({tp:t,lot:null})), buf:3, trail:true, skipTp:false},
 };
 function traderEff(acc) { const r=(S.D.lst||[]).find(x=>x.account===acc); return (r&&r.data&&r.data.trader)||null; }
 function inList(list, n) { return (list||[]).some(g=>String(g).toLowerCase()===String(n).toLowerCase()); }
@@ -816,7 +609,7 @@ function stateFromEff(acc, n) {
   const cnt=c.n||1, tg=c.targets||Array.from({length:cnt},(_,i)=>"tp"+(i+1)), lots=c.lots||null;
   const st=c.sl_stages||[];
   const trail=st.length>=3 && st[0]==="entry" && st.every((x,i)=>i===0?x==="entry":x==="tp"+i);
-  return {label:"Aktuell", rows:tg.map((x,i)=>({tp:parseInt(String(x).slice(2))||i+1,lot:lots?lots[i]:null})), buf:c.be_buffer_pips||0, beUsd:(c.be_trigger_pips||0)/10, trail, skipTp:!!c.skip_no_tp};
+  return {label:"Aktuell", rows:tg.map((x,i)=>({tp:parseInt(String(x).slice(2))||i+1,lot:lots?lots[i]:null})), buf:c.be_buffer_pips||0, trail, skipTp:!!c.skip_no_tp};
 }
 function tsState(n) {
   S.ts = S.ts || {};
@@ -825,20 +618,19 @@ function tsState(n) {
   return S.ts[k];
 }
 function traderMulti(st) {
-  const cnt=st.rows.length, m={n:cnt, targets:st.rows.map(r=>"tp"+r.tp), be_buffer_pips:st.buf, be_trigger_pips:Math.round((st.beUsd||0)*10), skip_no_tp:!!st.skipTp};
+  const cnt=st.rows.length, m={n:cnt, targets:st.rows.map(r=>"tp"+r.tp), be_buffer_pips:st.buf, skip_no_tp:!!st.skipTp};
   if (st.rows.every(r=>r.lot!=null)) m.lots=st.rows.map(r=>r.lot);
   if (cnt>=2) m.sl_stages = st.trail ? ["entry",...Array.from({length:cnt-2},(_,i)=>"tp"+(i+1))] : ["entry","tp1"];
   return m;
 }
 function stratText(st) {
   const n=st.rows.length;
-  const beTxt=st.beUsd>0?` Gewinn-Sicherung: sobald ein Trade +$${st.beUsd} im Plus ist, geht der SL auf Einstieg${st.buf?` +${st.buf} Pips`:""}.`:"";
-  if (n<=1) return "1 Position: schliesst bei TP"+st.rows[0].tp+" (oder SL)."+beTxt;
+  if (n<=1) return "1 Position: schliesst bei TP"+st.rows[0].tp+" (oder SL).";
   const out=[`Position 1 schliesst bei TP${st.rows[0].tp}, danach SL der anderen auf Einstieg${st.buf?` +${st.buf} Pips`:""}`];
   if (st.trail) { for (let k=2;k<n;k++) out.push(`bei TP${st.rows[k-1].tp}: SL der restlichen auf TP${k-1}`); }
   else if (n>=3) out.push("bei Position 2 zu: SL der restlichen auf TP1");
   out.push(`letzte Position laeuft bis TP${st.rows[n-1].tp}`);
-  return out.join(". ")+"."+beTxt;
+  return out.join(". ")+".";
 }
 function traderMode3(n) {
   const cur=traderMode(n), sel=S.tmode&&S.tmode.n===n?S.tmode.v:cur;
@@ -869,8 +661,6 @@ function stratCard(n) {
    <h3 style="margin-top:12px">Break-Even</h3>
    <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="note" style="flex:1">Wenn Position 1 bei TP1 schliesst: SL auf Einstieg plus Puffer (Pips)</span>
     <button class="sec" id="bufm" style="min-height:48px;min-width:48px;font-size:20px">-</button><b style="min-width:30px;text-align:center;font-size:17px">${st.buf}</b><button class="sec" id="bufp" style="min-height:48px;min-width:48px;font-size:20px">+</button></div>
-   <div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="note" style="flex:1">Gewinn sichern: sobald ein Trade so viele $ im Plus ist, geht der SL auf Einstieg (Aus = keine Sicherung)</span>
-    <button class="sec" id="beusdm" style="min-height:48px;min-width:48px;font-size:20px">-</button><b style="min-width:52px;text-align:center;font-size:17px">${st.beUsd>0?("$"+st.beUsd.toFixed(1)):"Aus"}</b><button class="sec" id="beusdp" style="min-height:48px;min-width:48px;font-size:20px">+</button></div>
    <label style="display:flex;gap:10px;align-items:center;min-height:48px"><input type="checkbox" id="trailck" ${st.trail?"checked":""} style="width:24px;height:24px"> <span>Nach jedem TP: SL auf den vorigen TP (Trailing)</span></label>
    <details style="margin-top:6px"><summary style="min-height:48px;line-height:48px;font-size:17px">Erweitert</summary>
     <label style="display:flex;gap:10px;align-items:center;min-height:48px"><input type="checkbox" id="skiptpck" ${st.skipTp?"checked":""} style="width:24px;height:24px"> <span>Signale ohne TP ueberspringen</span></label>
@@ -891,36 +681,6 @@ function copyRow(n) {
   return `<div class="note" style="margin-top:12px">Diese Einstellung auf eine andere Gruppe kopieren (${S.acc.toUpperCase()}). Caps und SL-Pflicht prueft der PC dort genauso.</div>
    <div style="display:flex;gap:8px;margin-top:6px"><select id="copytgt" style="flex:1;min-height:52px;font-size:16px">${others.map(x=>`<option>${esc(x)}</option>`).join("")}</select>
    <button class="sec" id="copybtn" style="min-height:52px;min-width:110px;font-size:16px" ${S.aal2&&t?"":"disabled"}>Kopieren</button></div>`;
-}
-// ---- Manuell oeffnen (Demo): sendet agent_cmds kind=manual_open und pollt das Ergebnis.
-// S.mo = laufende/abgeschlossene Anfragen: {g, i, tp, sigts, nonce, status, result, ts}
-async function moSend(g, side, sl, tp, i, sigts) {
-  if (!S.aal2) { askMfa(); return; }
-  S.mo = S.mo || [];
-  const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
-  const entry = { g, i, tp, sigts, nonce, status: "sende", result: "", ts: now() };
-  S.mo.push(entry); render();
-  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "manual_open", params: { group: g, side, sl, tp }, nonce });
-  if (error) { entry.status = "fehler"; entry.result = error.message; render(); return; }
-  entry.status = "pc"; render();
-  try { await sb.from("copier_config").insert({ key: "trader_log", data: { ts: now(), nonce, manual_open: { group: g, side, sl, tp } } }); } catch (e) {}
-  for (let k = 0; k < 40; k++) {
-    await new Promise(r => setTimeout(r, 3000));
-    try {
-      const { data } = await sb.from("agent_cmds").select("status,result").eq("nonce", nonce).limit(1);
-      const row = data && data[0];
-      if (row && row.status && row.status !== "neu") {
-        entry.status = row.status === "ok" ? "ok" : "abgelehnt";
-        entry.result = row.result || "";
-        render(); load(); return;
-      }
-    } catch (e) {}
-  }
-  entry.status = "fehler"; entry.result = "Keine Antwort vom PC nach 2 Min. Im Protokoll pruefen.";
-  render();
-}
-function bindMo() {
-  document.querySelectorAll("[data-mog]").forEach(b => b.onclick = () => moSend(b.dataset.mog, b.dataset.moside, +b.dataset.mosl, +b.dataset.motp, +b.dataset.moi, +b.dataset.mots));
 }
 function empfangLine(a, n) {
   const hb=statusOf(a), x=S.D.sigs.find(y=>y.group_name===n);
@@ -944,8 +704,6 @@ function bindTrader(n) {
   document.querySelectorAll("[data-tpl]").forEach(el=>el.onclick=()=>{ let o={}; try{o=JSON.parse(localStorage.getItem("itrex_tpl")||"{}")}catch(e){} if (o[el.dataset.tpl]) { S.ts[key]=JSON.parse(JSON.stringify(o[el.dataset.tpl])); render(); } });
   $("bufm").onclick=()=>{ st.buf=Math.max(0,st.buf-1); render(); };
   $("bufp").onclick=()=>{ st.buf=Math.min(50,st.buf+1); render(); };
-  $("beusdm").onclick=()=>{ st.beUsd=Math.max(0,Math.round(((st.beUsd||0)-0.5)*10)/10); render(); };
-  $("beusdp").onclick=()=>{ st.beUsd=Math.min(50,Math.round(((st.beUsd||0)+0.5)*10)/10); render(); };
   $("trailck").onchange=()=>{ st.trail=$("trailck").checked; render(); };
   $("skiptpck").onchange=()=>{ st.skipTp=$("skiptpck").checked; render(); };
   const pb=$("pdfbtn"); if (pb) pb.onclick=()=>reportPdf(n);
@@ -1024,51 +782,6 @@ function tvChart() {
    <iframe title="Gold-Chart" src="${src}" style="width:100%;height:400px;border:0;border-radius:10px" loading="lazy"></iframe>
    <div class="note">Live-Chart von TradingView. Zum Vergroessern im Chart auf das Vollbild-Symbol tippen.</div></div>`;
 }
-function verdictLine(a, s) {
-  const d = S.D.dec.find(x => x.account===a && x.group_name===s.group_name && Math.abs(x.ts - s.ts) <= 300 && x.side===s.side)
-        || S.D.dec.find(x => x.account===a && x.group_name===s.group_name && Math.abs(x.ts - s.ts) <= 300);
-  if (!d) return `<span class="note">-</span>`;
-  if (d.verdict==="GESENDET") return `<b class="pos">gehandelt</b>${d.lot?" "+d.lot+" Lot":""}`;
-  if (d.verdict==="ABGELEHNT") return `<span class="neg">abgelehnt</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
-  return `<span class="warn">${esc(d.verdict)}</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
-}
-function sigArchiveList(a) {
-  const f = (S.sigq||"").toLowerCase();
-  const list = S.D.sigs.filter(x=>inPer(x.ts,S.per) && (!f || (x.group_name||"").toLowerCase().includes(f))).slice(0,120);
-  const cards = list.map(s=>{
-    const tps = Array.isArray(s.tps) ? s.tps.join(" / ") : (s.tps||"-");
-    return `<div class="tcard">
-     <div class="row2"><b>${esc(s.group_name)}</b><span class="note">${fmtT(s.ts)} · ${esc(s.kind||"")}</span></div>
-     <div style="margin-top:4px">${s.side||"?"} · Entry ${s.entry_lo??"?"} – ${s.entry_hi??"?"} · SL ${s.sl??"?"} · TP ${esc(String(tps))}</div>
-     <div class="note" style="margin-top:4px">LIVE: ${verdictLine("live",s)}</div>
-     <div class="note">DEMO: ${verdictLine("demo",s)}</div>
-    </div>`; }).join("");
-  return (cards||`<div class="note">Keine Signale im Zeitraum.</div>`)
-    + (S.D.sigs.filter(x=>inPer(x.ts,S.per)).length>120?`<div class="note">Nur die neuesten 120 gezeigt — Filter nutzen.</div>`:"");
-}
-window.sigqInput = el => { S.sigq=el.value; const t=document.getElementById("sigarchlist"); if (t) t.innerHTML=sigArchiveList(S.acc); };
-function sigArchiveCard(a) {
-  return `<div class="card"><h2>Signal-Archiv (alle Gruppen, ${PER[S.per]})</h2>
-   <div class="note">Jedes empfangene Signal Punkt fuer Punkt: Richtung, Zone, SL, TP — und was der Bot auf LIVE und DEMO daraus gemacht hat. Zum Vergleichen der Gruppen.</div>
-   <input id="sigq" placeholder="Gruppe filtern" value="${esc(S.sigq||"")}" style="width:100%;margin:8px 0" oninput="sigqInput(this)">
-   <div id="sigarchlist">${sigArchiveList(a)}</div></div>`;
-}
-function compareCard(a) {
-  const g = groupStats(a), names = Object.keys(g).filter(n=>Object.keys(g[n].p).length).sort((x,y)=>(g[y].p.all?.pl||0)-(g[x].p.all?.pl||0));
-  if (!names.length) return "";
-  const cols = [["d1","Heute"],["d7","Woche"],["month","Monat"],["all","Gesamt"]];
-  const row = (cells, hd) => `<div style="display:grid;grid-template-columns:minmax(76px,1.5fr) repeat(${cells.length-1},1fr);gap:4px;padding:${hd?"0 0 4px":"8px 0"};border-top:${hd?"0":"1px solid var(--line)"};align-items:start;font-size:${hd?"12px":"14px"}">${cells.map((c,i)=>`<div style="${i?"text-align:right":""}">${c}</div>`).join("")}</div>`;
-  const f = p => p&&p.n?`<b class="${cls(p.pl)}">${sg(p.pl)}</b><div class="note" style="font-size:11px">${p.n} T · ${Math.round(100*p.w/p.n)}%</div>`:`<span class="note">-</span>`;
-  const rows = names.map(n=>row([`<b>${esc(n)}</b>`].concat(cols.map(c=>f(g[n].p[c[0]]))))).join("");
-  const o = a==="live"?"demo":"live", go = groupStats(o);
-  const vs = names.map(n=>row([`<b>${esc(n)}</b>`, f(g[n].p[S.per]), f((go[n]||{p:{}}).p[S.per])])).join("");
-  return `<div class="card"><h2>Vergleich Gruppen nebeneinander (${a.toUpperCase()})</h2>
-   ${row([""].concat(cols.map(c=>c[1])),1)}${rows}
-   <div class="note" style="margin-top:6px">Netto je Zeitraum, darunter Trades (T) und Trefferquote. Kleine Zahlen sind kein Beweis.</div></div>
-   <div class="card"><h2>${a.toUpperCase()} gegen ${o.toUpperCase()} (${PER[S.per]})</h2>
-   ${row(["",a.toUpperCase(),o.toUpperCase()],1)}${vs}
-   <div class="note" style="margin-top:6px">Gleiche Gruppe, beide Konten, Trades unter dem Netto. Live in Euro, Demo in Dollar und mit anderem Lot, also nur Richtung und Trefferquote vergleichen.</div></div>`;
-}
 function pAnalysis() {
   const a = S.acc;
   if (S.gdetail) return groupDetail(a);
@@ -1079,7 +792,7 @@ function pAnalysis() {
     <div class="kpi"><b>${P.n}</b><span>Trades</span></div>
     <div class="kpi"><b>${P.n?Math.round(100*P.win/P.n)+"%":"-"}</b><span>Treffer</span></div>
    </div></div>`
-  + groupCards(a) + compareCard(a) + sigArchiveCard(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}
+  + groupCards(a) + `<div class="card"><h2>Bewertung und Hinweise</h2>${advice(a)}
    <div style="margin-top:10px"><button class="sec" id="pdfall" style="width:100%;min-height:52px;font-size:16px">Wochenbericht als PDF (alle Gruppen)</button></div></div>`;
 }
 function reportAllPdf() {
@@ -1124,7 +837,7 @@ function tgCard() {
     const as = ed[d.tg_id], active = known.has(d.name.toLowerCase());
     const st = as ? (as.target==="live" ? `<span class="pill">Live beantragt</span>` : `<span class="pill">Demo</span>`) : active ? `<span class="pill">aktiv</span>` : `<span class="tag">nicht hinzugefuegt</span>`;
     return `<tr><td>${esc(d.name)}</td><td>${esc(d.kind||"")}</td><td class="r">${d.members??"-"}</td><td>${st}</td><td>${as?`<button class="sec" data-rm="${d.tg_id}">Entfernen</button>`:`<button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="demo">Demo</button> <button class="sec" data-add="${d.tg_id}" data-n="${esc(d.name)}" data-t="live">Live</button>`}</td></tr>`; }).join("");
-  return `<div class="card"><h2>Gruppen und Telegram verwalten</h2>
+  return `<div class="card"><h2>Telegram-Gruppen hinzufuegen</h2>
    ${list.length?`<div class="note">Liste vom PC, Stand ${fmtT(upd)}. Nur Name, ID, Typ.</div>`:`<div class="banner warn">Noch keine Gruppenliste vom PC. Sie kommt mit dem PC-Teil S4 (liest Arments Telegram-Gruppen, keine Nachrichten).</div>`}
    <input id="tgq" placeholder="Gruppe suchen" value="${esc(S.tgq||"")}" style="width:100%;margin:8px 0">
    <table><tr><th>Gruppe</th><th>Typ</th><th class="r">Mitglieder</th><th>Status</th><th>Hinzufuegen als</th></tr>${rows||`<tr><td colspan=5 class="note">Keine Treffer.</td></tr>`}</table>
@@ -1357,17 +1070,7 @@ function reportPdf(n) {
 }
 function pTelegram() {
   const seen={}, list=[]; for (const d of S.D.tg) if (!seen[d.tg_id]) { seen[d.tg_id]=1; list.push(d); }
-  // Ersatzquelle, solange der PC keine Gruppenliste liefert: Namen aus empfangenen
-  // Signalen und Entscheidungen (35 Tage), damit die Seite nie leer ist.
-  if (!list.length) {
-    const names={}, ord=[];
-    for (const s of (S.D.sigs||[])) { const k=(s.group_name||"").toLowerCase(); if (k && !names[k]) { names[k]=1; ord.push(s.group_name); } }
-    for (const d of (S.D.dec||[])) { const k=(d.group_name||"").toLowerCase(); if (k && !names[k]) { names[k]=1; ord.push(d.group_name); } }
-    for (const nm of ord) list.push({tg_id:"sig:"+nm.toLowerCase(), name:nm, kind:"aus Signalen", members:null});
-  }
   const known=new Set(Object.keys(S.cfg.groups||{}).map(x=>x.toLowerCase()));
-  // Freigaben stehen in live_state.trader.groups je Konto (live/demo).
-  for (const r of (S.D.lst||[])) for (const g of ((r.data&&r.data.trader&&r.data.trader.groups)||[])) known.add(String(g).toLowerCase());
   const today=dayKey(now()), upd=S.D.tg.length?Math.max(...S.D.tg.map(x=>x.ts)):null;
   const hb=statusOf(S.acc);
   const cards=list.sort((a,b)=>(b.members||0)-(a.members||0)).map(d=>{
@@ -1388,7 +1091,8 @@ function pMore() {
   const seg = (k,l) => `<button data-th="${k}" class="${m===k?"on":""}">${l}</button>`;
   return `<div class="list">
    <button data-go="agent"><span class="ic">&#9881;</span>PC-Agent<span class="chev">&#8250;</span></button>
-   <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
+   <button data-go="akademie"><span class="ic" style="background:#FF6A00">&#127891;</span>Akademie<span class="chev">&#8250;</span></button>
+   <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
    <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
@@ -1414,19 +1118,17 @@ function render() {
   document.querySelectorAll("#tabs button[data-p]").forEach(b=>b.classList.toggle("on", b.dataset.p===(SUB[S.page]?"more":S.page)));
   $("back").classList.toggle("hide", !SUB[S.page]);
   $("accseg").classList.toggle("live", S.acc==="live");
-  document.querySelector(".row2").classList.toggle("hide", ["more","sec","agent","copier"].includes(S.page));
+  document.querySelector(".row2").classList.toggle("hide", ["more","sec","agent","copier","akademie"].includes(S.page));
   $("persel").value = S.per;
   document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===S.acc));
   $("title").textContent = TITLES[S.page];
   $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt)+" · auto 60 s" : "";
   banners();
-  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram};
-  for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
+  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram, akademie:()=>""};
+  for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page && k!=="akademie") el.innerHTML = pages[k](); }
+  if (S.page==="akademie" && !S.akaOn) { S.akaOn = true; try { AKA.mount($("p_akademie"), sb); } catch(e) { $("p_akademie").innerHTML = "<div class=\"note\">Akademie konnte nicht geladen werden.</div>"; S.akaOn = false; } }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
-  if (S.page==="home") { bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
-  if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
-  if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
-  const pg=$("pdfgrp"); if (pg) pg.onclick=()=>reportGroupPdf(S.acc, S.gmenu, S.repdays||10);
+  if (S.page==="home") { const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="more") bindMore(); if (S.page==="analysis") { bindRange(); if (S.gdetail) { bindTrader(S.gdetail); bindTraderMode(S.gdetail); } } if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
 }
 window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
