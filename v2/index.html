@@ -122,7 +122,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 <div class="page" id="banners"></div>
 <div class="page" style="padding-top:0">
   <div id="p_home"></div><div id="p_groups" class="hide"></div><div id="p_copier" class="hide"></div>
-  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div>
+  <div id="p_analysis" class="hide"></div><div id="p_log" class="hide"></div><div id="p_agent" class="hide"></div><div id="p_sec" class="hide"></div><div id="p_more" class="hide"></div><div id="p_telegram" class="hide"></div><div id="p_akademie" class="hide"></div>
 </div>
 <div class="verfoot">REX TRADING &middot; Version 07.12.2026 10:35</div></div>
 <nav id="tabs">
@@ -133,6 +133,98 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <button data-p="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Rexi Akademie, Reiter-Modul fuer das Dashboard. Keine Abhaengigkeiten.
+   Einbau: script-Tag, dann AKA.mount(document.getElementById("p_akademie"), sb)
+   sb = vorhandener supabase-js Client mit {db:{schema:"itrex"}}. Das Modul macht kein Login selbst (Dashboard-Login + 2FA gilt).
+   Inhalte kommen nur aus Supabase (RLS). Ohne Berechtigung zeigt es "kein Zugriff". */
+(function(){
+const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#94a3b8;--g:#FF6A00;--gd:#b34a00;--o:#0EA5B7;--ok:#22c55e;--okd:#14532d;--rd:#7f1d1d;--r:#ef4444;--b:#8b5cf6;--rad:20px;color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+.akd *{box-sizing:border-box}.akd.grau{--bg:#1f2328;--card:#2b3036;--line:#3d444d;--g:#22c55e;--gd:#15803d;--o:#f59e0b}
+.akd .row{display:flex;align-items:center;gap:10px}.akd .sp{flex:1}.akd .pill{background:var(--card);border-radius:20px;padding:4px 12px;font-weight:700;font-size:14px}
+.akd .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.akd .bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.akd .card{background:var(--card);border-radius:var(--rad);padding:16px;margin:12px 0}
+.akd .banner{margin:18px 0 6px;padding:14px 16px;border-radius:var(--rad);color:#fff}.akd .banner b{font-size:13px;opacity:.85}.akd .banner div.t{font-size:18px;font-weight:800}
+.akd .ban0{background:linear-gradient(135deg,#dc2626,#7c3aed)}.akd .ban1{background:linear-gradient(135deg,#7c3aed,#2563eb)}.akd .ban2{background:linear-gradient(135deg,#2563eb,#0EA5B7)}.akd .ban3{background:linear-gradient(135deg,#FF6A00,#dc2626)}
+.akd .node{display:flex;padding:10px 0}.akd .dot{width:68px;height:68px;border-radius:50%;border:0;font-size:28px;box-shadow:0 6px 0 #0006;cursor:pointer;color:#fff}
+.akd .done{background:var(--ok)}.akd .cur{background:var(--o)}.akd .lock{background:var(--line);color:var(--mut)}
+.akd .lbl{text-align:center;font-size:12px;color:var(--mut);margin-top:-4px}
+.akd .btn{display:block;width:100%;background:var(--g);color:#fff;border:0;border-bottom:4px solid var(--gd);border-radius:14px;padding:14px;font-size:17px;font-weight:800;margin-top:12px;cursor:pointer}
+.akd .ans{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px;font-size:16px;margin-top:10px;cursor:pointer}
+.akd .ans.ok{border-color:var(--ok);background:var(--okd)}.akd .ans.bad{border-color:var(--r);background:var(--rd)}
+.akd .fb{margin:14px 0;padding:12px;border-radius:var(--rad);font-size:14px}.akd .src{display:inline-block;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px;color:#38bdf8}
+.akd .msg{max-width:90%;padding:10px 14px;border-radius:16px;margin:8px 0;font-size:15px;white-space:pre-wrap}.akd .u{background:var(--gd);margin-left:auto}.akd .a{background:var(--card)}
+.akd .tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.akd .tab{background:var(--card);color:var(--mut);border:0;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer}.akd .tab.on{background:var(--g);color:#fff}
+.akd input.q{width:100%;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:20px;padding:12px 14px;font-size:16px}
+.akd .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.akd .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.akd .note{font-size:12px;color:var(--mut);text-align:center;padding:8px}.akd .tag{background:var(--b);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}.akd a{color:var(--o)}`;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mm=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function mount(el,sb){
+  if(!document.getElementById("akd-css")){const st=document.createElement("style");st.id="akd-css";st.textContent=CSS;document.head.appendChild(st)}
+  el.classList.add("akd");if(localStorage.akdTheme==="grau")el.classList.add("grau");
+  const S={tab:"path",data:null,lesson:null,Q:[],qi:0,picked:null,right:0,chat:[],err:null,streak:{days:0,xp:0}};
+  const draw=()=>{el.innerHTML=view()};
+  async function load(){
+    try{
+      const [co,le,pr,st,qc]=await Promise.all([
+        sb.from("aka_course").select("id,title,pos").order("pos"),
+        sb.from("aka_lesson").select("id,course_id,title,pos,drive_id").order("pos"),
+        sb.from("aka_progress").select("lesson_id,status,best"),
+        sb.from("aka_streak").select("days,xp").maybeSingle(),
+        sb.from("aka_question").select("lesson_id")]);
+      for(const r of [co,le,pr,qc]) if(r.error) throw r.error;
+      if(!co.data.length){S.err="Noch keine Kurse oder kein Zugriff.";}
+      const prog={};pr.data.forEach(p=>prog[p.lesson_id]=p);const qn={};qc.data.forEach(q=>qn[q.lesson_id]=(qn[q.lesson_id]||0)+1);
+      S.data=co.data.map(c=>({...c,lessons:le.data.filter(l=>l.course_id===c.id).map(l=>({...l,status:(prog[l.id]||{}).status||"offen",nq:qn[l.id]||0}))}));
+      S.streak=st.data||{days:0,xp:0};
+    }catch(e){S.err="Kein Zugriff oder Fehler: "+(e.message||e)}
+    draw();
+  }
+  function hdr(){return `<div class="row" style="margin:8px 0"><b style="font-size:18px">Rexi <span style="color:var(--g)">Akademie</span></b><div class="sp"></div><span class="pill">🔥 ${S.streak.days||0}</span><span class="pill">⭐ ${S.streak.xp||0} XP</span></div><div class="tabs">${[["path","Pfad"],["videos","Videos"],["chat","Rexi"],["tv","TradingView"],["me","Fortschritt"]].map(([k,l])=>`<button class="tab ${S.tab==k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join("")}<button class="tab" data-a="theme">🎨</button></div>`}
+  function view(){
+    if(S.err&&!S.data)return `<div class="card">${esc(S.err)}</div>`;
+    if(!S.data)return `<div class="card">Lade ...</div>`;
+    if(S.tab==="lesson")return lesson();if(S.tab==="quiz")return quiz();
+    return hdr()+(S.err?`<div class="card">${esc(S.err)}</div>`:"")+({path,videos,chat,tv,me}[S.tab]||path)();
+  }
+  const all=()=>S.data.flatMap(c=>c.lessons);
+  function path(){const A=all(),dn=A.filter(l=>l.status==="bestanden").length;let h=`<div class="card"><div class="row"><b>Gesamtfortschritt</b><div class="sp"></div>${dn}/${A.length}</div><div class="bar" style="margin-top:8px"><i style="width:${A.length?dn/A.length*100:0}%"></i></div></div>`,first=true;
+    S.data.forEach((c,ci)=>{const d=c.lessons.filter(l=>l.status==="bestanden").length;h+=`<div class="banner ban${ci%4}"><b>KURS ${ci+1}</b><div class="t">${esc(c.title)}</div><div class="bar" style="margin-top:8px;background:#0005"><i style="width:${c.lessons.length?d/c.lessons.length*100:0}%;background:#fff"></i></div></div>`;
+      c.lessons.forEach((l,i)=>{const off=[0,50,80,50,0,-50,-80,-50][i%8];let cls="lock",ic="🔒";if(l.status==="bestanden"){cls="done";ic="✔"}else if(first){cls="cur";ic="★";first=false}
+        h+=`<div class="node" style="justify-content:center"><button class="dot ${cls}" style="transform:translateX(${off}px)" ${cls==="lock"?"":`data-a="open" data-v="${l.id}"`}>${ic}</button></div><div class="lbl">${esc(l.title)}</div>`})});return h}
+  function videos(){return "<h2>Videos</h2>"+S.data.map(c=>`<div class="card"><span class="tag">${c.lessons.length}</span> <b>${esc(c.title)}</b>`+c.lessons.map(l=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer" data-a="open" data-v="${l.id}"><span>▶️</span><span>${esc(l.title)}</span></div>`).join("")+"</div>").join("")}
+  function lesson(){const l=S.lesson;return `<div class="row" style="margin:8px 0"><button class="tab" data-a="tab" data-v="path">✕</button><b>${esc(l.title)}</b></div><div class="card">`+(l.drive_id?`<div class="player"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(l.drive_id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><div class="note">Das Video spielt nur, wenn du im Browser mit dem Google-Konto angemeldet bist, in dem es liegt. Nichts ist öffentlich.</div>`:`<div class="note">Kein Video verknüpft.</div>`)+`</div>`+
+    (S.Q.length?`<button class="btn" data-a="quiz">Quiz starten (${S.Q.length} Fragen)</button>`:`<div class="note">Noch keine Quizfragen für diese Lektion.</div><button class="btn" data-a="finish" data-v="100">Als gesehen markieren</button>`)}
+  function quiz(){if(S.qi>=S.Q.length){const sc=Math.round(S.right/S.Q.length*100);return `<div class="card" style="text-align:center"><div style="font-size:44px">${sc>=80?"🎉":"💪"}</div><h2>${sc} %</h2><div>${sc>=80?"Bestanden!":"Noch nicht ganz, versuch es nochmal (ab 80 % bestanden)."}</div><button class="btn" data-a="finish" data-v="${sc}">Weiter</button></div>`}
+    const q=S.Q[S.qi],p=S.picked;let h=`<div class="row" style="margin:8px 0"><button class="tab" data-a="tab" data-v="path">✕</button><div class="bar sp"><i style="width:${S.qi/S.Q.length*100}%"></i></div></div><h2 style="font-size:19px">${esc(q.q)}</h2>`+q.answers.map((a,i)=>`<button class="ans ${p?(i===p.correct?'ok':i===p.choice?'bad':''):''}" data-a="pick" data-v="${i}">${esc(a)}</button>`).join("");
+    if(p)h+=`<div class="fb" style="background:${p.ok?'var(--okd)':'var(--rd)'}"><b>${p.ok?"Richtig! +10 XP":"Nicht ganz."}</b><br>${esc(p.explain)}<br><span class="src">▶ ${esc(p.source)}</span><br><a data-a="flag" data-v="${q.id}" style="font-size:12px;cursor:pointer">Frage meldet falsch</a></div><button class="btn" data-a="next">Weiter</button>`;return h}
+  function chat(){return `<div style="text-align:center;padding:10px"><div style="font-size:44px">🦖</div><b>Rexi</b><div class="note">Dein Trading-Coach. Antwortet nur aus dem Akademie-Material.</div></div>`+S.chat.map(m=>`<div class="msg ${m.me?'u':'a'}">${esc(m.t)}${(m.s||[]).map(s=>`<br><span class="src">▶ ${esc(s)}</span>`).join("")}</div>`).join("")+`<div style="margin-top:12px"><input class="q" id="akd-q" placeholder="Frag Rexi ..."><button class="btn" data-a="ask">Fragen</button></div>`}
+  function tv(){return `<h2>TradingView</h2><div class="card"><b>Dein Konto</b><div class="note" style="text-align:left">Verbindung über Links. Dein Login bleibt bei TradingView.</div><a href="https://www.tradingview.com/chart/" target="_blank" rel="noopener"><button class="btn" style="background:var(--o)">TradingView öffnen ↗</button></a></div><div class="card"><b>Anleitungen</b><div class="note" style="text-align:left">Frag Rexi, z.B. "Wie zeichne ich Support und Resistance?".</div><button class="btn" data-a="tab" data-v="chat">Rexi fragen</button></div><div class="card" style="opacity:.75"><span class="tag">SPÄTER</span> <b>Zeichen-Hilfe</b><div class="note" style="text-align:left">Linien zeichnen und prüfen: eigener späterer Schritt.</div></div>`}
+  function me(){return "<h2>Dein Fortschritt</h2>"+S.data.map(c=>{const d=c.lessons.filter(l=>l.status==="bestanden").length;return `<div class="card"><div class="row"><b>${esc(c.title)}</b><div class="sp"></div>${d}/${c.lessons.length}</div><div class="bar" style="margin-top:8px"><i style="width:${c.lessons.length?d/c.lessons.length*100:0}%"></i></div></div>`}).join("")}
+  const find=id=>all().find(l=>String(l.id)===String(id));
+  const act={
+    tab:v=>{S.tab=v;draw()},
+    theme:()=>{el.classList.toggle("grau");localStorage.akdTheme=el.classList.contains("grau")?"grau":""},
+    open:async v=>{S.lesson=find(v);const r=await sb.from("aka_question").select("id,q,answers,source").eq("lesson_id",S.lesson.id).eq("flagged",false);S.Q=r.data||[];S.qi=0;S.picked=null;S.right=0;S.tab="lesson";draw()},
+    quiz:()=>{S.tab="quiz";S.qi=0;S.picked=null;S.right=0;draw()},
+    pick:async v=>{if(S.picked)return;const r=await sb.rpc("aka_answer_check",{qid:S.Q[S.qi].id,choice:+v});if(r.error){alert(r.error.message);return}const x=r.data[0]||r.data;S.picked={choice:+v,ok:x.ok,correct:x.correct,explain:x.explain,source:x.source};if(x.ok){S.right++;S.streak.xp=(S.streak.xp||0)+10}draw()},
+    next:()=>{S.qi++;S.picked=null;draw()},
+    flag:async v=>{await sb.rpc("aka_flag",{qid:+v});alert("Gemeldet, Frage wird nicht mehr gezeigt.")},
+    finish:async v=>{const sc=+v;await sb.from("aka_progress").upsert({user_id:(await sb.auth.getUser()).data.user.id,lesson_id:S.lesson.id,status:sc>=80?"bestanden":"gesehen",best:sc,last_try:new Date().toISOString().slice(0,10)});S.tab="path";await load()},
+    ask:async()=>{const q=(document.getElementById("akd-q").value||"").trim();if(!q)return;S.chat.push({me:1,t:q});draw();const r=await sb.rpc("aka_search",{q,k:4});
+      if(r.error||!r.data||!r.data.length){S.chat.push({t:r.error?"Fehler: "+r.error.message:"Dazu habe ich nichts im Akademie-Material gefunden."});}
+      else S.chat.push({t:"(Suchmodus, noch ohne KI) Passende Stellen:\n\n"+r.data.map(x=>`- ${x.lesson_title}, ${mm(x.start_sec)}: ${x.text.slice(0,280)} ...`).join("\n\n"),s:r.data.map(x=>`${x.course_title} > ${x.lesson_title}, ${mm(x.start_sec)}`)});
+      draw()}
+  };
+  el.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&act[t.dataset.a])act[t.dataset.a](t.dataset.v)});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="akd-q")act.ask()});
+  draw();load();
+}
+window.AKA={mount};
+})();
+
+</script>
 <script>
 const URL_ = "https://myxzkcvtkyriekhxxijq.supabase.co";
 const KEY_ = "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9"; // oeffentlich; Schutz = Login + RLS
@@ -240,8 +332,8 @@ document.querySelectorAll("#tabs button[data-p]").forEach(b => b.onclick = () =>
 $("back").onclick = () => { S.page="more"; window.scrollTo(0,0); render(); };
 $("persel").innerHTML = Object.entries(PER).map(([k,l])=>`<option value="${k}">${l}</option>`).join(""); $("persel").onchange = () => { S.per=$("persel").value; render(); };
 document.querySelectorAll("#accseg button").forEach(b => b.onclick = () => { S.acc=b.dataset.a; render(); });
-const TITLES = {agent:"PC-Agent",home:"Trading-Programm",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram-Gruppen"};
-const SUB = {agent:1,log:1,sec:1,telegram:1};
+const TITLES = {agent:"PC-Agent",home:"Trading-Programm",groups:"Gruppen",copier:"Copier",analysis:"Analyse",log:"Protokoll",sec:"Sicherheit",more:"Mehr",telegram:"Telegram-Gruppen",akademie:"Akademie"};
+const SUB = {agent:1,log:1,sec:1,telegram:1,akademie:1};
 
 // ---------- Laden ----------
 async function load() {
@@ -1388,6 +1480,7 @@ function pMore() {
   const seg = (k,l) => `<button data-th="${k}" class="${m===k?"on":""}">${l}</button>`;
   return `<div class="list">
    <button data-go="agent"><span class="ic">&#9881;</span>PC-Agent<span class="chev">&#8250;</span></button>
+   <button data-go="akademie"><span class="ic" style="background:#FF6A00">&#127891;</span>Akademie<span class="chev">&#8250;</span></button>
    <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
@@ -1414,14 +1507,15 @@ function render() {
   document.querySelectorAll("#tabs button[data-p]").forEach(b=>b.classList.toggle("on", b.dataset.p===(SUB[S.page]?"more":S.page)));
   $("back").classList.toggle("hide", !SUB[S.page]);
   $("accseg").classList.toggle("live", S.acc==="live");
-  document.querySelector(".row2").classList.toggle("hide", ["more","sec","agent","copier"].includes(S.page));
+  document.querySelector(".row2").classList.toggle("hide", ["more","sec","agent","copier","akademie"].includes(S.page));
   $("persel").value = S.per;
   document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===S.acc));
   $("title").textContent = TITLES[S.page];
   $("stamp").textContent = S.loadedAt ? "Stand "+fmtTs(S.loadedAt)+" · auto 60 s" : "";
   banners();
-  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram};
-  for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page) el.innerHTML = pages[k](); }
+  const pages = {agent:pAgent, home:pHome, groups:pGroups, copier:pCopier, analysis:pAnalysis, log:pLog, sec:pSec, more:pMore, telegram:pTelegram, akademie:()=>""};
+  for (const k in pages) { const el = $("p_"+k); el.classList.toggle("hide", k!==S.page); if (k===S.page && k!=="akademie") el.innerHTML = pages[k](); }
+  if (S.page==="akademie" && !S.akaOn) { S.akaOn = true; try { AKA.mount($("p_akademie"), sb); } catch(e) { $("p_akademie").innerHTML = "<div class=\"note\">Akademie konnte nicht geladen werden.</div>"; S.akaOn = false; } }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
   if (S.page==="home") { bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
