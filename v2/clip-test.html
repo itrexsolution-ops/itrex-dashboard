@@ -1,0 +1,35 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneDrive Clip-Test (privat)</title>
+<body style="font:16px system-ui;background:#0B1220;color:#f1f5f9;max-width:430px;margin:0 auto;padding:16px">
+<h3>OneDrive Clip-Test</h3>
+<p style="color:#94a3b8;font-size:13px">Testet NUR einen harmlosen Clip mit deiner eigenen Microsoft-Anmeldung (Scope Files.Read, nur dein Konto). Keine Freigabelinks, Token nur im Speicher.</p>
+<label>Pfad ab OneDrive-Wurzel (Wurzel = Bibliothek "Dokumente", also ohne "Dokumente/" davor)<br><input id="path" value="Arment Trading/_test/akademie_testclip.mp4" style="width:100%;padding:10px"></label>
+<button id="login" style="width:100%;padding:12px;margin-top:8px">1. Anmelden</button>
+<button id="play" style="width:100%;padding:12px;margin-top:8px" disabled>2. Clip abspielen (Blob)</button>
+<button id="range" style="width:100%;padding:12px;margin-top:8px" disabled>3. Range-Test (erste 1 MB)</button>
+<video id="v" controls playsinline style="width:100%;margin-top:12px;background:#000"></video>
+<pre id="log" style="white-space:pre-wrap;font-size:12px;color:#94a3b8"></pre>
+<script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+<script>
+// EINSTELLUNGEN (Redirect-URI der App = https://itrexsolution-ops.github.io/itrex-dashboard/v2/clip-test.html, siehe ABNAHME.md):
+const CLIENT_ID="0141b3aa-f8d3-4116-b605-0a532039db87";            // Single-page app, Redirect-URI = diese Seite
+const AUTHORITY="https://login.microsoftonline.com/9eb34f1a-2bf3-40ac-a5b2-82e58d8823ae";   // NICHT "common": nur das eigene Verzeichnis
+const ONLY_ACCOUNT="rexhaj@it-rex.de";       // nur dieses Konto zulassen (Firmen-Konto-Frage bei Arment noch offen)
+const SCOPES=["Files.Read"];                 // nur Lesen eigener Dateien, kein .All
+const log=m=>document.getElementById("log").textContent+=m+"\n";
+let msal,acc,tok;
+async function init(){ if(CLIENT_ID.startsWith("HIER")){log("Nicht konfiguriert: CLIENT_ID/TENANT_ID fehlen. Nichts wird gesendet.");return}
+  msal=new msalBrowser.PublicClientApplication({auth:{clientId:CLIENT_ID,authority:AUTHORITY,redirectUri:location.origin+location.pathname},cache:{cacheLocation:"memoryStorage"}}); await msal.initialize(); }
+login.onclick=async()=>{ if(!msal){log("nicht konfiguriert");return}
+  const r=await msal.loginPopup({scopes:SCOPES}); acc=r.account;
+  if(acc.username.toLowerCase()!==ONLY_ACCOUNT){log("Falsches Konto, abgebrochen: "+acc.username);acc=null;await msal.logoutPopup();return}
+  log("Angemeldet: "+acc.username); play.disabled=range.disabled=false };
+async function token(){const r=await msal.acquireTokenSilent({scopes:SCOPES,account:acc});return r.accessToken}  // Token nur im Speicher, wird nie geloggt
+const url=()=>"https://graph.microsoft.com/v1.0/me/drive/root:/"+path.value.split("/").map(encodeURIComponent).join("/")+":/content";
+async function get(h){let r=await fetch(url(),{headers:h});if(r.status===404){const p0=path.value;for(const pre of ["Dokumente/","Documents/"]){path.value=pre+p0;r=await fetch(url(),{headers:h});log("Versuch mit Prefix "+pre+": "+r.status);if(r.ok)return r;path.value=p0}}return r}
+play.onclick=async()=>{ try{const r=await get({Authorization:"Bearer "+await token()}); log("Antwort "+r.status);
+  if(!r.ok)return; const b=await r.blob(); log("Groesse "+(b.size/1e6).toFixed(1)+" MB (Blob im Speicher, nur fuer kleine Clips gedacht)"); v.src=URL.createObjectURL(b); v.play().catch(()=>{}) }catch(e){log("Fehler: "+e.message)} };
+range.onclick=async()=>{ try{const r=await get({Authorization:"Bearer "+await token(),Range:"bytes=0-1048575"});
+  log("Range-Antwort "+r.status+" (206 = Streaming mit Teilabrufen moeglich, 200 = ganze Datei, dann Zwischendienst noetig); Content-Range: "+r.headers.get("Content-Range"));}catch(e){log("Fehler (evtl. CORS bei Weiterleitung): "+e.message)} };
+init();
+</script></body></html>
