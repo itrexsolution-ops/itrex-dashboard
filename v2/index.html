@@ -104,6 +104,8 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 .rx-original-box summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--tx);font-weight:700}.rx-check{display:grid;gap:5px;color:var(--tx)}.rx-check p{margin:0}
 #rg-search{display:block;width:100%;margin:5px 0 8px}.rg-row{background:var(--card2);border-radius:11px;margin:5px 0;overflow-wrap:anywhere}.rg-row summary,.rg-legacy>summary{min-height:46px;padding:10px 12px;cursor:pointer}.rg-body{padding:0 12px 11px}.rg-body p{margin:2px 0 7px}.rg-actions{display:flex;flex-wrap:wrap;gap:6px}.rg-legacy>summary{padding:3px 0;font-weight:750}
 .rx-start-list>summary{padding:11px 3px;min-height:44px;cursor:pointer;font-weight:700}.rx-start-provider{padding:0 12px 0;overflow-wrap:anywhere}.rx-start-provider>summary{min-height:46px;display:flex;align-items:center;gap:7px;list-style:none}.rx-start-provider>summary::-webkit-details-marker{display:none}.rx-start-provider>summary::before{content:"›";color:var(--mut);font-size:20px}.rx-start-provider[open]>summary::before{transform:rotate(90deg)}.rx-start-provider>summary>.row2{flex:1}.rx-start-links{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 12px}.rx-start-links button{font-size:13px}
+.rx-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.rx-tabs button{font-size:12px;overflow-wrap:anywhere}.rx-all-stats>summary{min-height:44px;padding:9px 0;cursor:pointer;font-weight:700}.rx-all-stats>.card{box-shadow:none;padding:10px 0;margin:0}
+@media(max-width:360px){.rx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rx-tabs button{font-size:14px}}
 @media print{#tabs,.toast,#banners,#upd,.verfoot,#refresh{display:none!important}}
 </style>
 </head>
@@ -676,8 +678,25 @@ async function viewLoadMessages(n) {
   } catch (_) { S.viewMsg.set(n,{error:true,updated:now()}); }
   if (S.page==="home" && S.gmenu===n && S.gsec==="readmsg" && !$('app').classList.contains('hide')) render();
 }
+function providerStatistics(n){
+  const model=(S.D.gs||[]).find(r=>r.group_name===n);
+  let d;try{d=typeof model?.data==='string'?JSON.parse(model.data):model?.data;}catch(_){}
+  const positives=(x)=>Number.isInteger(Number(x))&&Number(x)>=0;
+  const count=x=>positives(x)&&x!=null?esc(x):"nicht gemeldet";
+  const pair=x=>Array.isArray(x)&&x[0]!=null&&x[1]!=null&&positives(x[0])&&positives(x[1])&&Number(x[0])<=Number(x[1]);
+  const ratio=x=>pair(x)?`${count(x[0])} von ${count(x[1])}${Number(x[1])>0?' · '+Math.round(100*Number(x[0])/Number(x[1]))+' %':""}`:"Keine auswertbare Stichprobe";
+  const stats=d&&typeof d==='object', names={B:'Alles bei TP1',D:'Bis TP3, Stop ab TP1 auf Einstieg',BE2:'Bis TP3, Stop ab TP2 auf Einstieg',RUN:'Hälfte bei TP3, Rest läuft weiter',E:'Nachlaufender Stop'};
+  const price=stats?[1,2,3,4].filter(i=>d.tp?.['tp'+i]!=null).map(i=>[`TP${i}${i>1?' nach TP'+(i-1):''}`,ratio(d.tp['tp'+i])]):[];
+  const rev=stats?[1,2,3,4].filter(i=>d.rev?.['tp'+i]!=null).map(i=>[`Umkehr nach TP${i}`,ratio(d.rev['tp'+i])]):[];
+  const variants=stats?Object.entries(names).filter(([k])=>d.variants?.[k]?.r!=null&&Number.isFinite(Number(d.variants[k].r))).map(([k,label])=>{const v=d.variants[k];return [label,`${esc(new Intl.NumberFormat('de-DE',{maximumFractionDigits:3,signDisplay:'exceptZero'}).format(v.r))} R · n = ${count(v.n)}${v.n!=null&&Number(v.n)<30?' (kleine Stichprobe)':''}`];}):[];
+  return `<section class="card"><h2>Statistik · Nur Ansicht</h2><p class="note rx-note">Kursbeobachtung, Berechnung und echte Kontoabschlüsse sind verschiedene Datenquellen. Keine Zuordnung zu einem einzelnen Signal ohne Beleg.</p></section>
+  <section class="card"><h2>Kursbeobachtung · M1-Kerzen</h2><p class="note rx-note">Beobachtete Kursziele, keine Gebermeldung und keine Order. Die Basis kann je Ziel unterschiedlich sein.</p>${stats?`<p class="note">Verarbeitete Signale: ${count(d.n)} · Datenstand: ${model.ts?fmtTs(model.ts):'nicht gemeldet'}. Diese Kursstatistik hat einen eigenen Datenstand, unabhängig von der Kontoansicht.</p>`:''}${price.length||rev.length?viewFacts([...price,...rev]):'<p class="note">Keine Kursstatistik für diesen Geber in den geladenen Daten.</p>'}</section>
+  <section class="card"><h2>Modellvergleich · keine echten Trades</h2><p class="note rx-note">Historisch aus Kerzen berechnet, mit Kostenannahmen. R ist das Vielfache des geplanten Risikos. n zählt ausgewertete Fälle je Variante.</p>${variants.length?viewFacts(variants):'<p class="note">Keine berechneten Varianten in den geladenen Daten.</p>'}</section>
+  <section class="card"><h2>Broker-Ergebnisse · nicht verfügbar</h2><p class="note rx-note">Die geladenen Broker-Daten lassen sich für diese Statistik noch nicht verlässlich nach Geber und Zeitraum auswerten. Deshalb zeigen wir hier keine Broker-Zahlen. Das bedeutet nicht, dass keine Trades ausgeführt wurden.</p></section>`;
+}
+
 function viewGroupTabs(n,a) {
-  const choices=[["readpos","Positionen"],["readsig","Signale"],["readmsg","Nachrichten"]];
+  const choices=[["readpos","Positionen"],["readsig","Signale"],["readmsg","Nachrichten"],["readstat","Statistik"]];
   return `<div class="rx-tabs" aria-label="Ansicht für diesen Signalgeber">${choices.map(([tab,label])=>`<button type="button" class="sec" data-rx-group="${esc(n)}" data-rx-account="${a}" data-rx-tab="${tab}" data-rx-return="${tab}" aria-pressed="${(S.gsec||"readpos")===tab}">${label}</button>`).join("")}</div>`;
 }
 $("app").addEventListener("click", e=>{
@@ -688,7 +707,7 @@ $("app").addEventListener("click", e=>{
   }
   if(e.target.closest("[data-rx-back]")) { viewBackAction(); return; }
   const b=e.target.closest("button[data-rx-group]");
-  if (!b || $("app").classList.contains("hide") || !S.D || !["live","demo"].includes(b.dataset.rxAccount) || !["","readpos","readsig","readmsg"].includes(b.dataset.rxTab)) return;
+  if (!b || $("app").classList.contains("hide") || !S.D || !["live","demo"].includes(b.dataset.rxAccount) || !["","readpos","readsig","readmsg","readstat"].includes(b.dataset.rxTab)) return;
   const n=b.dataset.rxGroup, tab=b.dataset.rxTab, same=S.page==="home" && S.gmenu===n;
   const here=S.gsec||"readpos";
   if(same && here===tab && b.closest(".rx-tabs")){ viewBackAction(); return; }
@@ -714,6 +733,7 @@ function gmenuView(a) {
     + btn("set","Einstellungen","Modus, Positionen, Break-Even, Limits");
   else if (S.gsec==="readsig") body = viewSignals(n)+viewDecisions(n);
   else if (S.gsec==="readmsg") body = viewMessages(n);
+  else if (S.gsec==="readstat") body = providerStatistics(n);
   else if (S.gsec==="run") {
     const be2 = st.exits.filter(x=>grpOf(x)===n && inPer(x.time,S.per)); 
     body = `<div class="card"><h2>Laufende Trades (${a.toUpperCase()})</h2>${mine.map(x=>`<div class="tcard"><div class="row2"><b>${x.type===0?"BUY":"SELL"} · ${x.volume} Lot</b><span class="pl ${cls(x.profit)}">${sg(x.profit)}</span></div><div class="note" style="margin-top:4px">Entry ${x.price_open} · SL ${x.sl||"-"} · TP ${x.tp||"-"}</div></div>`).join("")||`<div class="note">${st.openTs?"Keine offenen Positionen.":"Keine Positionsdaten."}</div>`}
@@ -899,7 +919,7 @@ function homeGroups(a) {
     return `<details class="gcard rx-start-provider" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary>
      <span class="row2"><b>${esc(n)}</b>${pill}</span></summary>
      <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}</div></details>`; }).join("");
+     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></details>`; }).join("");
   return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2><div class="row2" style="margin-bottom:9px"><span class="note">${personal.some(n=>names.has(n))?"Deine gespeicherte Anzeigereihenfolge":"Automatisch: offene Positionen, dann letztes Signal"}</span><button class="sec" type="button" id="rx-edit-home-order" data-rx-return="home-sort">Gruppen sortieren</button></div><details data-rx-key="${esc("start-groups|"+a)}" class="rx-start-list" ${S.startListClosed?.has(a)?"":"open"}><summary>${arr.length} ${arr.length===1?"Gruppe":"Gruppen"} anzeigen / einklappen</summary>${cards||`<div class="note">Keine Gruppendaten.</div>`}</details></div>`;
 }
 function fmtMin(m){ return m>=2880 ? Math.round(m/1440)+" Tagen" : m>=120 ? Math.round(m/60)+" Std" : m+" min"; }
@@ -976,7 +996,7 @@ function pHome() {
   return viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
-   + groupStatsCard()
+   + ((S.D.gs||[]).length ? `<details class="card rx-all-stats" data-rx-key="start-stat-global"><summary>Alle Geber vergleichen · bisherige Ansicht</summary>${groupStatsCard()}</details>` : "")
    + accCard(S.acc)
    + tradeCenter();
 }
