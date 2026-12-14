@@ -103,6 +103,8 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rx-signal .rx-entry{background:#183454;color:#d4e8ff}:root:not([data-theme=light]) .rx-signal .rx-stop{background:#51282e;color:#ffd7db}:root:not([data-theme=light]) .rx-signal .rx-goal{background:#163e31;color:#d1f5e4}}
 .rx-original-box summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--tx);font-weight:700}.rx-check{display:grid;gap:5px;color:var(--tx)}.rx-check p{margin:0}
 #rg-search{display:block;width:100%;margin:5px 0 8px}.rg-row{background:var(--card2);border-radius:11px;margin:5px 0;overflow-wrap:anywhere}.rg-row summary,.rg-legacy>summary{min-height:46px;padding:10px 12px;cursor:pointer}.rg-body{padding:0 12px 11px}.rg-body p{margin:2px 0 7px}.rg-actions{display:flex;flex-wrap:wrap;gap:6px}.rg-legacy>summary{padding:3px 0;font-weight:750}
+ .rx-start-row{position:relative}.rx-start-row .rx-start-provider.rx-has-grip>summary{padding-right:44px}.rx-grip{position:absolute;top:1px;right:4px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.rx-grip svg{width:21px;height:24px;fill:currentColor}.rx-grip:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}.rx-grip:active,.rx-dragging .rx-grip{cursor:grabbing}.rx-picked{opacity:.55}.rx-insert-before::before,.rx-insert-after::after{content:"";position:absolute;z-index:2;left:3px;right:3px;height:3px;border-radius:4px;background:var(--acc);pointer-events:none}.rx-insert-before::before{top:-2px}.rx-insert-after::after{bottom:-2px}.rx-drag-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rx-start-quick{margin-top:10px;min-height:44px;max-width:100%;text-align:left}.rx-start-quick:focus-visible,#rx-order-history-title:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .rx-start-list>summary{padding:11px 3px;min-height:44px;cursor:pointer;font-weight:700}.rx-start-provider{padding:0 12px 0;overflow-wrap:anywhere}.rx-start-provider>summary{min-height:46px;display:flex;align-items:center;gap:7px;list-style:none}.rx-start-provider>summary::-webkit-details-marker{display:none}.rx-start-provider>summary::before{content:"›";color:var(--mut);font-size:20px}.rx-start-provider[open]>summary::before{transform:rotate(90deg)}.rx-start-provider>summary>.row2{flex:1}.rx-start-links{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 12px}.rx-start-links button{font-size:13px}
 .rx-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.rx-tabs button{font-size:12px;overflow-wrap:anywhere}.rx-all-stats>summary{min-height:44px;padding:9px 0;cursor:pointer;font-weight:700}.rx-all-stats>.card{box-shadow:none;padding:10px 0;margin:0}
 @media(max-width:360px){.rx-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rx-tabs button{font-size:14px}}
@@ -594,6 +596,7 @@ function viewOpenDesk() {
   const pinned=S.sigPin && S.D.sigs.find(s=>s.group_name===S.sigPin);
   return `<div class="card rx-desk"><h2>Positionen auf einen Blick</h2><p class="note rx-note">Live und Demo sind getrennt. Antippen zeigt die Positionsdetails.</p>
     <div class="rx-cols">${viewPositions("live","start")}${viewPositions("demo","start")}</div>
+    <button type="button" class="sec rx-start-quick" id="rx-start-quick" aria-controls="tcenter">Wartende Orders &amp; Bot-Verlauf <span aria-hidden="true">↓</span></button>
     ${pinned ? `<div class="rx-pinned"><span class="note">Angehefteter Signalgeber</span>${viewGroupLink(pinned.group_name,S.acc,"readsig",esc(pinned.group_name)+" →")}</div>`:""}</div>`;
 }
 function viewOriginal(raw) {
@@ -700,12 +703,22 @@ function viewGroupTabs(n,a) {
   return `<div class="rx-tabs" aria-label="Ansicht für diesen Signalgeber">${choices.map(([tab,label])=>`<button type="button" class="sec" data-rx-group="${esc(n)}" data-rx-account="${a}" data-rx-tab="${tab}" data-rx-return="${tab}" aria-pressed="${(S.gsec||"readpos")===tab}">${label}</button>`).join("")}</div>`;
 }
 $("app").addEventListener("click", e=>{
+  if(e.target.closest("#rx-start-quick")) {
+    const target=$("rx-order-history-title"), top=document.querySelector("#app .top");
+    if(target && top) {
+      target.focus({preventScroll:true});
+      window.scrollTo(0,Math.max(0,window.scrollY+target.getBoundingClientRect().top-top.getBoundingClientRect().height-12));
+    }
+    return;
+  }
   if(e.target.closest("#rx-edit-home-order")) {
     if (!S.D || $("app").classList.contains("hide")) return;
     viewRemember(e.target.closest("#rx-edit-home-order")); S.page="groups"; window.scrollTo(0,0); render();
     return;
   }
   if(e.target.closest("[data-rx-back]")) { viewBackAction(); return; }
+  const grip=e.target.closest("button.rx-grip");
+  if(grip){e.preventDefault();return;}
   const b=e.target.closest("button[data-rx-group]");
   if (!b || $("app").classList.contains("hide") || !S.D || !["live","demo"].includes(b.dataset.rxAccount) || !["","readpos","readsig","readmsg","readstat"].includes(b.dataset.rxTab)) return;
   const n=b.dataset.rxGroup, tab=b.dataset.rxTab, same=S.page==="home" && S.gmenu===n;
@@ -895,6 +908,72 @@ function toastCheck() {
   div.querySelector("#toastgo").onclick = () => { viewRemember($("toastgo")); S.page="home"; S.gmenu=newest.group_name; S.gsec="readsig"; div.remove(); window.scrollTo(0,0); render(); };
   setTimeout(()=>{ const t=$("toast"); if(t) t.remove(); }, 20000);
 }
+let startDrag=null;
+function startDragRows(host){return [...host.querySelectorAll(':scope > .rx-start-row')];}
+function startDragMove(host,from,to,owner,key){
+  const rows=startDragRows(host), moved=rows[from];
+  if(!host.isConnected || !host.closest('details.rx-start-list')?.open || S.page!=='home' || S.gmenu || owner!==S.sigPinOwner || key!==signalViewKey() || !moved || !rows[to] || from===to || !key) return;
+  const names=rows.map(r=>r.dataset.startName), order=names.slice();
+  order.splice(to,0,order.splice(from,1)[0]);
+  const old=S.sigView||{order:[],hidden:[]};
+  const known=new Set(names), tail=old.order.filter(n=>!known.has(n));
+  S.sigView={order:[...order,...tail],hidden:old.hidden};
+  let saved=false;try{localStorage.setItem(key,JSON.stringify(S.sigView));saved=true;}catch(_){}
+  if(to<from) rows[to].before(moved); else rows[to].after(moved);
+  moved.querySelector('button.rx-grip')?.focus({preventScroll:true});
+  const card=host.closest('.card');
+  card.querySelector('.rx-order-origin').textContent=saved?'Deine gespeicherte Anzeigereihenfolge':'Persönliche Reihenfolge bis zum Neuladen';
+  card.querySelector('.rx-drag-status').textContent=`${moved.dataset.startName}: Platz ${to+1} von ${rows.length}. ${saved?'Auf diesem Gerät gespeichert.':'Nur bis zum Neuladen.'}`;
+}
+function startDragStop(commit){
+  const d=startDrag;if(!d)return;
+  startDrag=null;cancelAnimationFrame(d.frame);
+  d.host.classList.remove('rx-dragging');d.row.classList.remove('rx-picked');d.mark?.classList.remove('rx-insert-before','rx-insert-after');
+  try {if(d.grip.hasPointerCapture(d.id))d.grip.releasePointerCapture(d.id);}catch(_){}
+  if(commit && d.active && d.account===S.acc)startDragMove(d.host,d.from,d.to,d.owner,d.key);
+}
+function startDragPlace(d){
+  const rows=startDragRows(d.host); if(!rows.length)return;
+  const choices=rows.filter(x=>x!==d.row);
+  const index=choices.findIndex(r=>{const b=r.getBoundingClientRect();return d.y<(b.top+b.bottom)/2;});
+  d.to=index<0?choices.length:index;
+  d.mark?.classList.remove('rx-insert-before','rx-insert-after');d.mark=null;
+  if(d.to!==d.from){d.mark=index<0?choices.at(-1):choices[index];d.mark?.classList.add(index<0?'rx-insert-after':'rx-insert-before');}
+}
+function startDragTick(d){
+  if(startDrag!==d)return;
+  if(!d.host.isConnected || d.owner!==S.sigPinOwner || d.account!==S.acc || document.hidden || !d.host.closest('details.rx-start-list')?.open){startDragStop(false);return;}
+  const header=document.querySelector('#app .top')?.getBoundingClientRect().bottom||0, nav=$('tabs')?.getBoundingClientRect().top||innerHeight;
+  const delta=d.y<Math.max(0,header)+38 ? -12 : d.y>nav-44 ? 12 : 0;
+  if(delta){const a=d.host.getBoundingClientRect();if((delta<0&&a.top<header+38)||(delta>0&&a.bottom>nav-44))window.scrollBy(0,delta);}
+  startDragPlace(d);d.frame=requestAnimationFrame(()=>startDragTick(d));
+}
+const startApp=$('app');
+startApp.addEventListener('pointerdown',e=>{
+  const grip=e.target.closest('button.rx-grip'); if(!grip || startDrag || !e.isPrimary || e.button!==0 || !signalViewKey())return;
+  const row=grip.closest('.rx-start-row'),host=row.parentElement,from=startDragRows(host).indexOf(row);
+  if(from<0)return;
+  try {grip.setPointerCapture(e.pointerId);}catch(_){return;}
+  startDrag={grip,row,host,from,to:from,id:e.pointerId,account:S.acc,owner:S.sigPinOwner,key:signalViewKey(),x:e.clientX,y:e.clientY,originY:e.clientY,active:false};
+});
+startApp.addEventListener('pointermove',e=>{
+  const d=startDrag;if(!d || d.id!==e.pointerId)return;
+  d.y=e.clientY;
+  if(!d.active && Math.abs(d.y-d.originY)>=8 && Math.abs(d.y-d.originY)>Math.abs(e.clientX-d.x)){
+    d.active=true;d.host.classList.add('rx-dragging');d.row.classList.add('rx-picked');startDragTick(d);
+  }
+  if(d.active){e.preventDefault();startDragPlace(d);}
+},{passive:false});
+startApp.addEventListener('pointerup',e=>{const d=startDrag;if(!d || d.id!==e.pointerId)return;d.y=e.clientY;if(d.active)startDragPlace(d);startDragStop(true);});
+for(const type of ['pointercancel','lostpointercapture'])startApp.addEventListener(type,e=>{if(startDrag?.id===e.pointerId)startDragStop(false);});
+window.addEventListener('blur',()=>startDragStop(false));
+startApp.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && startDrag){e.preventDefault();startDragStop(false);return;}
+  const b=e.target.closest('button.rx-grip');if(!b||startDrag||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();const row=b.closest('.rx-start-row'),host=row.parentElement,from=startDragRows(host).indexOf(row);
+  startDragMove(host,from,from+(e.key==='ArrowUp'?-1:1),S.sigPinOwner,signalViewKey());
+});
+
 function homeGroups(a) {
   const g = groupStats(a), st = accStats(a);
   // Alle bekannten Gruppen zeigen, auch ohne Trades im Zeitraum (S.cfg.groups,
@@ -916,11 +995,12 @@ function homeGroups(a) {
     const fl = openL.length && st.openFresh ? openL.reduce((s,x)=>s+(x.profit||0),0) : null;
     const mode = traderMode(n), pill = mode==="live"?`<span class="pill">LIVE</span>`:mode==="demo"?`<span class="pill">DEMO</span>`:`<span class="tag">aus</span>`;
     const lt = lastSig(n);
-    return `<details class="gcard rx-start-provider" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary>
+    const grip=S.sigPinOwner && arr.length>1?`<button class="rx-grip" type="button" aria-label="${esc(n)} verschieben" title="Zum Verschieben halten und ziehen" aria-describedby="rx-drag-help"><svg aria-hidden="true" viewBox="0 0 18 24"><circle cx="9" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/></svg></button>`:'';
+    return `<div class="rx-start-row" data-start-name="${esc(n)}"><details class="gcard rx-start-provider${grip?' rx-has-grip':''}" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary>
      <span class="row2"><b>${esc(n)}</b>${pill}</span></summary>
      <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></details>`; }).join("");
-  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2><div class="row2" style="margin-bottom:9px"><span class="note">${personal.some(n=>names.has(n))?"Deine gespeicherte Anzeigereihenfolge":"Automatisch: offene Positionen, dann letztes Signal"}</span><button class="sec" type="button" id="rx-edit-home-order" data-rx-return="home-sort">Gruppen sortieren</button></div><details data-rx-key="${esc("start-groups|"+a)}" class="rx-start-list" ${S.startListClosed?.has(a)?"":"open"}><summary>${arr.length} ${arr.length===1?"Gruppe":"Gruppen"} anzeigen / einklappen</summary>${cards||`<div class="note">Keine Gruppendaten.</div>`}</details></div>`;
+     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></details>${grip}</div>`; }).join("");
+  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2><div class="row2" style="margin-bottom:9px"><span class="note rx-order-origin">${personal.some(n=>names.has(n))?"Deine gespeicherte Anzeigereihenfolge":"Automatisch: offene Positionen, dann letztes Signal"}</span><button class="sec" type="button" id="rx-edit-home-order" data-rx-return="home-sort">Gruppen sortieren</button></div><details data-rx-key="${esc("start-groups|"+a)}" class="rx-start-list" ${S.startListClosed?.has(a)?"":"open"}><summary>${arr.length} ${arr.length===1?"Gruppe":"Gruppen"} anzeigen / einklappen</summary>${S.sigPinOwner&&arr.length>1?'<p class="note" id="rx-drag-help">Drei Punkte halten und ziehen. Mit Tastatur: ↑ oder ↓. Nur die Anzeige ändert sich.</p>':''}<div class="rx-start-rows">${cards||`<div class="note">Keine Gruppendaten.</div>`}</div></details><p class="rx-drag-status" role="status"></p></div>`;
 }
 function fmtMin(m){ return m>=2880 ? Math.round(m/1440)+" Tagen" : m>=120 ? Math.round(m/60)+" Std" : m+" min"; }
 function marketCard(a) {
@@ -1046,7 +1126,7 @@ function tradeCenter() {
     return `<div style="margin-top:8px"><div class="row2"><span style="font-size:15px"><b style="color:${col}">${esc(x.verdict||"")}</b> · ${esc(x.group_name||"")} ${esc(x.side||"")}${x.lot?` · ${x.lot} Lot`:""}</span><span class="note" style="margin:0">${fmtT(x.ts)} · ${x.account==="live"?"LIVE":"DEMO"}</span></div>
      ${x.reason&&x.verdict!=="GESENDET"?`<div class="note">Grund: ${esc(x.reason)}</div>`:""}</div>`;
   }).join("");
-  return `<div class="card" id="tcenter"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Orders & Bot-Verlauf</h2>${badge}</div>
+  return `<div class="card" id="tcenter"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="rx-order-history-title" tabindex="-1" style="margin:0">Orders & Bot-Verlauf</h2>${badge}</div>
    ${secs.join("")||`<div class="note" style="margin-top:6px">Keine offenen Trades in der letzten gespeicherten Liste.</div>`}
    <h2 style="margin-top:14px">Bot-Entscheidungen (letzte 6 Std.)</h2>
    ${decs||`<div class="note">Keine gespeicherten Entscheidungen in den letzten 6 Stunden.</div>`}
@@ -1857,6 +1937,7 @@ function bindMore() {
 }
 
 function render() {
+  if(startDrag)startDragStop(false);
   if (!S.D) return;
   $("rx-floatback").classList.toggle("hide", !(S.viewBack?.length || (S.page==="home" && S.gmenu) || (S.page==="analysis" && S.gdetail)));
   $("app").classList.toggle("rx-reading", S.page==="home" && !!S.gmenu && (!S.gsec || S.gsec.startsWith("read")));
@@ -1895,7 +1976,7 @@ function render() {
   const pg=$("pdfgrp"); if (pg) pg.onclick=()=>reportGroupPdf(S.acc, S.gmenu, S.repdays||10);
   if (S.page==="more") bindMore(); if (S.page==="analysis") { bindRange(); if (S.gdetail) { bindTrader(S.gdetail); bindTraderMode(S.gdetail); } } if (S.page==="groups") { bindGroups(); bindTg(); } if (S.page==="copier") bindCopier(); if (S.page==="sec") bindSec(); if (S.page==="agent") bindAgent();
 }
-window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
+window.addEventListener("resize", () => { if (S.D && S.page==="home" && !startDrag) render(); });
 setInterval(() => window.__tick && window.__tick(), 1000);
 setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
 sb.auth.getSession().then(({data,error}) => {
