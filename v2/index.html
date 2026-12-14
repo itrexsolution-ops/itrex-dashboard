@@ -104,8 +104,13 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
   <div class="box">
   <input id="em" type="email" placeholder="E-Mail" autocomplete="username" autocapitalize="off">
   <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
-  <button class="pri" id="go">Anmelden</button><div id="lerr" class="neg"></div>
-  <button class="sec" id="forgot" type="button">Passwort setzen / vergessen</button><div id="lmsg" class="note"></div>
+  <div id="rex-boot" role="status" aria-live="polite" style="margin:12px 0">
+  <span id="rex-boot-text">Anmeldung wird geladen …</span>
+  <button class="sec hide" id="rex-boot-retry" type="button" style="min-height:44px;margin-top:8px">Neu laden</button>
+  <noscript>Für die Anmeldung muss JavaScript aktiviert sein.</noscript>
+</div>
+  <button class="pri" id="go" disabled>Anmelden</button><div id="lerr" class="neg"></div>
+  <button class="sec" id="forgot" type="button" disabled>Passwort setzen / vergessen</button><div id="lmsg" class="note"></div>
   <div class="note">Nur Owner-Login. Die Cloud sendet keine Orders. Im Ansichtsmodus ist Schreiben gesperrt.</div></div></div>
 <div id="recov" class="hide"><h1>Neues Passwort</h1><div class="box">
   <input id="npw" type="password" placeholder="Neues Passwort (min. 12 Zeichen)" autocomplete="new-password">
@@ -126,14 +131,26 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 </div>
 <div class="verfoot">REX TRADING &middot; Version 07.12.2026 10:35</div></div>
 <nav id="tabs">
-  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trading</button>
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button>
   <button data-p="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c3 .2 5 2.3 5 5.3"/></svg>Gruppen</button>
   <button data-p="analysis"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analyse</button>
   <button data-p="copier"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copier</button>
   <button data-p="akademie"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Akademie</button>
   <button data-p="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.rexBoot = (() => {
+  const status=document.getElementById("rex-boot"), text=document.getElementById("rex-boot-text"), retry=document.getElementById("rex-boot-retry");
+  const loginButtons=[document.getElementById("go"),document.getElementById("forgot")];
+  function fail(){status.classList.remove("hide");text.textContent="Die Anmeldung konnte nicht geladen werden. Prüfe die Verbindung und lade die App neu.";retry.classList.remove("hide");}
+  const slow=setTimeout(fail,10000);
+  retry.addEventListener("click",()=>location.reload());
+  function stop(){clearTimeout(slow);fail();}
+  function ready(){clearTimeout(slow);retry.classList.add("hide");status.classList.add("hide");loginButtons.forEach(b=>b.disabled=false);}
+  return {stop,ready};
+})();
+</script>
+<script src="./vendor/supabase-2.120.0.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
 <script>
 /* Rexi Akademie, Reiter-Modul fuer das Dashboard. Keine Abhaengigkeiten.
    Einbau: script-Tag, dann AKA.mount(document.getElementById("p_akademie"), sb)
@@ -266,7 +283,10 @@ window.AKA={mount};
 <script>
 const URL_ = "https://myxzkcvtkyriekhxxijq.supabase.co";
 const KEY_ = "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9"; // oeffentlich; Schutz = Login + RLS
-const sb = supabase.createClient(URL_, KEY_, {db:{schema:"itrex"}});
+if (typeof window.supabase?.createClient !== "function") { window.rexBoot.stop(); throw new Error("Login dependency unavailable"); }
+let sb;
+try { sb = window.supabase.createClient(URL_, KEY_, {db:{schema:"itrex"}}); }
+catch (error) { window.rexBoot.stop(); throw error; }
 const $ = id => document.getElementById(id);
 const TZ = "Europe/Berlin";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -351,6 +371,9 @@ async function aalCheck() {
 }
 async function start() {
   const {data} = await sb.auth.getSession(); if (!data.session) return;
+  S.sigPinOwner = data.session.user?.id || null;
+  S.sigPin = readSignalPin(S.sigPinOwner);
+  S.sigView = readSignalView();
   await aalCheck();
   $("login").classList.add("hide"); $("mfa").classList.add("hide"); $("app").classList.remove("hide");
   await load(); setInterval(load, 60000);
@@ -600,7 +623,7 @@ function sigSec(a, n) {
     const moBtns = canMo ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${tpsA.slice(0,3).map((tp,i)=>`<button class="sec" style="min-height:44px;font-size:14px" data-mog="${esc(n)}" data-moside="${x.side}" data-mosl="${x.sl}" data-motp="${tp}" data-moi="${i}" data-mots="${x.ts}" ${(S.mo||[]).some(m=>m.sigts===x.ts&&m.g===n&&m.i===i&&["sende","pc"].includes(m.status))?"disabled":""}>+ Position TP${i+1}</button>`).join("")}</div>${moLine}`
       : (a==="demo"&&fresh&&(x.side==="BUY"||x.side==="SELL")?`<div class="note" style="margin-top:6px">Manuell oeffnen nur mit SL und Ziel moeglich.</div>`:"");
     return { ts: x.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
-     <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · TP ${tps}</div>
+     <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · ${tpLabels(x.tps)}</div>
      ${moBtns}
      ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>` };
   });
@@ -1162,24 +1185,104 @@ function verdictLine(a, s) {
   if (d.verdict==="ABGELEHNT") return `<span class="neg">abgelehnt</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
   return `<span class="warn">${esc(d.verdict)}</span> <span class="note">${esc((d.reason||"").slice(0,90))}</span>`;
 }
+function archiveRowsForView(rows, query, pin, inRange) {
+  const norm = v => String(v || "").trim().toLocaleLowerCase("de-DE");
+  const f = norm(query), p = norm(pin);
+  const matching = rows.filter(x => inRange(x.ts) && (!f || norm(x.group_name).includes(f)));
+  if (!p) return matching;
+  const top = [], rest = [];
+  for (const row of matching) (norm(row.group_name) === p ? top : rest).push(row);
+  top.sort((a, b) => Number(b.ts) - Number(a.ts));
+  return top.concat(rest);
+}
+function signalViewKey() { return S.sigPinOwner ? "rex.signal-view.v1." + S.sigPinOwner : null; }
+function readSignalView() {
+  try { const k=signalViewKey(), v=k && JSON.parse(localStorage.getItem(k) || "null");
+    if(v && Array.isArray(v.order) && Array.isArray(v.hidden)) return {order:v.order.filter(x=>typeof x==="string"),hidden:v.hidden.filter(x=>typeof x==="string")};
+  } catch (_) {}
+  return {order:[],hidden:[]};
+}
+function orderedSignalGroups(names, order) {
+  const exact = new Set(names);
+  const chosen = Array.from(new Set(order.filter(n=>exact.has(n))));
+  const used = new Set(chosen);
+  return chosen.concat(names.filter(n=>!used.has(n)));
+}
+function moveSignalGroup(groups, index, delta) {
+  const result=groups.slice(), j=index+delta;
+  if(Number.isInteger(index) && [1,-1].includes(delta) && index>=0 && index<result.length && j>=0 && j<result.length) [result[index],result[j]]=[result[j],result[index]];
+  return result;
+}
+function tpLabels(raw) {
+  let vals=raw;
+  if(typeof vals==="string") { try { vals=JSON.parse(vals.replace(/'/g,'"')); } catch(_){ return "TP: " + esc(raw || "-"); } }
+  if(!Array.isArray(vals) || !vals.length) return "TP: -";
+  return vals.map((v,i)=>`<span style="display:inline-block;margin-right:8px">TP${i+1}: ${esc(v ?? "-")}</span>`).join("");
+}
+function getSignalGroups(){return [...new Set(S.D.sigs.map(x=>x.group_name).filter(n=>typeof n==="string" && n.trim()))].sort((a,b)=>a.localeCompare(b,"de"));}
+function updateSignalView(kind,index,el) {
+  if(!S.sigPinOwner) return;
+  const v=S.sigView || {order:[],hidden:[]}, groups=orderedSignalGroups(getSignalGroups(),v.order);
+  if(kind==="reset") {v.order=[];v.hidden=[];}
+  else {const name=groups[index];if(!name)return;
+    if(kind==="hide") v.hidden=el.checked?v.hidden.filter(n=>n!==name):[...new Set([...v.hidden,name])];
+    else v.order=[...moveSignalGroup(groups,index,kind==="up"?-1:1),...v.order.filter(n=>!groups.includes(n))];
+  }
+  S.sigView=v;let saved=false;
+  try {const k=signalViewKey();if(k){localStorage.setItem(k,JSON.stringify(v));saved=true;}} catch(_){}
+  const options=document.getElementById("sigviewrows"); if(options) options.innerHTML=signalViewRows();
+  const status=document.getElementById("sigviewstatus"); if(status){status.textContent=saved?"Ansicht gespeichert.":"Nur bis zum Neuladen sichtbar.";status.focus();}
+  const list=document.getElementById("sigarchlist");if(list)list.innerHTML=sigArchiveList(S.acc);
+}
+window.updateSignalView=updateSignalView;
+function signalViewRows(){
+  const v=S.sigView||{order:[],hidden:[]}; const groupNames=orderedSignalGroups(getSignalGroups(),v.order);
+  return groupNames.map((n,i)=>`<div style="padding:8px 0"><label><input type="checkbox" ${v.hidden.includes(n)?"":"checked"} onchange="updateSignalView('hide',${i},this)"> ${esc(n)}</label><div style="display:flex;gap:6px;margin-top:4px"><button type="button" class="sec" ${i===0?"disabled":""} onclick="updateSignalView('up',${i},this)">Nach oben</button><button type="button" class="sec" ${i===groupNames.length-1?"disabled":""} onclick="updateSignalView('down',${i},this)">Nach unten</button></div></div>`).join("");
+}
+function pinStoreKey(userId) { return userId ? "rex.signal-pin.v1." + userId : null; }
+function readSignalPin(userId) {
+  const key = pinStoreKey(userId);
+  try { return key ? localStorage.getItem(key) || "" : ""; } catch (_) { return ""; }
+}
+function saveSignalPin(userId, value) {
+  const key = pinStoreKey(userId);
+  if (!key) return false;
+  try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); return true; } catch (_) { return false; }
+}
+window.sigPinInput = el => {
+  if (!S.sigPinOwner) return;
+  S.sigPin = el.value === "" ? "" : el.options[el.selectedIndex].textContent;
+  const persisted = saveSignalPin(S.sigPinOwner, S.sigPin);
+  const status = document.getElementById("sigpinstatus");
+  if (status) status.textContent = persisted ? "Nur auf diesem Gerät, nur für dein Konto." : "Nicht gespeichert. Bleibt bis zum Neuladen sichtbar.";
+  const target = document.getElementById("sigarchlist");
+  if (target) target.innerHTML = sigArchiveList(S.acc);
+};
 function sigArchiveList(a) {
-  const f = (S.sigq||"").toLowerCase();
-  const list = S.D.sigs.filter(x=>inPer(x.ts,S.per) && (!f || (x.group_name||"").toLowerCase().includes(f))).slice(0,120);
+  const v=S.sigView||{order:[],hidden:[]}, hidden=new Set(v.hidden);
+  let rows=S.D.sigs.filter(x=>!hidden.has(x.group_name));
+  if(v.order.length){ const ranking=new Map(v.order.map((n,i)=>[n,i])); rows=rows.slice().sort((a,b)=>(ranking.get(a.group_name)??Infinity)-(ranking.get(b.group_name)??Infinity)||0); }
+  const matching = archiveRowsForView(rows, S.sigq, S.sigPin, ts => inPer(ts,S.per));
+  const list = matching.slice(0,120);
   const cards = list.map(s=>{
     const tps = Array.isArray(s.tps) ? s.tps.join(" / ") : (s.tps||"-");
     return `<div class="tcard">
      <div class="row2"><b>${esc(s.group_name)}</b><span class="note">${fmtT(s.ts)} · ${esc(s.kind||"")}</span></div>
-     <div style="margin-top:4px">${s.side||"?"} · Entry ${s.entry_lo??"?"} – ${s.entry_hi??"?"} · SL ${s.sl??"?"} · TP ${esc(String(tps))}</div>
+     <div style="margin-top:4px">${s.side||"?"} · Entry ${s.entry_lo??"?"} – ${s.entry_hi??"?"} · SL ${s.sl??"?"} · ${tpLabels(s.tps)}</div>
      <div class="note" style="margin-top:4px">LIVE: ${verdictLine("live",s)}</div>
      <div class="note">DEMO: ${verdictLine("demo",s)}</div>
     </div>`; }).join("");
   return (cards||`<div class="note">Keine Signale im Zeitraum.</div>`)
-    + (S.D.sigs.filter(x=>inPer(x.ts,S.per)).length>120?`<div class="note">Nur die neuesten 120 gezeigt — Filter nutzen.</div>`:"");
+    + (matching.length>120?`<div class="note">120 Treffer angezeigt. Bei Bedarf nach Gruppe filtern.</div>`:"");
 }
 window.sigqInput = el => { S.sigq=el.value; const t=document.getElementById("sigarchlist"); if (t) t.innerHTML=sigArchiveList(S.acc); };
 function sigArchiveCard(a) {
+  const groupNames = [...new Set(S.D.sigs.map(x=>x.group_name).filter(n=>typeof n==="string" && n.trim()))].sort((a,b)=>a.localeCompare(b,"de"));
+  const pinOptions = groupNames.map((name,index)=>`<option value="${index}" ${name===S.sigPin?"selected":""}>${esc(name)}</option>`).join("");
   return `<div class="card"><h2>Signal-Archiv (alle Gruppen, ${PER[S.per]})</h2>
    <div class="note">Jedes empfangene Signal Punkt fuer Punkt: Richtung, Zone, SL, TP — und was der Bot auf LIVE und DEMO daraus gemacht hat. Zum Vergleichen der Gruppen.</div>
+   ${S.sigPinOwner && groupNames.length ? `<label for="sigpin">Gruppe oben anzeigen</label><select id="sigpin" style="width:100%;min-height:44px;margin:4px 0 8px" onchange="sigPinInput(this)"><option value="">Keine Gruppe angeheftet</option>${pinOptions}</select><div class="note" id="sigpinstatus" role="status">Nur auf diesem Gerät, nur für dein Konto.</div>` : ""}
+   ${S.sigPinOwner && groupNames.length ? `<details style="margin:12px 0"><summary>Meine sichtbaren Signalgeber und Reihenfolge</summary><p class="note">Nur deine Ansicht. Das verändert keine Signalannahme oder Trades.</p><div id="sigviewrows">${signalViewRows()}</div><button type="button" class="sec" onclick="updateSignalView('reset',0,this)">Ansicht zurücksetzen</button><p class="note" id="sigviewstatus" tabindex="-1" role="status"></p></details>` : ""}
    <input id="sigq" placeholder="Gruppe filtern" value="${esc(S.sigq||"")}" style="width:100%;margin:8px 0" oninput="sigqInput(this)">
    <div id="sigarchlist">${sigArchiveList(a)}</div></div>`;
 }
@@ -1563,7 +1666,11 @@ function render() {
 window.addEventListener("resize", () => { if (S.D && S.page==="home") render(); });
 setInterval(() => window.__tick && window.__tick(), 1000);
 setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
-sb.auth.getSession().then(({data}) => { if (data.session) start(); });
+sb.auth.getSession().then(({data,error}) => {
+  if(error) { window.rexBoot.stop(); return; }
+  window.rexBoot.ready();
+  if (data.session) return start();
+}).catch(()=>window.rexBoot.stop());
 
 </script>
 <div id="upd" class="upd hide">Neue Version bereit &middot; Tippen zum Aktualisieren</div>

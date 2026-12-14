@@ -1,8 +1,8 @@
 // Nur die App-Huelle wird gecacht, nie Daten (Supabase-Aufrufe gehen direkt ans Netz).
 // v2: Selbstheilung - nach Uebernahme durch eine neue Version werden offene Seiten einmal neu geladen,
 // damit auch alt gespeicherte Verknuepfungen automatisch auf die neue Version kommen.
-const C = "rex-shell-v5";
-const SHELL = ["./", "index.html", "manifest.webmanifest"];
+const C = "rex-shell-v6";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "vendor/supabase-2.120.0.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
