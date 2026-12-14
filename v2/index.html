@@ -103,6 +103,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rx-signal .rx-entry{background:#183454;color:#d4e8ff}:root:not([data-theme=light]) .rx-signal .rx-stop{background:#51282e;color:#ffd7db}:root:not([data-theme=light]) .rx-signal .rx-goal{background:#163e31;color:#d1f5e4}}
 .rx-original-box summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--tx);font-weight:700}.rx-check{display:grid;gap:5px;color:var(--tx)}.rx-check p{margin:0}
 #rg-search{display:block;width:100%;margin:5px 0 8px}.rg-row{background:var(--card2);border-radius:11px;margin:5px 0;overflow-wrap:anywhere}.rg-row summary,.rg-legacy>summary{min-height:46px;padding:10px 12px;cursor:pointer}.rg-body{padding:0 12px 11px}.rg-body p{margin:2px 0 7px}.rg-actions{display:flex;flex-wrap:wrap;gap:6px}.rg-legacy>summary{padding:3px 0;font-weight:750}
+.rx-start-list>summary{padding:11px 3px;min-height:44px;cursor:pointer;font-weight:700}.rx-start-provider{padding:0 12px 0;overflow-wrap:anywhere}.rx-start-provider>summary{min-height:46px;display:flex;align-items:center;gap:7px;list-style:none}.rx-start-provider>summary::-webkit-details-marker{display:none}.rx-start-provider>summary::before{content:"›";color:var(--mut);font-size:20px}.rx-start-provider[open]>summary::before{transform:rotate(90deg)}.rx-start-provider>summary>.row2{flex:1}.rx-start-links{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 12px}.rx-start-links button{font-size:13px}
 @media print{#tabs,.toast,#banners,#upd,.verfoot,#refresh{display:none!important}}
 </style>
 </head>
@@ -612,14 +613,14 @@ function viewSignalCard(x, details){
 }
 function viewRemember(from){
   const stack=S.viewBack||(S.viewBack=[]), panel=$("p_"+S.page);
-  stack.push({page:S.page,acc:S.acc,per:S.per,gmenu:S.gmenu,gsec:S.gsec,gdetail:S.gdetail,sigq:S.sigq,range:S.range?{...S.range}:null,scroll:window.scrollY,
+  stack.push({startListClosed:S.startListClosed?new Set(S.startListClosed):new Set(),page:S.page,acc:S.acc,per:S.per,gmenu:S.gmenu,gsec:S.gsec,gdetail:S.gdetail,sigq:S.sigq,range:S.range?{...S.range}:null,scroll:window.scrollY,
     focus:from?.dataset.rxReturn||null,details:panel?[...panel.querySelectorAll('details[data-rx-key][open]')].map(d=>d.dataset.rxKey):[],prefs:!!panel?.querySelector('#rx-prefs[open]')});
   if(stack.length>20) stack.shift();
 }
 function viewBackAction(){
   const s=S.viewBack?.pop();
   if(s) {
-    for(const k of ['page','acc','per','gmenu','gsec','gdetail','sigq','range']) S[k]=s[k];
+    for(const k of ['page','acc','per','gmenu','gsec','gdetail','sigq','range','startListClosed']) S[k]=s[k];
     const p=$("p_"+S.page); if(p) for(const d of p.querySelectorAll('details[data-rx-key][open]')) d.open=false;
     render();
     if(s.prefs && $('rx-prefs')) $('rx-prefs').open=true;
@@ -680,6 +681,11 @@ function viewGroupTabs(n,a) {
   return `<div class="rx-tabs" aria-label="Ansicht für diesen Signalgeber">${choices.map(([tab,label])=>`<button type="button" class="sec" data-rx-group="${esc(n)}" data-rx-account="${a}" data-rx-tab="${tab}" data-rx-return="${tab}" aria-pressed="${(S.gsec||"readpos")===tab}">${label}</button>`).join("")}</div>`;
 }
 $("app").addEventListener("click", e=>{
+  if(e.target.closest("#rx-edit-home-order")) {
+    if (!S.D || $("app").classList.contains("hide")) return;
+    viewRemember(e.target.closest("#rx-edit-home-order")); S.page="groups"; window.scrollTo(0,0); render();
+    return;
+  }
   if(e.target.closest("[data-rx-back]")) { viewBackAction(); return; }
   const b=e.target.closest("button[data-rx-group]");
   if (!b || $("app").classList.contains("hide") || !S.D || !["live","demo"].includes(b.dataset.rxAccount) || !["","readpos","readsig","readmsg"].includes(b.dataset.rxTab)) return;
@@ -878,21 +884,23 @@ function homeGroups(a) {
   for (const r of (S.D.lst||[])) for (const x of ((r.data&&r.data.trader&&r.data.trader.groups)||[])) names.add(String(x));
   for (const x of S.D.sigs) if (x.group_name) names.add(x.group_name);
   const lastSig = n => { const x = S.D.sigs.find(y=>y.group_name===n); return x?x.ts:0; };
-  const arr = [...names].sort((x,y)=>{
+  const automatic = [...names].sort((x,y)=>{
     const ox = st.open.filter(p=>grpOf(p)===x).length, oy = st.open.filter(p=>grpOf(p)===y).length;
     if (ox!==oy) return oy-ox;  // Gruppen mit offenen Positionen zuerst
     return lastSig(y)-lastSig(x);  // dann frischestes Signal zuerst
   });
+  const personal = S.sigPinOwner && S.sigView?.order?.length ? S.sigView.order : [];
+  const arr = orderedSignalGroups(automatic,personal);
   const cards = arr.map(n=>{ const o=g[n]||{sig:0,p:{}}, p=o.p[S.per]||{n:0,w:0,pl:0};
     const openL = st.open.filter(x=>grpOf(x)===n);
     const fl = openL.length && st.openFresh ? openL.reduce((s,x)=>s+(x.profit||0),0) : null;
     const mode = traderMode(n), pill = mode==="live"?`<span class="pill">LIVE</span>`:mode==="demo"?`<span class="pill">DEMO</span>`:`<span class="tag">aus</span>`;
     const lt = lastSig(n);
-    return `<button type="button" class="gcard" data-rx-group="${esc(n)}" data-rx-account="${a}" data-rx-tab="readpos" data-rx-return="${esc(n+"|group")}">
-     <div class="row2"><b style="font-size:17px">${esc(n)}</b>${pill}</div>
+    return `<details class="gcard rx-start-provider" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary>
+     <span class="row2"><b>${esc(n)}</b>${pill}</span></summary>
      <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div></button>`; }).join("");
-  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2>${cards||`<div class="note">Keine Gruppendaten.</div>`}<div class="note">Gruppe antippen: Positionen, Signale und Nachrichten getrennt ansehen.</div></div>`;
+     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}</div></details>`; }).join("");
+  return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2><div class="row2" style="margin-bottom:9px"><span class="note">${personal.some(n=>names.has(n))?"Deine gespeicherte Anzeigereihenfolge":"Automatisch: offene Positionen, dann letztes Signal"}</span><button class="sec" type="button" id="rx-edit-home-order" data-rx-return="home-sort">Gruppen sortieren</button></div><details data-rx-key="${esc("start-groups|"+a)}" class="rx-start-list" ${S.startListClosed?.has(a)?"":"open"}><summary>${arr.length} ${arr.length===1?"Gruppe":"Gruppen"} anzeigen / einklappen</summary>${cards||`<div class="note">Keine Gruppendaten.</div>`}</details></div>`;
 }
 function fmtMin(m){ return m>=2880 ? Math.round(m/1440)+" Tagen" : m>=120 ? Math.round(m/60)+" Std" : m+" min"; }
 function marketCard(a) {
@@ -979,7 +987,7 @@ window.accSwipe = el => {
   if (a!==S.acc) { S.acc=a;
     document.querySelectorAll("#accseg button").forEach(b=>b.classList.toggle("on", b.dataset.a===a));
     $("accseg").classList.toggle("live", a==="live");
-    const hg = $("homegroups"); if (hg) hg.innerHTML = groupCards(a, 3);
+    const hg = $("homegroups"); if (hg) hg.innerHTML = homeGroups(a);
   }
 };
 function tradeCenter() {
@@ -1550,7 +1558,7 @@ function localGroupRows(){
   }).join('')||`<p class="note">${names.length?'Keine passende App-Gruppe.':'Keine App-Gruppen in den geladenen Daten.'}</p>`;
 }
 function localGroupPanel(){
- return `<section class="card" id="rg"><h2>Meine App-Gruppen</h2><p class="note">Sucht in den Gruppen, die diese App schon kennt. Die Telegram-Gruppenliste vom PC steht separat darunter.</p><label for="rg-search">App-Gruppen suchen</label><input id="rg-search" type="search" autocomplete="off" value="${esc(S.groupSearch||'')}" placeholder="Zum Beispiel Gold"><p class="note">Name antippen für Details und Sortierung. Die Reihenfolge gilt für deine Anzeige auf diesem Gerät und im Signal-Archiv, nicht für den Handel. Ein angehefteter Geber bleibt im Archiv oben.</p><p role="status" id="rg-status" class="note"></p><div id="rg-rows">${localGroupRows()}</div></section>`;
+ return `<section class="card" id="rg"><h2>Meine App-Gruppen</h2><p class="note">Sucht in den Gruppen, die diese App schon kennt. Die Telegram-Gruppenliste vom PC steht separat darunter.</p><label for="rg-search">App-Gruppen suchen</label><input id="rg-search" type="search" autocomplete="off" value="${esc(S.groupSearch||'')}" placeholder="Zum Beispiel Gold"><p class="note">Name antippen für Details und Sortierung. Die Reihenfolge gilt auf diesem Gerät unter Start, Gruppen und im Signal-Archiv, nicht für den Handel. Ein angehefteter Geber bleibt im Archiv oben.</p><p role="status" id="rg-status" class="note"></p><div id="rg-rows">${localGroupRows()}</div></section>`;
 }
 function bindLocalGroups(){
  const host=$('rg'), input=$('rg-search'), rows=$('rg-rows'); if(!host)return;
@@ -1859,7 +1867,7 @@ function render() {
   }
   if (S.page==="akademie" && !S.akaOn) { S.akaOn = true; try { AKA.mount($("p_akademie"), sb); } catch(e) { $("p_akademie").innerHTML = "<div class=\"note\">Akademie konnte nicht geladen werden.</div>"; S.akaOn = false; } }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
-  if (S.page==="home") { bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
+  if (S.page==="home") { const list=document.querySelector("#homegroups .rx-start-list"); if(list)list.ontoggle=()=>{if(!list.isConnected)return;const map=S.startListClosed||(S.startListClosed=new Set());if(list.open)map.delete(S.acc);else map.add(S.acc);}; bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
   if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
   if (S.page==="home" && S.gmenu && S.gsec==="readmsg") viewLoadMessages(S.gmenu);
