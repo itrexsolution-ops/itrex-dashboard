@@ -444,11 +444,26 @@ async function load() {
 }
 
 // ---------- Berechnungen (nur belegte Zahlen) ----------
+function positionRowsForDisplay(rows, snapshotTs) {
+  const seen = new Set();
+  return rows.filter(row => {
+    if (row.ts !== snapshotTs || row.ticket === 0 || row.ticket === "0") return false;
+    // Nur dokumentierte, in allen sichtbaren Feldern gleiche Zeilen zusammenfassen.
+    // Abweichende Zeilen zum selben Ticket sowie fehlende IDs bleiben zur Prüfung sichtbar.
+    const ticket = String(row.ticket ?? "");
+    if (!/^[1-9][0-9]*$/.test(ticket)) return true;
+    const key = JSON.stringify([row.account, row.ts, ticket, row.symbol, row.type, row.volume,
+      row.price_open, row.sl, row.tp, row.profit, row.comment]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 function accStats(a) {
   const D = S.D, snaps = D.snaps.filter(x=>x.account===a), last = snaps[0];
   const hb = D.hb.find(x=>x.account===a), age = hb ? now()-hb.ts : null;
   const posAll = D.pos.filter(x=>x.account===a), pts = posAll.length ? Math.max(...posAll.map(x=>x.ts)) : null;
-  const open = posAll.filter(x=>x.ts===pts && x.ticket!==0);  // ticket=0 = Leer-Marker (Konto flat)
+  const open = positionRowsForDisplay(posAll, pts);  // ticket=0 = Leer-Marker (Konto flat)
   // Positionen werden seit u12 nur bei Bestandsaenderung gepusht: Frische kommt vom
   // minuetlichen account_snap, nicht vom positions-Zeitstempel.
   const openFresh = pts!=null && last!=null && now()-last.ts < 300;
