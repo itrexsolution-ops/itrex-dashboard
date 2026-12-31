@@ -372,7 +372,7 @@ window.rexBoot = (() => {
    sb = vorhandener supabase-js Client mit {db:{schema:"itrex"}}. Das Modul macht kein Login selbst (Dashboard-Login + 2FA gilt).
    Inhalte kommen nur aus Supabase (RLS). Ohne Berechtigung zeigt es "kein Zugriff". */
 (function(){
-const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#94a3b8;--g:#FF6A00;--gd:#b34a00;--o:#0EA5B7;--ok:#22c55e;--okd:#14532d;--rd:#7f1d1d;--r:#ef4444;--b:#8b5cf6;--rad:20px;color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+const CSS=`.akd{--bg:#f3f8fe;--card:#ffffff;--line:#e4ecf6;--tx:#0f1e33;--mut:#6b7c93;--g:#f5c245;--gd:#e0a72a;--o:#2563eb;--ok:#17864f;--okd:#e8f6ee;--rd:#fdecec;--r:#d63b3b;--b:#8b5cf6;--rad:20px;color:var(--tx);font:16px/1.4 system-ui,sans-serif}
 .akd *{box-sizing:border-box}.akd.grau{--bg:#1f2328;--card:#2b3036;--line:#3d444d;--g:#22c55e;--gd:#15803d;--o:#f59e0b}
 .akd .row{display:flex;align-items:center;gap:10px}.akd .sp{flex:1}.akd .pill{background:var(--card);border-radius:20px;padding:4px 12px;font-weight:700;font-size:14px}
 .akd .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.akd .bar i{display:block;height:100%;background:var(--g);border-radius:6px}
@@ -398,6 +398,20 @@ const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#9
 .akd .hero .go{display:inline-block;margin-top:12px;background:#fff;color:#b3261e;font-weight:800;border-radius:30px;padding:10px 20px;align-self:flex-start}
 .akd .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}.akd .st{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center}.akd .st b{display:block;font-size:24px;font-weight:900}.akd .st span{font-size:11px;color:var(--mut)}
 .akd .sec{display:flex;align-items:baseline;gap:8px;margin:22px 2px 10px}.akd .sec b{font-size:20px;font-weight:900}.akd .sec span{color:var(--mut);font-size:13px}
+.akd .card{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,30,51,.05)}
+.akd .btn{background:linear-gradient(180deg,#ffd970,#f0b93a);color:#2a1f05;border-bottom:0;border-radius:14px;
+ box-shadow:0 2px 6px rgba(180,130,10,.25), inset 0 1px 0 rgba(255,255,255,.6)}
+.akd .tab{background:#fff;border:1px solid var(--line);color:#5f7089}
+.akd .tab.on{background:linear-gradient(135deg,#0b1b33,#17325c);color:#fff;border-color:transparent}
+.akd .pill{background:#eef4fc;color:#42566f;font-weight:650}
+.akd .st{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(15,30,51,.05)}
+.akd .st b{font-weight:650;letter-spacing:-.02em}
+.akd .ans{background:#fff;color:#0f1e33;border:1px solid var(--line);border-bottom-width:1px}
+.akd .msg.a{background:#fff;border:1px solid var(--line)}
+.akd .msg.u{background:#dbeafe;color:#0f1e33}
+.akd input.q{background:#fff;border:1px solid var(--line);color:#0f1e33}
+.akd .bar{background:#e8eef7}
+.akd .src{background:#eef4fc;border-color:#dbe6f5;color:#2563eb}
 .akd .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .akd .tile{border:0;text-align:left;color:#fff;border-radius:22px;padding:16px 14px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:inherit;box-shadow:0 6px 18px #0004}
 .akd .tile .e{font-size:34px}.akd .tile .t{font-size:17px;font-weight:800;line-height:1.15;margin-top:6px}.akd .tile .n{font-size:13px;opacity:.9;margin:2px 0 8px}.akd .tile .bar{background:#0004;height:7px}.akd .tile .bar i{background:#fff}
@@ -405,7 +419,7 @@ const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#9
 .akd .vrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin:8px 0;cursor:pointer}.akd .vrow .nr{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--line);flex:0 0 auto}.akd .vrow .nr.d{background:var(--ok)}.akd .vrow .tt{flex:1;font-size:15px;font-weight:600;line-height:1.25}.akd .vrow .ch{color:var(--mut);font-size:22px}
 .akd .cat{font-size:13px;font-weight:800;letter-spacing:.06em;margin:18px 2px 4px;color:var(--mut);text-transform:uppercase}
 @media(min-width:720px){.akd{max-width:900px;margin-left:auto;margin-right:auto}.akd .tiles{grid-template-columns:repeat(4,1fr)}.akd .hero{min-height:260px}}
-.akd{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,#0d1424 0,#080d19 100%)}
+.akd{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;background:transparent}
 .akd .hero{box-shadow:0 18px 40px #ff6a0038,inset 0 1px 0 #ffffff55;background:radial-gradient(120% 90% at 90% 0,#ffc78f 0,#ff7a1a 34%,#c2321f 72%,#7a1a2e 100%)}
 .akd .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff1f 0,transparent 38%);pointer-events:none}
 .akd .hero .h{font-size:32px;letter-spacing:-.025em}
@@ -416,7 +430,16 @@ const CSS=`.akd{--bg:#0B1220;--card:#16203a;--line:#26324f;--tx:#f1f5f9;--mut:#9
 .akd .vrow{box-shadow:inset 0 1px 0 #ffffff10;transition:transform .12s}.akd .vrow:active,.akd .tile:active,.akd .hero:active{transform:scale(.98)}
 .akd .back{display:inline-flex;align-items:center;gap:4px;background:#ffffff14;color:#fff;border:0;border-radius:22px;padding:9px 16px 9px 12px;font-size:15px;font-weight:700;margin:2px 0 10px;cursor:pointer}
 .akd .tabs{background:#ffffff0d;border-radius:26px;padding:5px;margin:10px 0 6px;gap:4px}.akd .tab{background:transparent;padding:9px 11px;font-size:14px}.akd .tab.on{background:var(--g);box-shadow:0 4px 12px #ff6a0055}
-.akd .note{font-size:12px;color:var(--mut);text-align:center;padding:8px}.akd .tag{background:var(--b);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}.akd a{color:var(--o)}`;
+.akd .note{font-size:12px;color:var(--mut);text-align:center;padding:8px}.akd .tag{background:var(--b);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700}.akd a{color:var(--o)}
+.akd{background:transparent}
+.akd .st{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,30,51,.05)}
+.akd .st b{color:#0f1e33;font-weight:650}
+.akd .st span{color:#6b7c93}
+.akd .card{background:#fff;border:1px solid var(--line)}
+.akd .pill{background:#eef4fc;color:#42566f}
+.akd .msg.a{background:#fff;border:1px solid var(--line)}
+.akd .banner{box-shadow:0 6px 18px rgba(15,30,51,.10)}
+`;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mm=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 function mount(el,sb){
