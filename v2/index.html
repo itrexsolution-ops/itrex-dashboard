@@ -317,6 +317,16 @@ body{font-size:15px}
 [data-theme=rex] .danger{background:linear-gradient(180deg,#f2705f,#d63b3b);color:#fff;border:0;border-radius:12px;
  font-weight:700;box-shadow:0 2px 6px rgba(200,50,50,.25), inset 0 1px 0 rgba(255,255,255,.25)}
 [data-theme=rex] .sec{background:#fff;border:1px solid var(--line);color:#42566f;border-radius:10px}
+
+[data-theme=rex] .banner.bad{background:#fff;border:1px solid #f3cccc;border-left:4px solid #d63b3b;color:#8f2222;
+ border-radius:14px;padding:12px 14px;font-weight:600}
+[data-theme=rex] .banner.warn{background:#fff;border:1px solid #f0e2bd;border-left:4px solid #e0a72a;color:#7a5c10;
+ border-radius:14px;padding:12px 14px;font-weight:600}
+[data-theme=rex] .banner.ok{background:#fff;border:1px solid #c8e6d5;border-left:4px solid #17864f;color:#155f3c;border-radius:14px}
+[data-theme=rex] .rx-cmdbar button:disabled{opacity:.62}
+[data-theme=rex] #persel,[data-theme=rex] select{background:#fff;border:1px solid var(--line);color:#0f1e33;border-radius:12px;
+ padding:10px 12px;font-size:14px;font-weight:600;box-shadow:var(--sh)}
+[data-theme=rex] input,[data-theme=rex] textarea{background:#fff;border:1px solid var(--line);color:#0f1e33;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1767,7 +1777,7 @@ function bindRange() {
   const pa=$("pdfall"); if (pa) pa.onclick=()=>reportAllPdf();
 }
 function tvChart() {
-  const dark = (localStorage.getItem("itrex_theme")||"system")!=="light";
+  const dark = (localStorage.getItem("itrex_theme")||"rex")==="dark";
   const src = "https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&style=1&timezone=Europe%2FBerlin&withdateranges=1&theme="+(dark?"dark":"light");
   return `<div class="card"><h2>Gold-Chart (XAU/USD, live)</h2>
    <iframe title="Gold-Chart" src="${src}" style="width:100%;height:400px;border:0;border-radius:10px" loading="lazy"></iframe>
@@ -2152,10 +2162,12 @@ async function bindSec() {
 // ---------- Mehr + Darstellung ----------
 function applyTheme() {
   const m = localStorage.getItem("itrex_theme") || "rex";
-  if (m==="system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", m);
-  const dark = m==="dark" || (m==="system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  // MJV ist der Standard. "Dunkel" nur, wenn ausdruecklich gewaehlt; System/Hell zeigen immer den hellen Look.
+  const eff = m === "dark" ? "dark" : "rex";
+  document.documentElement.setAttribute("data-theme", eff);
+  const dark = eff === "dark";
   const tc = document.querySelector('meta[name="theme-color"]');
-  if (tc) tc.content = dark ? "#000000" : m==="rex" ? "#efe6d5" : "#f2f2f7";
+  if (tc) tc.content = dark ? "#0b1b33" : "#f3f8fe";
 }
 applyTheme(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 function pdfMake(lines) {
@@ -2242,14 +2254,14 @@ function pTelegram() {
    <div class="note" style="margin-top:8px">Aktive Gruppen antippen oeffnet die Trader-Seite mit Statistik und Einstellung. Hinzufuegen neuer Gruppen: Copier-Seite.</div>`;
 }
 function pMore() {
-  const m = localStorage.getItem("itrex_theme") || "system";
+  const m = localStorage.getItem("itrex_theme") || "rex";
   const seg = (k,l) => `<button data-th="${k}" class="${m===k?"on":""}">${l}</button>`;
   return `<div class="list">
    <button data-go="agent"><span class="ic">&#9881;</span>PC-Agent<span class="chev">&#8250;</span></button>
    <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
-   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("rex","MJV")}${seg("light","Hell")}${seg("dark","Dunkel")}${seg("system","System")}</div><div class="note" style="margin-top:8px">MJV ist der Standard: heller Grund, dunkelblaue Karten, goldene Knoepfe. Dunkel bleibt als Option.</div></div>
+   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("rex","MJV")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">MJV ist der Standard: heller Grund, dunkelblaue Karten, goldene Knoepfe. Dunkel bleibt als Option.</div></div>
    <h2>App</h2><div class="list"><a href="./push.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#22c55e">&#128276;</span>Benachrichtigungen (Geber w&#228;hlen)<span class="chev">&#8250;</span></a><a href="./chart.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#3b82f6">&#128200;</span>Chart mit Zonen und Begr&#252;ndung<span class="chev">&#8250;</span></a><button id="hardreset"><span class="ic" style="background:#8e8e93">&#8635;</span>App neu laden (Cache leeren)<span class="chev">&#8250;</span></button></div>
    <div class="note" style="margin:-6px 0 12px">Hilft, wenn die gespeicherte App eine alte Version zeigt.</div>
    <div class="list"><button id="out2" style="color:var(--bad)">Abmelden</button></div>
