@@ -271,12 +271,15 @@
                     if(x1==null) return;
                     if(x2==null) x2=w;
                     if(yLo==null||yHi==null) return;
-                    var top=Math.min(yLo,yHi), hgt=Math.max(2,Math.abs(yLo-yHi));
+                    var top=Math.min(yLo,yHi), hgt=Math.max(10,Math.abs(yLo-yHi)); if(hgt>10){ top = top - (hgt-Math.abs(yLo-yHi))/2; }
                     ctx.save();
                     ctx.fillStyle = z.buy ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.16)";
                     ctx.fillRect(x1, top, Math.max(6,x2-x1), hgt);
-                    ctx.strokeStyle = z.buy ? "rgba(34,197,94,0.55)" : "rgba(239,68,68,0.55)";
+                    ctx.strokeStyle = z.buy ? "rgba(34,197,94,0.85)" : "rgba(239,68,68,0.85)";
                     ctx.lineWidth=1; ctx.strokeRect(x1, top, Math.max(6,x2-x1), hgt);
+                    ctx.fillStyle = z.buy ? "rgba(34,197,94,0.95)" : "rgba(239,68,68,0.95)";
+                    ctx.font = "11px -apple-system,Segoe UI,Roboto,sans-serif";
+                    ctx.fillText(z.buy ? "Zone" : "Zone", x1+3, top-3);
                     if(z.sl!=null){
                       var ys=series.priceToCoordinate(z.sl);
                       if(ys!=null){ ctx.setLineDash([5,4]); ctx.strokeStyle="rgba(239,68,68,0.85)";
