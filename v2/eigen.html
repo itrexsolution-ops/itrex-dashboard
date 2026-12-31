@@ -5,68 +5,80 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REX TRADING · Eigener Trade</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f3f8fe">
+<meta name="theme-color" content="#0b1424">
 <style>
-  :root{--bg:#f3f8fe;--card:#fff;--line:#e4ecf6;--tx:#0f1e33;--mut:#6b7c93;--navy1:#0b1b33;--navy2:#17325c;
-        --gold1:#ffd970;--gold2:#f5c245;--gold3:#e5ab26;--ok:#17864f;--bad:#d63b3b;
-        --sh:0 1px 2px rgba(15,30,51,.05),0 1px 1px rgba(15,30,51,.03)}
+  :root{--bg:#0b1424;--card:#16203a;--line:#243252;--tx:#eaf2ff;--mut:#93a7c4;--navy1:#0b2246;--navy2:#1d4780;
+        --gold1:#ffe79b;--gold2:#ffce55;--gold3:#d99a12;--ok:#4ade80;--bad:#ff9a8f;--blue:#6cb8ff;
+        --sh:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  @keyframes sw{0%{left:-45%}55%{left:115%}100%{left:115%}}
+  body{margin:0;color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       background:#0b1424 radial-gradient(1200px 700px at 15% -10%,#16325c 0%,#0b1424 60%) fixed}
   .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;
-       background:rgba(243,248,254,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-  .top a{text-decoration:none;color:#42566f;background:#fff;border:1px solid var(--line);border-radius:10px;
+       background:rgba(11,20,36,.92);backdrop-filter:blur(14px);border-bottom:1px solid #1d2a45}
+  .top a{text-decoration:none;color:#cfe0f7;background:#16203a;border:1px solid var(--line);border-radius:10px;
          padding:8px 12px;font-size:13px;font-weight:650}
-  .top h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+  .top h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;color:#eaf2ff}
   .wrap{padding:14px 16px 40px;max-width:640px;margin:0 auto}
-  .lbl{font-size:11.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:#8394ab;margin:16px 2px 8px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px}
+  .lbl{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8fb0d6;margin:16px 2px 8px}
+  .card{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px}
   .mkt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-radius:14px;
-       background:#fff;border:1px solid var(--line);margin-bottom:8px;box-shadow:var(--sh)}
-  .mkt.sel{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
-  .mkt.off{opacity:.55}
-  .mkt b{font-size:16px;font-weight:650}
+       background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid var(--line);margin-bottom:8px;box-shadow:var(--sh)}
+  .mkt.sel{border-color:#3b6ea8;box-shadow:0 0 0 2px rgba(96,165,250,.22),0 10px 24px rgba(0,0,0,.35)}
+  .mkt.off{opacity:.5}
+  .mkt b{font-size:16px;font-weight:750;color:#eaf2ff}
   .mkt small{display:block;color:var(--mut);font-size:12.5px}
-  .mkt .px{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+  .mkt .px{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:#6cb8ff;text-shadow:0 0 18px rgba(96,165,250,.4)}
   .dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .dir{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;cursor:pointer}
-  .dir b{display:block;font-size:17px;font-weight:700}
+  .dir{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;cursor:pointer}
+  .dir b{display:block;font-size:17px;font-weight:800}
   .dir small{color:var(--mut);font-size:12.5px}
-  .dir.sell.sel{border-color:#f0b3b3;background:linear-gradient(180deg,#fff,#fdeeee)}
-  .dir.buy.sel{border-color:#b6e0c8;background:linear-gradient(180deg,#fff,#eef8f2)}
-  .dir.sell b{color:var(--bad)} .dir.buy b{color:var(--ok)}
-  .hero{background:radial-gradient(120% 120% at 0% 0%,rgba(120,170,255,.20),rgba(120,170,255,0) 55%),
-          linear-gradient(160deg,#0a1930 0%,#17325c 55%,#0c1e3c 100%);color:#eaf2ff;border-radius:18px;
-          padding:16px;box-shadow:0 10px 26px rgba(11,27,51,.22)}
+  .dir.sell.sel{border-color:rgba(248,113,113,.55);background:linear-gradient(180deg,rgba(52,14,20,.85),rgba(24,8,12,.85));box-shadow:0 0 0 2px rgba(248,113,113,.18)}
+  .dir.buy.sel{border-color:rgba(74,222,128,.55);background:linear-gradient(180deg,rgba(10,40,26,.85),rgba(6,24,16,.85));box-shadow:0 0 0 2px rgba(74,222,128,.18)}
+  .dir.sell b{color:#fca5a5} .dir.buy b{color:#4ade80}
+  .hero{position:relative;overflow:hidden;border-radius:18px;padding:14px 14px 15px;border:1px solid #2a4d80;
+        background:radial-gradient(120% 100% at 100% 0%,rgba(34,197,94,.20),rgba(34,197,94,0) 55%),
+                   radial-gradient(90% 80% at 0% 0%,rgba(96,165,250,.28),rgba(96,165,250,0) 60%),
+                   linear-gradient(135deg,#0b2246 0%,#1d4780 48%,#0a1d3a 100%);
+        box-shadow:0 16px 34px rgba(3,10,22,.55),inset 0 1px 0 rgba(255,255,255,.20)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+        background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+  .hero::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:38%;pointer-events:none;
+        background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.13) 45%,rgba(255,255,255,0));transform:skewX(-16deg);animation:sw 7s ease-in-out infinite}
+  .hero>*{position:relative}
   .hero .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .hero .sym{font-size:22px;font-weight:700}
-  .badge{font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:8px;padding:5px 9px;border:1px solid rgba(255,255,255,.22)}
-  .badge.own{color:#dbe7f7}
-  .badge.long{background:rgba(34,197,94,.18);color:#7ee2a8;border-color:rgba(34,197,94,.35)}
-  .badge.short{background:rgba(214,59,59,.20);color:#ffb3ad;border-color:rgba(214,59,59,.4)}
+  .hero .sym{font-size:28px;font-weight:900;letter-spacing:-.02em;color:#6cb8ff;text-shadow:0 0 26px rgba(96,165,250,.55)}
+  .badge{font-size:11px;font-weight:900;letter-spacing:.06em;border-radius:8px;padding:5px 9px;border:1px solid rgba(255,255,255,.22)}
+  .badge.own{color:#cfe0f7;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.45)}
+  .badge.long{background:rgba(34,197,94,.16);color:#4ade80;border-color:rgba(74,222,128,.5)}
+  .badge.short{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.5)}
   .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-  .tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 10px}
-  .tile span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#9db0c9}
-  .tile b{display:block;font-size:15px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
-  .hero .now{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;color:#a8b8cd;font-size:12.5px}
-  .hero .now b{color:#fff;font-size:16px;font-weight:650}
-  .money{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-top:10px;box-shadow:var(--sh)}
-  .money div{display:flex;justify-content:space-between;padding:11px 0;font-size:14.5px}
-  .money div+div{border-top:1px solid var(--line)}
-  .money .neg{color:var(--bad);font-weight:650} .money .pos{color:var(--ok);font-weight:650}
+  .tile{background:linear-gradient(180deg,rgba(14,32,58,.80),rgba(7,16,32,.70));border:1px solid #2a4a72;border-radius:12px;padding:9px 10px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .tile span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8fb0d6;font-weight:800}
+  .tile b{display:block;font-size:15px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:#fff}
+  .hero .now{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;color:#93a7c4;font-size:12.5px}
+  .hero .now b{color:#fff;font-size:16px;font-weight:800}
+  .money{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-top:10px;box-shadow:var(--sh)}
+  .money div{display:flex;justify-content:space-between;padding:11px 0;font-size:14.5px;color:#cfe0f7}
+  .money div+div{border-top:1px solid #243252}
+  .money .neg{color:#ff9a8f;font-weight:800} .money .pos{color:#6ee7a0;font-weight:800}
   .stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
-  .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;color:#42566f}
-  .stepper .val{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
-  input[type=range]{width:100%;accent-color:#2563eb;margin-top:10px}
+  .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#16203a;color:#cfe0f7;font-size:20px}
+  .stepper .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#eaf2ff}
+  input[type=range]{width:100%;accent-color:#5eb0ff;margin-top:10px}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;color:#42566f;cursor:pointer}
-  .chip.on{border-color:#2563eb;color:#0f1e33;background:#eef4fc;font-weight:650}
-  .go{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:750;color:#2a1f05;
-      background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 45%,rgba(255,255,255,0) 60%),
-                 linear-gradient(180deg,var(--gold1),var(--gold2) 52%,var(--gold3));
-      box-shadow:0 2px 6px rgba(180,130,10,.28), inset 0 1px 0 rgba(255,255,255,.65)}
-  .go:disabled{opacity:.55;box-shadow:none}
+  .chip{border:1px solid var(--line);background:#16203a;border-radius:10px;padding:9px 13px;font-size:13.5px;color:#cfe0f7;cursor:pointer}
+  .chip.on{border-color:#5eb0ff;color:#eaf2ff;background:#1b2b47;font-weight:800}
+  .go{position:relative;overflow:hidden;width:100%;margin-top:16px;padding:16px;border:0;border-radius:999px;font-size:16px;font-weight:900;color:#2a1f05;
+      background:linear-gradient(180deg,#ffe79b 0%,#ffce55 38%,#f0b125 72%,#d99a12 100%);
+      box-shadow:0 10px 24px rgba(233,169,27,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(140,92,0,.30)}
+  .go::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:34%;
+      background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.55) 50%,rgba(255,255,255,0));transform:skewX(-18deg);animation:sw 6s ease-in-out infinite}
+  .go:disabled{opacity:.5;box-shadow:none}
+  .go:disabled::after{display:none}
   .note{color:var(--mut);font-size:12.5px;margin-top:10px}
-  .prev{display:inline-block;background:#c2410c;color:#fff;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700}
+  .prev{display:inline-block;background:#7c2d12;color:#ffd9b3;border:1px solid #a4471f;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800}
 </style>
 </head>
 <body>
