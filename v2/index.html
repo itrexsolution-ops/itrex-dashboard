@@ -113,8 +113,8 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-s
 @media print{#tabs,.toast,#banners,#upd,.verfoot,#refresh{display:none!important}}
 
 /* ---- Touch-Freundlich (31.12.2026): groessere Ziele, groessere Karten, weniger Gefummel ---- */
-html{font-size:17px}
-body{font-size:16px}
+html{font-size:16px}
+body{font-size:15px}
 .card{border-radius:22px;padding:18px 18px 16px;margin-bottom:16px}
 .card h2,.card h3{font-size:18px}
 .kpi b{font-size:24px}
@@ -122,8 +122,8 @@ body{font-size:16px}
 .gcard .pl,.tcard .pl{font-size:26px}
 .gcard .row2,.tcard .row2{gap:12px}
 .gcard .chev,.tcard .chev,.row .chev,.list .chev{font-size:24px;line-height:1}
-.acts button,.acts a,.btn,.card button.btn{border-radius:14px;min-height:50px;padding:12px 18px;font-size:16px;font-weight:700}
-.list button,.list a.row{min-height:56px;padding:16px;font-size:16px}
+.acts button,.acts a,.btn,.card button.btn{border-radius:999px;min-height:50px;padding:12px 18px;font-size:14px;font-weight:700}
+.list button,.list a.row{min-height:56px;padding:16px;font-size:15px}
 .row2 button{min-height:44px}
 #tabs button{min-height:64px;font-size:12px;border-radius:16px;gap:4px}
 #tabs button svg{width:28px;height:28px}
@@ -218,7 +218,33 @@ body{font-size:16px}
 [data-theme=rex] .seg{background:#efe8db}
 [data-theme=rex] .seg button{color:#6f6459}
 [data-theme=rex] .seg button.on{background:#fffdf9;color:#1d2320;box-shadow:0 1px 2px rgba(31,38,35,.08)}
+[data-theme=rex] #rx-floatback,[data-theme=rex] #back{background:#2a332d;color:#f0ebe1;border:1px solid #3a443c}
 [data-theme=rex] .rx-preview{background:#c2410c;color:#fff}
+/* ---- Signalkarte im MJV-Kachelstil ---- */
+.rx-sig-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin:0 0 2px}
+.rx-sig-sym{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}
+.rx-dir{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.09em;padding:6px 11px;border-radius:9px;border:1px solid;white-space:nowrap}
+.rx-dir-buy{color:#7fd0a3;border-color:#2f6b4a;background:#1c2f24}
+.rx-dir-sell{color:#ff8a70;border-color:#6b2f2a;background:#2f1c1a}
+.rx-dir-none{color:#b9b2a3;border-color:#3a443c;background:#252b26}
+.rx-sig-sub{font-size:12.5px;margin:0 0 14px}
+.rx-sig-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rx-sig-tps{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:10px}
+@media(max-width:380px){.rx-sig-tps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rx-tile{border:1px solid;border-radius:14px;padding:11px 12px;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.rx-tile span{font-size:12.5px;letter-spacing:.07em;font-weight:700;opacity:.9;line-height:1}
+.rx-tile b{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.rx-sig-2 .rx-tile b{font-size:20px}
+.rx-sig-2 .rx-entry{grid-column:auto}
+.rx-sig-tps .rx-tile b{font-size:17px;white-space:nowrap;letter-spacing:-.02em}
+@media(max-width:380px){.rx-tile b{font-size:20px}.rx-sig-2 .rx-tile b{font-size:24px}}
+.rx-signal{padding:16px}
+.rx-signal-footer{margin-top:12px}
+/* ---- Typografie nach RexHub-Skala ---- */
+.card h2,.rx-account h3{font-size:22px}
+.card h3{font-size:18px}
+.rx-tile span,.rx-sig-sub{font-size:12.5px}
+
 [data-theme=rex] body,[data-theme=rex] button,[data-theme=rex] input,[data-theme=rex] select{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </style>
 </head>
@@ -740,7 +766,7 @@ function viewSignalCard(x, details){
   const dir = x.side==="BUY" ? `<span class="rx-dir rx-dir-buy">BUY</span>` : x.side==="SELL" ? `<span class="rx-dir rx-dir-sell">SELL</span>` : `<span class="rx-dir rx-dir-none">RICHTUNG?</span>`;
   const target = viewTargets(x.tps);
   const entry = Number(x.entry_lo)>0 && Number(x.entry_hi)>0 && Number(x.entry_lo)!==Number(x.entry_hi)
-    ? `${viewFmtPrice(x.entry_lo)}–${viewFmtPrice(x.entry_hi)}` : viewFmtPrice(Number(x.entry_lo)>0?x.entry_lo:x.entry_hi);
+    ? `${viewFmtPrice(x.entry_lo)} – ${viewFmtPrice(x.entry_hi)}` : viewFmtPrice(Number(x.entry_lo)>0?x.entry_lo:x.entry_hi);
   const tps = target.length
     ? target.map((v,i)=>`<div class="rx-tile rx-goal"><span>TP${i+1}</span><b>${viewFmtPrice(v)}</b></div>`).join("")
     : `<div class="rx-tile rx-goal"><span>KURSZIEL</span><b>nicht gemeldet</b></div>`;
