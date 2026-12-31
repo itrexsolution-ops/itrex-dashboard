@@ -155,6 +155,38 @@ body{font-size:16px}
 .rx-signal.rx-buy{border-inline-start:6px solid var(--ok)}
 .rx-signal.rx-sell{border-inline-start:6px solid var(--bad)}
 .rx-preview{position:sticky;top:0;z-index:60;background:#7a4a00;color:#fff;font-size:13px;font-weight:700;padding:9px 12px;text-align:center}
+
+/* ---- Feinschliff (31.12.2026): ruhigere Typografie, weniger Gedraenge ---- */
+.rx-cmdbar button{min-height:66px;font-size:18px;font-weight:700;letter-spacing:.01em;border-radius:20px}
+.rx-pc-name{font-size:19px;font-weight:650;letter-spacing:-.01em}
+.rx-pc-status{font-size:13px;line-height:1.5;margin-top:6px}
+.rx-pc-pl{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.rx-open{min-height:54px;font-size:16px;font-weight:650;border-radius:16px}
+.rx-open span:last-child{font-size:22px}
+.rx-cmdnote{font-size:12.5px;line-height:1.55}
+.rx-pcard{padding:16px 16px 14px;border-radius:20px}
+
+/* ---- RexHub-Look (31.12.2026): beige Grundflaeche, Orange, weiche 3D-Knoepfe ---- */
+[data-theme=rex]{
+  --bg:#efe6d5;--card:#fdf9f1;--card2:#f8f0e2;--line:#e6dac6;
+  --tx:#2e2a24;--mut:#8b7c66;--ok:#2f8f5b;--bad:#c0392b;--warn:#c8871f;
+  --acc:#e07a2f;--live:#d2691e;--inp:#fffdf8;--pill:#f2e7d4;
+  --bar:rgba(253,249,241,.94);--sh:0 10px 24px rgba(122,92,52,.10),0 1px 2px rgba(122,92,52,.07);
+}
+[data-theme=rex] body{background:linear-gradient(180deg,#f4ecdd,#efe6d5 40%,#ebdfcb)}
+[data-theme=rex] .card,[data-theme=rex] .rx-pcard{background:linear-gradient(180deg,#fffdf8,#fbf3e6);border:1px solid #ece0cc;box-shadow:var(--sh)}
+[data-theme=rex] .rx-cmdbar .rx-stop{background:linear-gradient(180deg,#e0604d,#c0392b);box-shadow:0 4px 0 #9c2d22,0 6px 14px rgba(150,45,30,.28),inset 0 1px 0 rgba(255,255,255,.28)}
+[data-theme=rex] .rx-cmdbar .rx-go{background:linear-gradient(180deg,#49b47c,#2f8f5b);box-shadow:0 4px 0 #247049,0 6px 14px rgba(35,110,70,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+[data-theme=rex] .rx-cmdbar button{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+[data-theme=rex] .rx-open{background:linear-gradient(180deg,#ffffff,#f4e9d6);border:1px solid #e8d9c0;box-shadow:0 3px 0 #e2d3bb,inset 0 1px 0 #fff;color:#9a5a1c}
+[data-theme=rex] .rx-open span:last-child{color:#c08a4a}
+[data-theme=rex] .rx-pc-name{color:#2e2a24}
+[data-theme=rex] .pill{background:#f4e7d2;color:#8a5a1e}
+[data-theme=rex] .rx-signal{background:linear-gradient(180deg,#fffdf8,#fbf3e6);box-shadow:var(--sh)}
+[data-theme=rex] #tabs{background:var(--bar);box-shadow:0 -6px 18px rgba(122,92,52,.10)}
+[data-theme=rex] #tabs button{color:#8b7c66}
+[data-theme=rex] #tabs button.on,[data-theme=rex] #tabs button[aria-current]{color:#d2691e}
+[data-theme=rex] .seg button.on,[data-theme=rex] .seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px rgba(122,92,52,.12)}
 </style>
 </head>
 <body>
@@ -1062,7 +1094,7 @@ function homeGroups(a) {
     return `<div class="rx-start-row" data-start-name="${esc(n)}"><article class="rx-pcard rx-start-provider${grip?' rx-has-grip':''}">
      <div class="rx-pc-top"><b class="rx-pc-name">${esc(n)}</b>${pill}</div>
      <div class="rx-pc-status">Letztes Signal: ${lt?fmtT(lt):"-"} · ${(o.sig||0)===1?"1 Signal":(o.sig||0)+" Signale"} · ${p.n===1?"1 Trade":p.n+" Trades"} (${PER[S.per]})${openL.length?` · <b>${openL.length} offen</b>`:""}</div>
-     <div class="rx-pc-nums"><span class="note" style="margin:0">${PER[S.per]}${fl!=null?` · schwebend <b class="${cls(fl)}">${sg(fl)}</b>`:""}</span>${p.n?`<span class="rx-pc-pl ${cls(p.pl)}">${sg(p.pl)}</span>`:""}</div>
+     ${(p.n || fl!=null) ? `<div class="rx-pc-nums"><span class="note" style="margin:0">${PER[S.per]}${fl!=null?` · schwebend <b class="${cls(fl)}">${sg(fl)}</b>`:""}</span>${p.n?`<span class="rx-pc-pl ${cls(p.pl)}">${sg(p.pl)}</span>`:""}</div>` : ""}
      <button class="rx-open" type="button" onclick="gopen('${esc(n).replace(/'/g,"\\'")}')"><span>Öffnen</span><span aria-hidden="true">&rsaquo;</span></button>
      <details class="rx-expand" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary><span><strong>Mehr zu dieser Gruppe</strong><small>Positionen, Signale, Nachrichten, Statistik</small></span></summary><div class="rx-inside"><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></div></details>
     </article>${grip}</div>`; }).join("");
@@ -1955,10 +1987,11 @@ async function bindSec() {
 
 // ---------- Mehr + Darstellung ----------
 function applyTheme() {
-  const m = localStorage.getItem("itrex_theme") || "system";
+  const m = localStorage.getItem("itrex_theme") || "rex";
   if (m==="system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", m);
   const dark = m==="dark" || (m==="system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#000000" : "#f2f2f7";
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = dark ? "#000000" : m==="rex" ? "#efe6d5" : "#f2f2f7";
 }
 applyTheme(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 function pdfMake(lines) {
@@ -2052,7 +2085,7 @@ function pMore() {
    <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
-   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("system","System")}${seg("light","Hell")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">Standard: folgt dem iPhone.</div></div>
+   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("rex","RexHub")}${seg("light","Hell")}${seg("dark","Dunkel")}${seg("system","System")}</div><div class="note" style="margin-top:8px">RexHub ist der neue Standard (beige und orange). Dunkel bleibt als Option.</div></div>
    <h2>App</h2><div class="list"><a href="./push.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#22c55e">&#128276;</span>Benachrichtigungen (Geber w&#228;hlen)<span class="chev">&#8250;</span></a><a href="./chart.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#3b82f6">&#128200;</span>Chart mit Zonen und Begr&#252;ndung<span class="chev">&#8250;</span></a><button id="hardreset"><span class="ic" style="background:#8e8e93">&#8635;</span>App neu laden (Cache leeren)<span class="chev">&#8250;</span></button></div>
    <div class="note" style="margin:-6px 0 12px">Hilft, wenn die gespeicherte App eine alte Version zeigt.</div>
    <div class="list"><button id="out2" style="color:var(--bad)">Abmelden</button></div>
@@ -2169,7 +2202,7 @@ function __vorschau() {
   const gp = q("g"); if (gp) { S.page = "analysis"; S.gdetail = gp; }
   const mp = q("menu"); if (mp) { S.gmenu = mp; S.gsec = q("sec") || null; }
   const pp = q("page"); if (pp && !gp) S.page = pp;
-  const th = q("theme"); if (th) { try { localStorage.setItem("itrex_theme", th); } catch(e) {} }
+  const th = q("theme") || "rex"; try { localStorage.setItem("itrex_theme", th); } catch(e) {}
   render();
   try { if (typeof applyTheme === "function") applyTheme(); } catch(e) {}
   const sc = /[?&]scroll=([\w-]+)/.exec(location.search);
