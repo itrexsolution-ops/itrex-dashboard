@@ -300,6 +300,18 @@ body{font-size:15px}
  color:#2a1f05;box-shadow:0 2px 6px rgba(180,130,10,.28), inset 0 1px 0 rgba(255,255,255,.65)}
 [data-theme=rex] .btn-gold{background:linear-gradient(180deg,#ffd970,#f5c245 52%,#e5ab26);color:#2a1f05;border:0;
  border-radius:12px;font-weight:700;box-shadow:0 2px 6px rgba(180,130,10,.28), inset 0 1px 0 rgba(255,255,255,.65)}
+
+/* Konto-Umschalter oben (Maik-Vorbild) */
+[data-theme=rex] #accseg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;
+ box-shadow:var(--sh);display:inline-flex}
+[data-theme=rex] #accseg button{border:0;background:transparent;color:#5f7089;font-weight:650;font-size:13.5px;
+ padding:9px 15px;border-radius:11px;min-height:40px;letter-spacing:.01em}
+[data-theme=rex] #accseg button.on{color:#2a1f05;
+ background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 45%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#ffd970,#f0b93a);
+ box-shadow:0 2px 6px rgba(180,130,10,.25), inset 0 1px 0 rgba(255,255,255,.6)}
+[data-theme=rex] #accseg button.on[data-a=live]{color:#fff;
+ background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 45%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#f2705f,#d63b3b);
+ box-shadow:0 2px 8px rgba(200,50,50,.28), inset 0 1px 0 rgba(255,255,255,.28)}
 </style>
 </head>
 <body>
@@ -324,7 +336,7 @@ body{font-size:15px}
 <div id="app" class="hide">
 <div class="top">
   <div class="row"><button id="rx-floatback" class="hide acchide" type="button" data-rx-back><span aria-hidden="true">←</span> Zurück</button><button id="back" class="hide">&#8249; Mehr</button><div class="grow"><h1 id="title">Uebersicht</h1><div id="stamp" class="note"></div></div><button class="sec" id="refresh" aria-label="Aktualisieren">&#8635;</button></div>
-  <div class="row row2"><div class="seg" id="accseg"><button data-a="live" class="on">Live</button><button data-a="demo">Demo</button></div><span class="grow"></span><select id="persel" title="Zeitraum"></select></div>
+  <div class="row row2"><div class="seg" id="accseg"><button data-a="demo">Demo-Konto</button><button data-a="live">Live-Konto</button></div><span class="grow"></span><select id="persel" title="Zeitraum"></select></div>
 </div>
 <div class="pagewrap">
 <div class="page" id="banners"></div>
