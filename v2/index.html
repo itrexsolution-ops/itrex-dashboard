@@ -552,6 +552,22 @@ body{font-size:15px}
  background:linear-gradient(180deg,#ffe0a0 0%,#f9c163 42%,#eda23a 74%,#d98c1f 100%)}
 [data-theme=rex] .mjv,[data-theme=rex] .rx-signal{border:1px solid rgba(255,255,255,.20)}
 [data-theme=rex] .mjv-big,[data-theme=rex] .rx-sig-sym{color:#7cc4ff;text-shadow:0 0 30px rgba(110,180,255,.65),0 2px 1px rgba(0,0,0,.35)}
+
+/* Akademie und Neben-Seiten im dunklen MJV-Look */
+[data-theme=rex] .akd{color:#eaf2ff}
+[data-theme=rex] .akd .card,[data-theme=rex] .akd .st,[data-theme=rex] .akd .ans,
+[data-theme=rex] .akd .msg,[data-theme=rex] .akd .msg.a,[data-theme=rex] .akd .tab,
+[data-theme=rex] .akd .chip,[data-theme=rex] .akd .btn,[data-theme=rex] .akd .node,
+[data-theme=rex] .akd .fb,[data-theme=rex] .akd .lock,[data-theme=rex] .akd .bar,
+[data-theme=rex] .akd .cur,[data-theme=rex] .akd .cat{
+ background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252;color:#eaf2ff}
+[data-theme=rex] .akd .chip.on{background:#1b2b47;border-color:#5eb0ff;color:#eaf2ff}
+[data-theme=rex] .akd .pill{background:#1c2740;color:#a9c0de;border-color:#2b3a5c}
+[data-theme=rex] .akd .lbl,[data-theme=rex] .akd .cat{color:#8fb0d6}
+[data-theme=rex] .akd .ans.ok{border-color:rgba(74,222,128,.55)}
+[data-theme=rex] .akd .ans.bad{border-color:rgba(248,113,113,.55)}
+[data-theme=rex] .akd .bar{background:#101a2e;border:1px solid #243252}
+[data-theme=rex] .akd .bar i{background:linear-gradient(90deg,#5eb0ff,#7cc4ff)}
 </style>
 </head>
 <body>
@@ -2476,7 +2492,7 @@ async function bindSec() {
 // ---------- Mehr + Darstellung ----------
 function applyTheme() {
   const m = localStorage.getItem("itrex_theme") || "rex";
-  // MJV ist der Standard. "Dunkel" nur, wenn ausdruecklich gewaehlt; System/Hell zeigen immer den hellen Look.
+  // MJV ist der Standard. "Dunkel" nur, wenn ausdruecklich gewaehlt.
   const eff = m === "dark" ? "dark" : "rex";
   document.documentElement.setAttribute("data-theme", eff);
   const dark = eff === "dark";
@@ -2575,7 +2591,7 @@ function pMore() {
    <button data-go="telegram"><span class="ic" style="background:#2a9bd8">&#9993;</span>Telegram-Gruppen<span class="chev">&#8250;</span></button>
    <button data-go="log"><span class="ic" style="background:#e8a00a">&#9888;</span>Protokoll<span class="chev">&#8250;</span></button>
    <button data-go="sec"><span class="ic" style="background:#1f9d3a">&#128274;</span>Sicherheit<span class="chev">&#8250;</span></button></div>
-   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("rex","MJV")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">MJV ist der Standard: heller Grund, dunkelblaue Karten, goldene Knoepfe. Dunkel bleibt als Option.</div></div>
+   <h2>Darstellung</h2><div class="card"><div class="seg">${seg("rex","MJV")}${seg("dark","Dunkel")}</div><div class="note" style="margin-top:8px">MJV ist der Standard: blaues Design mit Lichtglanz, hellblauen Zahlen und goldenen Knoepfen. Dunkel bleibt als Alternative.</div></div>
    <h2>App</h2><div class="list"><a href="./push.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#22c55e">&#128276;</span>Benachrichtigungen (Geber w&#228;hlen)<span class="chev">&#8250;</span></a><a href="./chart.html" style="display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit"><span class="ic" style="background:#3b82f6">&#128200;</span>Chart mit Zonen und Begr&#252;ndung<span class="chev">&#8250;</span></a><button id="hardreset"><span class="ic" style="background:#8e8e93">&#8635;</span>App neu laden (Cache leeren)<span class="chev">&#8250;</span></button></div>
    <div class="note" style="margin:-6px 0 12px">Hilft, wenn die gespeicherte App eine alte Version zeigt.</div>
    <div class="list"><button id="out2" style="color:var(--bad)">Abmelden</button></div>
@@ -2641,6 +2657,7 @@ function __vorschau() {
   const t = now(), H = 3600, D0 = 86400;
   S.vorschau = true; S.acc = /[?&]acc=live/.test(location.search) ? "live" : "demo";
   const qp = new URLSearchParams(location.search);
+  if (qp.get("page")) S.page = qp.get("page");
   if (qp.get("grp")) { S.gmenu = qp.get("grp"); S.gsec = qp.get("gsec") || "sigs";
     S.sigmock = {g: S.gmenu, upds: [], rows: [
       {ts: t - 20*60, kind: "signal", side: "SELL", entry_lo: 3785.0, entry_hi: 3793.0, sl: 3810.0, tps: [3782,3779,3775,3771,3765,3755], raw: "Beispiel"},
