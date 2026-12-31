@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REX TRADING · Eigener Trade</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3f8fe">
+<style>
+  :root{--bg:#f3f8fe;--card:#fff;--line:#e4ecf6;--tx:#0f1e33;--mut:#6b7c93;--navy1:#0b1b33;--navy2:#17325c;
+        --gold1:#ffd970;--gold2:#f5c245;--gold3:#e5ab26;--ok:#17864f;--bad:#d63b3b;
+        --sh:0 1px 2px rgba(15,30,51,.05),0 1px 1px rgba(15,30,51,.03)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 16px;
+       background:rgba(243,248,254,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .top a{text-decoration:none;color:#42566f;background:#fff;border:1px solid var(--line);border-radius:10px;
+         padding:8px 12px;font-size:13px;font-weight:650}
+  .top h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+  .wrap{padding:14px 16px 40px;max-width:640px;margin:0 auto}
+  .lbl{font-size:11.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:#8394ab;margin:16px 2px 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px}
+  .mkt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-radius:14px;
+       background:#fff;border:1px solid var(--line);margin-bottom:8px;box-shadow:var(--sh)}
+  .mkt.sel{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
+  .mkt.off{opacity:.55}
+  .mkt b{font-size:16px;font-weight:650}
+  .mkt small{display:block;color:var(--mut);font-size:12.5px}
+  .mkt .px{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+  .dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dir{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;cursor:pointer}
+  .dir b{display:block;font-size:17px;font-weight:700}
+  .dir small{color:var(--mut);font-size:12.5px}
+  .dir.sell.sel{border-color:#f0b3b3;background:linear-gradient(180deg,#fff,#fdeeee)}
+  .dir.buy.sel{border-color:#b6e0c8;background:linear-gradient(180deg,#fff,#eef8f2)}
+  .dir.sell b{color:var(--bad)} .dir.buy b{color:var(--ok)}
+  .hero{background:radial-gradient(120% 120% at 0% 0%,rgba(120,170,255,.20),rgba(120,170,255,0) 55%),
+          linear-gradient(160deg,#0a1930 0%,#17325c 55%,#0c1e3c 100%);color:#eaf2ff;border-radius:18px;
+          padding:16px;box-shadow:0 10px 26px rgba(11,27,51,.22)}
+  .hero .row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hero .sym{font-size:22px;font-weight:700}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:8px;padding:5px 9px;border:1px solid rgba(255,255,255,.22)}
+  .badge.own{color:#dbe7f7}
+  .badge.long{background:rgba(34,197,94,.18);color:#7ee2a8;border-color:rgba(34,197,94,.35)}
+  .badge.short{background:rgba(214,59,59,.20);color:#ffb3ad;border-color:rgba(214,59,59,.4)}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 10px}
+  .tile span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#9db0c9}
+  .tile b{display:block;font-size:15px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
+  .hero .now{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;color:#a8b8cd;font-size:12.5px}
+  .hero .now b{color:#fff;font-size:16px;font-weight:650}
+  .money{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-top:10px;box-shadow:var(--sh)}
+  .money div{display:flex;justify-content:space-between;padding:11px 0;font-size:14.5px}
+  .money div+div{border-top:1px solid var(--line)}
+  .money .neg{color:var(--bad);font-weight:650} .money .pos{color:var(--ok);font-weight:650}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+  .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;color:#42566f}
+  .stepper .val{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:#2563eb;margin-top:10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;color:#42566f;cursor:pointer}
+  .chip.on{border-color:#2563eb;color:#0f1e33;background:#eef4fc;font-weight:650}
+  .go{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:750;color:#2a1f05;
+      background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 45%,rgba(255,255,255,0) 60%),
+                 linear-gradient(180deg,var(--gold1),var(--gold2) 52%,var(--gold3));
+      box-shadow:0 2px 6px rgba(180,130,10,.28), inset 0 1px 0 rgba(255,255,255,.65)}
+  .go:disabled{opacity:.55;box-shadow:none}
+  .note{color:var(--mut);font-size:12.5px;margin-top:10px}
+  .prev{display:inline-block;background:#c2410c;color:#fff;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><a href="./index.html">‹ Zurück</a><h1>Eigener Trade</h1></div>
+<div class="wrap">
+  <div id="step1">
+    <div class="lbl">Markt</div>
+    <div id="markets"></div>
+    <button class="go" id="toDir" disabled>Weiter</button>
+    <p class="note">Nur Gold ist für den Ein-Tipp-Weg freigeschaltet. Die anderen Märkte kommen, sobald der PC sie kann.</p>
+  </div>
+
+  <div id="step2" style="display:none">
+    <div class="lbl">Richtung</div>
+    <div class="dirs">
+      <div class="dir sell" data-side="SELL"><b>Verkaufen</b><small>Short · <span id="pSell">–</span></small></div>
+      <div class="dir buy" data-side="BUY"><b>Kaufen</b><small>Long · <span id="pBuy">–</span></small></div>
+    </div>
+    <button class="go" id="toCheck" disabled>Weiter</button>
+  </div>
+
+  <div id="step3" style="display:none">
+    <div class="lbl">Prüfen und eröffnen</div>
+    <div class="hero">
+      <div class="row1"><span class="sym">XAUUSD</span>
+        <span style="display:flex;gap:6px"><span class="badge" id="sideBadge">LONG</span><span class="badge own">EIGENER TRADE</span></span></div>
+      <div class="tiles">
+        <div class="tile"><span>Größe</span><b id="tLot">0,10 Lot</b></div>
+        <div class="tile"><span>Stop-Loss</span><b id="tSl">–</b></div>
+        <div class="tile"><span>Ziel</span><b id="tTp">–</b></div>
+      </div>
+      <div class="now"><span>Kurs jetzt</span><b id="tNow">–</b></div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="lbl" style="margin:0 0 6px">Größe · max. 1,00</div>
+      <div class="stepper"><button id="lotMinus">−</button><span class="val" id="lotVal">0,10 Lot</span><button id="lotPlus">+</button></div>
+      <input type="range" id="lotRange" min="1" max="100" value="10">
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="lbl" style="margin:0 0 6px">Stop-Loss · Höchstens verlieren</div>
+      <div class="stepper"><button id="riskMinus">−</button><span class="val" id="riskVal">25 $</span><button id="riskPlus">+</button></div>
+      <input type="range" id="riskRange" min="5" max="200" value="25">
+      <div class="note">Pflicht. Ohne Stop wird nicht eröffnet.</div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="lbl" style="margin:0 0 6px">Ziel</div>
+      <div class="chips" id="rrChips">
+        <div class="chip" data-rr="0">Keins</div>
+        <div class="chip" data-rr="1">1:1</div>
+        <div class="chip on" data-rr="2">1:2</div>
+        <div class="chip" data-rr="3">1:3</div>
+      </div>
+    </div>
+
+    <div class="money">
+      <div><span>Höchster Verlust</span><span class="neg" id="mLoss">–</span></div>
+      <div><span>Gewinn am Ziel</span><span class="pos" id="mWin">–</span></div>
+    </div>
+
+    <button class="go" id="goTrade" disabled>Trade eröffnen (Demo)</button>
+    <p class="note" id="goNote">Wird nach der Abnahme scharf geschaltet. Der Auftrag geht an den PC, nur auf das Demo-Konto.</p>
+    <p class="note"><span class="prev">VORSCHAU</span> Kurs und Rechnung hier sind Beispielwerte, solange die Seite nicht angemeldet ist.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SYM = "XAUUSD-VIP";      // Symbol des Demo-Kontos
+  var CONTRACT = 100;          // 1 Lot Gold = 100 Unzen -> 1,00 Kursbewegung = 100 $ je Lot
+  var price = null, priceSrc = "Beispiel";
+  var st = { sym: null, side: null, lot: 0.10, risk: 25, rr: 2 };
+
+  function $(id){ return document.getElementById(id); }
+  function n2(v){ return (Math.round(v*100)/100).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function money(v){ return (v<0?"−":"+") + n2(Math.abs(v)) + " $"; }
+
+  var MARKETS = [
+    {sym:"XAUUSD-VIP", name:"Gold", live:true},
+    {sym:"GER40", name:"DAX", live:false},
+    {sym:"NAS100", name:"Nasdaq", live:false},
+    {sym:"SP500", name:"S&P 500", live:false},
+    {sym:"EURUSD", name:"Euro / Dollar", live:false}
+  ];
+
+  function drawMarkets(){
+    $("markets").innerHTML = MARKETS.map(function(m){
+      var sel = st.sym === m.sym ? " sel" : "";
+      var off = m.live ? "" : " off";
+      var px = (m.live && price) ? n2(price) : (m.live ? "–" : "bald");
+      return '<div class="mkt'+sel+off+'" data-sym="'+m.sym+'" data-live="'+(m.live?1:0)+'">'+
+        '<span><b>'+m.sym+'</b><small>'+m.name+'</small></span><span class="px">'+px+'</span></div>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll(".mkt"), function(el){
+      el.onclick = function(){
+        if (el.dataset.live !== "1") return;
+        st.sym = el.dataset.sym; drawMarkets(); $("toDir").disabled = false;
+      };
+    });
+    $("toDir").disabled = !st.sym;
+  }
+
+  function drawCheck(){
+    var lot = st.lot, risk = st.risk;
+    var dist = risk / (CONTRACT * lot);            // Kursabstand fuer den Stop
+    var sl = st.side === "BUY" ? price - dist : price + dist;
+    var tp = st.rr ? (st.side === "BUY" ? price + dist*st.rr : price - dist*st.rr) : null;
+    $("sideBadge").textContent = st.side === "BUY" ? "LONG" : "SHORT";
+    $("sideBadge").className = "badge " + (st.side === "BUY" ? "long" : "short");
+    $("tLot").textContent = n2(lot) + " Lot";
+    $("tSl").textContent = n2(sl);
+    $("tTp").textContent = tp ? n2(tp) : "keins";
+    $("tNow").textContent = price ? n2(price) : "–";
+    $("lotVal").textContent = n2(lot) + " Lot";
+    $("riskVal").textContent = n2(risk) + " $";
+    $("lotRange").value = Math.round(lot*100);
+    $("riskRange").value = Math.round(risk);
+    $("mLoss").textContent = "−" + n2(risk) + " $";
+    $("mWin").textContent = tp ? "+" + n2(risk*st.rr) + " $" : "–";
+  }
+
+  $("toDir").onclick = function(){ $("step1").style.display="none"; $("step2").style.display="block"; };
+  Array.prototype.forEach.call(document.querySelectorAll(".dir"), function(el){
+    el.onclick = function(){
+      st.side = el.dataset.side;
+      Array.prototype.forEach.call(document.querySelectorAll(".dir"), function(x){ x.classList.toggle("sel", x===el); });
+      $("toCheck").disabled = false;
+    };
+  });
+  $("toCheck").onclick = function(){
+    $("step2").style.display="none"; $("step3").style.display="block";
+    drawCheck(); window.scrollTo(0,0);
+  };
+  function setLot(v){ st.lot = Math.min(1, Math.max(0.01, Math.round(v*100)/100)); drawCheck(); }
+  function setRisk(v){ st.risk = Math.min(200, Math.max(5, Math.round(v))); drawCheck(); }
+  $("lotMinus").onclick = function(){ setLot(st.lot-0.01); };
+  $("lotPlus").onclick  = function(){ setLot(st.lot+0.01); };
+  $("riskMinus").onclick= function(){ setRisk(st.risk-5); };
+  $("riskPlus").onclick = function(){ setRisk(st.risk+5); };
+  $("lotRange").oninput = function(){ setLot(this.value/100); };
+  $("riskRange").oninput = function(){ setRisk(this.value); };
+  Array.prototype.forEach.call(document.querySelectorAll("#rrChips .chip"), function(c){
+    c.onclick = function(){
+      st.rr = Number(c.dataset.rr);
+      Array.prototype.forEach.call(document.querySelectorAll("#rrChips .chip"), function(x){ x.classList.toggle("on", x===c); });
+      drawCheck();
+    };
+  });
+
+  // Kurs: letzter Minuten-Schluss vom PC aus der Cloud
+  function ladePreis(){
+    if (!window.supabase) return;
+    try {
+      var sb = window.supabase.createClient("https://myxzkcvtkyriekhxxijq.supabase.co",
+        "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9", {db:{schema:"itrex"}});
+      sb.auth.getSession().then(function(r){
+        if (!r || !r.data || !r.data.session) return;
+        sb.from("candles").select("t,c").eq("symbol", SYM).eq("tf","M1").order("t",{ascending:false}).limit(1)
+          .then(function(q){
+            if (q.data && q.data.length && Number(q.data[0].c) > 0) {
+              price = Number(q.data[0].c); priceSrc = "vom PC";
+              drawMarkets(); $("pSell").textContent = n2(price); $("pBuy").textContent = n2(price);
+              if ($("step3").style.display !== "none") drawCheck();
+            }
+          });
+      });
+    } catch(e) {}
+  }
+
+  // Vorschau-Parameter: ?step=3&side=BUY&lot=0.1&risk=25&rr=2&px=3573.24
+  var q = function(k){ var m = new RegExp("[?&]"+k+"=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; };
+  var qp = Number(q("px")); if (qp > 0) price = qp;
+  if (q("side") === "BUY" || q("side") === "SELL") st.side = q("side");
+  if (Number(q("lot")) > 0) st.lot = Math.min(1, Math.max(0.01, Number(q("lot"))));
+  if (Number(q("risk")) > 0) st.risk = Math.min(200, Math.max(5, Number(q("risk"))));
+  if (q("rr") !== null) st.rr = Number(q("rr"));
+
+  drawMarkets();
+  if (!price) price = 3573.24;
+  $("pSell").textContent = n2(price); $("pBuy").textContent = n2(price);
+  if (q("step") === "2" || q("step") === "3") { $("step1").style.display="none"; $("step2").style.display="block"; }
+  if (st.side) { st.sym = st.sym || "XAUUSD-VIP"; $("toCheck").disabled = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".dir"), function(x){ x.classList.toggle("sel", x.dataset.side===st.side); }); }
+  if (q("step") === "3") { $("step2").style.display="none"; $("step3").style.display="block"; drawCheck(); }
+  ladePreis();
+})();
+</script>
+</body>
+</html>

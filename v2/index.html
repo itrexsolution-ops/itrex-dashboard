@@ -336,6 +336,11 @@ body{font-size:15px}
 
 [data-theme=rex] .anchor{margin:0 0 10px}
 [data-theme=rex] .anchor .gcard.sumc{width:100%}
+
+[data-theme=rex] .eglink{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;
+ background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:13px 14px;
+ margin:0 0 10px;color:#0f1e33;font-weight:650;font-size:14px;box-shadow:var(--sh)}
+[data-theme=rex] .eglink span:last-child{color:#8394ab}
 </style>
 </head>
 <body>
@@ -1432,7 +1437,8 @@ function statStrip(a) {
 }
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
-  return `<div class="anchor">${sumCard(S.acc)}</div>` + viewOpenDesk() + cmdBar()
+  return `<div class="anchor">${sumCard(S.acc)}</div>` + viewOpenDesk()
+   + `<a class="eglink" href="./eigen.html"><span>＋ Eigener Trade (Demo)</span><span aria-hidden="true">›</span></a>` + cmdBar()
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
    + ((S.D.gs||[]).length ? `<details class="card rx-all-stats" data-rx-key="start-stat-global"><summary>Alle Geber vergleichen · bisherige Ansicht</summary>${groupStatsCard()}</details>` : "")
