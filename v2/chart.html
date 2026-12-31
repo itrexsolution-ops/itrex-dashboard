@@ -162,6 +162,7 @@
 
     var groups = [];
     state.signals.forEach(function(s){ if(s.group_name && groups.indexOf(s.group_name)<0) groups.push(s.group_name); });
+    state.decisions.forEach(function(d){ if(d.group_name && groups.indexOf(d.group_name)<0) groups.push(d.group_name); });
     groups.sort();
     state.groups.add(groups.indexOf("Gold VIP Signal TM")>=0 ? "Gold VIP Signal TM" : groups[0]);
     var g = el("geber");
@@ -235,7 +236,7 @@
     setMarkers(markers);
     try { drawZones(bars, sigs); } catch(e) { window.__errz = String(e); }
     try { drawLines(sigs); } catch(e) { window.__errl = String(e); }
-    renderList(visibleSignals().slice(-40));
+    renderList(combined());
     chart.timeScale().fitContent();
     setTimeout(paintOverlay, 80); setTimeout(paintOverlay, 400); setTimeout(paintOverlay, 1200);
   }
@@ -330,6 +331,24 @@
     if(Array.isArray(v)) return v.map(Number).filter(function(x){ return !isNaN(x); });
     var m = String(v).match(/-?\d+(\.\d+)?/g);
     return m ? m.map(Number) : [];
+  }
+
+  function combined(){
+    var sigs = visibleSignals();
+    var keys = {};
+    sigs.forEach(function(s){ keys[(s.group_name||"")+"|"+Math.round(s.ts/60)] = true; });
+    var extra = [];
+    state.decisions.forEach(function(d){
+      if(!state.groups.has(d.group_name)) return;
+      var k = (d.group_name||"")+"|"+Math.round(d.ts/60);
+      if(keys[k]) return;
+      keys[k] = true;
+      extra.push({ ts:d.ts, group_name:d.group_name, side:d.side, entry_lo:d.entry, entry_hi:d.entry,
+                   sl:d.sl, tps:d.tps, kind:"entscheidung", raw:d.reason, _dec:d });
+    });
+    var all = sigs.concat(extra);
+    all.sort(function(a,b){ return a.ts-b.ts; });
+    return all.slice(-40);
   }
 
   // ---------- list ----------
