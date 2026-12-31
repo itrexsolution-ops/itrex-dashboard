@@ -73,7 +73,7 @@
   var URL_ = "https://myxzkcvtkyriekhxxijq.supabase.co";
   var KEY_ = "sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9";
   var DEMO = new URLSearchParams(location.search).has("demo");
-  var DAYS = 5;
+  var DAYS = 14;
   var el = function(id){ return document.getElementById(id); };
   var state = { symbol:null, tf:"M5", groups:new Set(), signals:[], decisions:[], candles:[], sel:null };
 
@@ -135,8 +135,15 @@
     var syms = [];
     state.candles.forEach(function(c){ if(syms.indexOf(c.symbol)<0) syms.push(c.symbol); });
     if(!syms.length){ show("Keine Kerzendaten vorhanden."); return; }
+    var latest = {}, count = {};
+    state.candles.forEach(function(c){
+      if(!latest[c.symbol] || c.t > latest[c.symbol]) latest[c.symbol] = c.t;
+      count[c.symbol] = (count[c.symbol]||0)+1;
+    });
+    syms.sort(function(a,b){ return (latest[b]||0)-(latest[a]||0) || (count[b]||0)-(count[a]||0); });
     var pref = syms.filter(function(s){ return /XAUUSD/i.test(s); });
-    state.symbol = pref[0] || syms[0];
+    state.symbol = (pref[0] || syms[0]);
+    syms = pref.concat(syms.filter(function(s){ return pref.indexOf(s)<0; }));
     var sel = el("symbol");
     sel.innerHTML = syms.map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join("");
     sel.value = state.symbol;
@@ -228,7 +235,7 @@
     setMarkers(markers);
     try { drawZones(bars, sigs); } catch(e) { window.__errz = String(e); }
     try { drawLines(sigs); } catch(e) { window.__errl = String(e); }
-    renderList(sigs);
+    renderList(visibleSignals().slice(-40));
     chart.timeScale().fitContent();
     setTimeout(paintOverlay, 80); setTimeout(paintOverlay, 400); setTimeout(paintOverlay, 1200);
   }
