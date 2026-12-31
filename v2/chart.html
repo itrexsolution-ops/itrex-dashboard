@@ -229,7 +229,7 @@
     try { drawZones(bars, sigs); } catch(e) { console.error("zonen", e); }
     renderList(sigs);
     chart.timeScale().fitContent();
-    setTimeout(paintOverlay, 60);
+    setTimeout(paintOverlay, 80); setTimeout(paintOverlay, 400); setTimeout(paintOverlay, 1200);
   }
 
   var markersApi = null;
@@ -257,7 +257,7 @@
       var hi = (s.entry_lo!=null && s.entry_hi!=null) ? Math.max(s.entry_lo,s.entry_hi) : s.entry_hi;
       if(lo==null||hi==null) return null;
       if(lo===hi) hi = lo + 0.5;
-      return { t1:s.ts, t2:s.ts+45*60, lo:lo, hi:hi, sl:s.sl, tps:parseTps(s.tps), buy:buy };
+      return { t1:nearestBarTime(bars, s.ts), t2:nearestBarTime(bars, s.ts+45*60), lo:lo, hi:hi, sl:s.sl, tps:parseTps(s.tps), buy:buy };
     }).filter(Boolean);
     paintOverlay();
   }
