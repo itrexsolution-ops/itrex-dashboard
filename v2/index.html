@@ -133,6 +133,28 @@ body{font-size:16px}
   .gcard .pl,.tcard .pl{font-size:24px}
   #tabs button{min-height:66px}
 }
+
+
+/* ---- Stufe 2 (31.12.2026): RexHub-Karten, grosse Kommandos, Farbkarten ---- */
+.rx-cmdbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
+.rx-cmdbar button{min-height:78px;border:0;border-radius:22px;font-size:21px;font-weight:800;letter-spacing:.03em;color:#fff}
+.rx-cmdbar .rx-stop{background:#d9443b}
+.rx-cmdbar .rx-go{background:#1f9d55}
+.rx-cmdbar button:disabled{opacity:.4}
+.rx-cmdnote{margin:0 2px 16px;font-size:13px;line-height:1.5;color:var(--mut)}
+.rx-pcard{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.rx-pc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rx-pcard.rx-has-grip .rx-pc-top{padding-right:44px}
+.rx-pc-name{font-size:20px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.rx-pc-status{font-size:14px;color:var(--mut);margin-top:7px;line-height:1.5}
+.rx-pc-nums{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:8px}
+.rx-pc-pl{font-size:26px;font-weight:800}
+.rx-open{width:100%;min-height:62px;margin-top:12px;border:0;border-radius:18px;background:var(--pill);color:var(--tx);font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.rx-open span:last-child{font-size:28px;line-height:1;color:var(--mut)}
+.rx-pcard .rx-expand{margin-top:10px}
+.rx-signal.rx-buy{border-inline-start:6px solid var(--ok)}
+.rx-signal.rx-sell{border-inline-start:6px solid var(--bad)}
+.rx-preview{position:sticky;top:0;z-index:60;background:#7a4a00;color:#fff;font-size:13px;font-weight:700;padding:9px 12px;text-align:center}
 </style>
 </head>
 <body>
@@ -436,6 +458,7 @@ const SUB = {agent:1,log:1,sec:1,telegram:1};
 
 // ---------- Laden ----------
 async function load() {
+  if (S.vorschau) return;
   if (S.loading) return; S.loading = true;
   try { $("stamp").textContent = "Aktualisiere ..."; } catch(e) {}
   try {
@@ -651,7 +674,8 @@ function viewSignalCard(x, details){
   const title=x.side==="BUY" ? "Kauf (BUY)" : x.side==="SELL" ? "Verkauf (SELL)" : "Richtung nicht gemeldet";
   const target=viewTargets(x.tps), entry=Number(x.entry_lo)>0 && Number(x.entry_hi)>0 && Number(x.entry_lo)!==Number(x.entry_hi)?`${viewFmtPrice(x.entry_lo)} bis ${viewFmtPrice(x.entry_hi)}`:viewFmtPrice(Number(x.entry_lo)>0?x.entry_lo:x.entry_hi);
   const metric=(cls,label,v)=>`<div class="rx-metric rx-${cls}"><span>${label}</span><b>${v}</b></div>`;
-  return `<article class="rx-signal"><div class="rx-signal-head"><div class="rx-eyebrow">Signal des Gebers</div><h3>${title}</h3><div class="rx-sig-meta">${esc(x.group_name || "Signalgeber nicht gemeldet")} · ${fmtTs(x.ts)}</div></div>
+  const side = x.side==="BUY" ? " rx-buy" : x.side==="SELL" ? " rx-sell" : "";
+  return `<article class="rx-signal${side}"><div class="rx-signal-head"><div class="rx-eyebrow">Signal des Gebers</div><h3>${title}</h3><div class="rx-sig-meta">${esc(x.group_name || "Signalgeber nicht gemeldet")} · ${fmtTs(x.ts)}</div></div>
   <div class="rx-signal-grid" aria-label="Werte aus dem Signal">${metric("entry","Einstieg",entry)}${metric("stop","Stop-Loss",viewFmtPrice(x.sl))}${target.length?target.map((v,i)=>metric("goal",`Ziel TP${i+1}`,viewFmtPrice(v))).join(""):metric("goal","Kursziel","Nicht gemeldet")}</div>
   <div class="rx-signal-footer"><span>Kein Nachweis einer Order oder Ausführung.</span>${details||""}</div></article>`;
 }
@@ -1035,10 +1059,13 @@ function homeGroups(a) {
     const mode = traderMode(n), pill = mode==="live"?`<span class="pill">LIVE</span>`:mode==="demo"?`<span class="pill">DEMO</span>`:`<span class="tag">aus</span>`;
     const lt = lastSig(n);
     const grip=S.sigPinOwner && arr.length>1?`<button class="rx-grip" type="button" aria-label="${esc(n)} verschieben" title="Zum Verschieben halten und ziehen" aria-describedby="rx-drag-help"><svg aria-hidden="true" viewBox="0 0 18 24"><circle cx="9" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/></svg></button>`:'';
-    return `<div class="rx-start-row" data-start-name="${esc(n)}"><details class="gcard rx-start-provider${grip?' rx-has-grip':''}" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary>
-     <span class="row2"><b>${esc(n)}</b>${pill}</span></summary>
-     <div class="row2" style="margin-top:6px"><span class="note" style="margin:0">Signal: ${lt?fmtT(lt):"-"}</span><span class="pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
-     <div class="note" style="margin-top:2px">${p.n} Trades (${PER[S.per]}) · ${o.sig||0} Signale${openL.length?` · <b>${openL.length} offen${fl!=null?' <span class="'+cls(fl)+'">'+sg(fl)+'</span>':""}</b>`:""}</div><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></details>${grip}</div>`; }).join("");
+    return `<div class="rx-start-row" data-start-name="${esc(n)}"><article class="rx-pcard rx-start-provider${grip?' rx-has-grip':''}">
+     <div class="rx-pc-top"><b class="rx-pc-name">${esc(n)}</b>${pill}</div>
+     <div class="rx-pc-status">Letztes Signal: ${lt?fmtT(lt):"-"} · ${o.sig||0} Signale · ${p.n} Trades (${PER[S.per]})${openL.length?` · <b>${openL.length} offen</b>`:""}</div>
+     <div class="rx-pc-nums"><span class="note" style="margin:0">${PER[S.per]}${fl!=null?` · schwebend <b class="${cls(fl)}">${sg(fl)}</b>`:""}</span><span class="rx-pc-pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
+     <button class="rx-open" type="button" onclick="gopen('${esc(n).replace(/'/g,"\\'")}')"><span>Öffnen</span><span aria-hidden="true">&rsaquo;</span></button>
+     <details class="rx-expand" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary><span><strong>Mehr zu dieser Gruppe</strong><small>Positionen, Signale, Nachrichten, Statistik</small></span></summary><div class="rx-inside"><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></div></details>
+    </article>${grip}</div>`; }).join("");
   return `<div class="card"><h2>Deine Gruppen (${a.toUpperCase()})</h2><div class="row2" style="margin-bottom:9px"><span class="note rx-order-origin">${personal.some(n=>names.has(n))?"Deine gespeicherte Anzeigereihenfolge":"Automatisch: offene Positionen, dann letztes Signal"}</span><button class="sec" type="button" id="rx-edit-home-order" data-rx-return="home-sort">Gruppen sortieren</button></div><details data-rx-key="${esc("start-groups|"+a)}" class="rx-start-list" ${S.startListClosed?.has(a)?"":"open"}><summary>${arr.length} ${arr.length===1?"Gruppe":"Gruppen"} anzeigen / einklappen</summary>${S.sigPinOwner&&arr.length>1?'<p class="note" id="rx-drag-help">Drei Punkte halten und ziehen. Mit Tastatur: ↑ oder ↓. Nur die Anzeige ändert sich.</p>':''}<div class="rx-start-rows">${cards||`<div class="note">Keine Gruppendaten.</div>`}</div></details><p class="rx-drag-status" role="status"></p></div>`;
 }
 function fmtMin(m){ return m>=2880 ? Math.round(m/1440)+" Tagen" : m>=120 ? Math.round(m/60)+" Std" : m+" min"; }
@@ -1110,9 +1137,77 @@ async function svSend(g, v) {
 function bindSv() {
   document.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { const [g, v] = b.dataset.sv.split("|"); svSend(g, v); });
 }
+// ---- Grosse Kommandoleiste: Demo mit einem Griff anhalten und wieder starten ----
+function demoGroupNames() {
+  const names = new Set(Object.keys(groupStats("demo")));
+  for (const n of Object.keys(S.cfg.groups||{})) names.add(n);
+  const t = traderEff("demo"); for (const g of ((t&&t.groups)||[])) names.add(String(g));
+  return [...names];
+}
+function variantOf(n) {
+  for (const r of (S.D.gs||[])) {
+    if (r.group_name !== n) continue;
+    try { const d = JSON.parse(r.data); if (d && d.aktiv) return String(d.aktiv); } catch(e) {}
+  }
+  return null;
+}
+function cmdBar() {
+  const demoOn = demoGroupNames().filter(n=>traderMode(n)==="demo").length;
+  const sL = statusOf("live");
+  const liveTxt = sL.stop ? "Live ist am PC gesperrt (STOP)." : "Live bleibt unberuehrt.";
+  return `<div class="rx-cmdbar">
+   <button class="rx-stop" data-svcmd="stop" ${S.aal2?"":"disabled"}>STOPP</button>
+   <button class="rx-go" data-svcmd="start" ${S.aal2?"":"disabled"}>Start</button></div>
+  <div class="rx-cmdnote">Stoppt oder startet die <b>Demo</b>-Gruppen (${demoOn} handeln gerade). ${liveTxt}${S.aal2?"":" Zum Schalten fehlt die 2-Faktor-Freigabe (Sicherheit)."}${S.svAll?`<br><b>${esc(S.svAll)}</b>`:""}</div>`;
+}
+async function svAll(stop) {
+  if (!S.aal2) { askMfa(); return; }
+  const act = demoGroupNames().filter(n=>traderMode(n)==="demo");
+  const plan = {};
+  if (stop) {
+    if (!act.length) { S.svAll = "Es handelt gerade keine Gruppe im Demo."; render(); return; }
+    const known = {}; for (const n of act) { const v = variantOf(n); if (v && v!=="AUS") known[n] = v; }
+    try { localStorage.setItem("itrex_demo_stop", JSON.stringify({ts: now(), variants: known})); } catch(e) {}
+    for (const n of act) plan[n] = "AUS";
+  } else {
+    let save = null; try { save = JSON.parse(localStorage.getItem("itrex_demo_stop")||"null"); } catch(e) {}
+    for (const [n,x] of Object.entries((save&&save.variants)||{})) if (x && x!=="AUS") plan[n] = x;
+    if (!Object.keys(plan).length) { S.svAll = "Kein vorheriger Zustand gespeichert. Bitte in der Gruppe die Variante waehlen."; render(); return; }
+  }
+  const names = Object.keys(plan);
+  S.svAll = (stop?"Halte an: ":"Starte: ") + names.join(", ") + " ..."; render();
+  const jobs = [];
+  for (const n of names) {
+    const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
+    const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "set_variant", params: { group: n, variant: plan[n], approved_by: "dashboard-arment" }, nonce });
+    jobs.push({ n, nonce, err: error && error.message });
+  }
+  await new Promise(r => setTimeout(r, 6000));
+  let ok = 0; const bad = [];
+  for (const j of jobs) {
+    if (j.err) { bad.push(j.n + " (Senden: " + j.err + ")"); continue; }
+    try {
+      const { data } = await sb.from("agent_cmds").select("status,result").eq("nonce", j.nonce).limit(1);
+      const row = data && data[0];
+      if (row && row.status === "ok") ok++;
+      else if (row && row.status && row.status !== "neu") bad.push(j.n + ": " + (row.result || row.status));
+      else bad.push(j.n + ": keine Antwort vom PC");
+    } catch(e) { bad.push(j.n + ": Fehler"); }
+  }
+  S.svAll = ok + " von " + jobs.length + " uebernommen." + (bad.length ? " Nicht bestaetigt: " + bad.join(" · ") : "");
+  render(); load();
+}
+function bindCmd() {
+  document.querySelectorAll("[data-svcmd]").forEach(b => b.onclick = () => {
+    const stop = b.dataset.svcmd === "stop";
+    const txt = stop ? "Demo wirklich anhalten? Alle Demo-Gruppen hoeren auf zu handeln. Live bleibt unberuehrt."
+                     : "Demo wieder starten? Die zuletzt gemerkten Varianten werden zurueckgesetzt.";
+    if (confirm(txt)) svAll(stop);
+  });
+}
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
-  return viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
+  return cmdBar() + viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
    + ((S.D.gs||[]).length ? `<details class="card rx-all-stats" data-rx-key="start-stat-global"><summary>Alle Geber vergleichen · bisherige Ansicht</summary>${groupStatsCard()}</details>` : "")
@@ -2007,7 +2102,7 @@ function render() {
   }
   if (S.page==="akademie" && !S.akaOn) { S.akaOn = true; try { AKA.mount($("p_akademie"), sb); } catch(e) { $("p_akademie").innerHTML = "<div class=\"note\">Akademie konnte nicht geladen werden.</div>"; S.akaOn = false; } }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
-  if (S.page==="home") { const list=document.querySelector("#homegroups .rx-start-list"); if(list)list.ontoggle=()=>{if(!list.isConnected)return;const map=S.startListClosed||(S.startListClosed=new Set());if(list.open)map.delete(S.acc);else map.add(S.acc);}; bindSv(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
+  if (S.page==="home") { const list=document.querySelector("#homegroups .rx-start-list"); if(list)list.ontoggle=()=>{if(!list.isConnected)return;const map=S.startListClosed||(S.startListClosed=new Set());if(list.open)map.delete(S.acc);else map.add(S.acc);}; bindSv(); bindCmd(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
   if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
   if (S.page==="home" && S.gmenu && S.gsec==="readmsg") viewLoadMessages(S.gmenu);
@@ -2018,11 +2113,66 @@ function render() {
 window.addEventListener("resize", () => { if (S.D && S.page==="home" && !startDrag) render(); });
 setInterval(() => window.__tick && window.__tick(), 1000);
 setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
+// ---------- Vorschau mit Beispieldaten (nur Aufbau ansehen, keine echten Kontodaten) ----------
+function __vorschau() {
+  const t = now(), H = 3600, D0 = 86400;
+  S.vorschau = true; S.acc = "demo"; S.aal2 = false;
+  const snaps = [];
+  for (let i = 40; i >= 0; i--) {
+    snaps.push({ts: t - i*H, account: "demo", balance: 597500, equity: 597500 + Math.round(Math.sin(i/4)*380) + (40-i)*11, credit: 0, margin_free: 590000, positions: 1});
+    snaps.push({ts: t - i*H, account: "live", balance: 2480, equity: 2480 + (40-i)*2, credit: 0, margin_free: 2480, positions: 0});
+  }
+  const mkDeal = (acc, id, entry, exit, grp, side, prof, ts) => ([
+    {account: acc, ticket: id, time: ts, symbol: "XAUUSD-VIP", type: side, entry: 0, volume: 1.0, price: entry, profit: 0, commission: 0, swap: 0, position_id: id, comment: "itrex:" + grp},
+    {account: acc, ticket: id + 1, time: ts + 5400, symbol: "XAUUSD-VIP", type: side, entry: 1, volume: 1.0, price: exit, profit: prof, commission: -0.7, swap: 0, position_id: id, comment: "itrex:" + grp + " [tp1]"}
+  ]);
+  const deals = [
+    ...mkDeal("demo", 765594640, 4032.15, 4041.60, "Lane A", 0, 64.50, t - 6*H),
+    ...mkDeal("demo", 765615138, 4044.80, 4052.10, "Lane B", 0, 73.10, t - 4*H),
+    ...mkDeal("demo", 765402311, 4018.40, 4012.05, "Gold VIP Signal TM", 1, 41.20, t - 2*D0),
+    ...mkDeal("demo", 765388904, 4009.75, 4001.30, "NOVA", 0, 28.90, t - 2*D0 - 3*H)
+  ];
+  const pos = [
+    {ts: t - 120, account: "demo", ticket: 765700001, symbol: "XAUUSD-VIP", type: 0, volume: 1.0, price_open: 4038.40, sl: 4029.90, tp: 4055.40, profit: 37.60, comment: "itrex:Gold VIP Signal TM"},
+    {ts: t - 120, account: "live", ticket: 0, symbol: "", type: 0, volume: 0, price_open: 0, sl: 0, tp: 0, profit: 0, comment: ""}
+  ];
+  const sigs = [
+    {ts: t - 3*H, group_name: "Gold VIP Signal TM", kind: "signal", side: "BUY", entry_lo: 4036.10, entry_hi: 4039.80, sl: 4028.50, tps: [4048, 4055, 4062]},
+    {ts: t - 5*H, group_name: "NOVA", kind: "signal", side: "SELL", entry_lo: 4045.20, entry_hi: 4045.20, sl: 4052.00, tps: [4038, 4031]},
+    {ts: t - 7*H, group_name: "Lane A", kind: "signal", side: "BUY", entry_lo: 4030.00, entry_hi: 4030.00, sl: 4022.00, tps: [4046]},
+    {ts: t - 9*H, group_name: "Lane B", kind: "signal", side: "BUY", entry_lo: 4042.50, entry_hi: 4042.50, sl: 4034.50, tps: [4058, 4066]},
+    {ts: t - 26*H, group_name: "Gold VIP Signal TM", kind: "signal", side: "SELL", entry_lo: 4022.40, entry_hi: 4024.90, sl: 4031.10, tps: [4012, 4005]}
+  ];
+  const dec = [
+    {ts: t - 3*H, account: "demo", group_name: "Gold VIP Signal TM", side: "BUY", lot: 1.0, mode: "demo", verdict: "GESENDET", reason: "", sl: 4028.50},
+    {ts: t - 5*H, account: "demo", group_name: "NOVA", side: "SELL", lot: 0.10, mode: "demo", verdict: "GESENDET", reason: "", sl: 4052.00},
+    {ts: t - 9*H, account: "demo", group_name: "Lane B", side: "BUY", lot: 1.1, mode: "demo", verdict: "GESENDET", reason: "", sl: 4034.50}
+  ];
+  S.D = {snaps, dec, deals, pos, logs: [], hb: [
+      {account: "demo", ts: t - 45, ok: true, note: ""},
+      {account: "live", ts: t - 50, ok: true, note: ""},
+      {account: "status", ts: t - 60, ok: true, note: JSON.stringify({stop: true, live_switch: false, mode_live: false})}
+    ], sigs, ev: [], pub: [], tg: [], acmd: [], ast: [], ms: [], gs: [
+      {ts: t - 600, group_name: "Gold VIP Signal TM", data: JSON.stringify({aktiv: "RUN", n: 24})},
+      {ts: t - 600, group_name: "NOVA", data: JSON.stringify({aktiv: "B", n: 6})}
+    ], err: null};
+  S.cfg = {groups: {"Gold VIP Signal TM": {}, "NOVA": {}, "Lane A": {}, "Lane B": {}}};
+  S.D.lst = [
+    {account: "demo", ts: t - 60, data: {trader: {groups: ["Gold VIP Signal TM", "NOVA", "Lane A", "Lane B"], multi: {}, lot_cap: 0.5}}},
+    {account: "live", ts: t - 60, data: {trader: {groups: [], multi: {}, lot_cap: 0.01}}}
+  ];
+  $("login").classList.add("hide"); $("mfa").classList.add("hide"); $("app").classList.remove("hide");
+  const b = document.createElement("div"); b.className = "rx-preview";
+  b.textContent = "VORSCHAU mit Beispieldaten · keine echten Kontodaten";
+  document.body.prepend(b);
+  render();
+}
 sb.auth.getSession().then(({data,error}) => {
   if(error) { window.rexBoot.stop(); return; }
   window.rexBoot.ready();
   if (data.session) return start();
 }).catch(()=>window.rexBoot.stop());
+if (/[?&]vorschau=1/.test(location.search)) { try { __vorschau(); } catch(e) { document.body.innerHTML = "<pre style=\"padding:20px\">" + (e && e.message) + "</pre>"; } }
 
 </script>
 <div id="upd" class="upd hide">Neue Version bereit &middot; Tippen zum Aktualisieren</div>
