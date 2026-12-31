@@ -52,7 +52,9 @@ function uhr(ts: number): string {
 }
 
 function istGold(group: string): boolean {
-  return GOLD.includes(String(group ?? "").trim().toLowerCase());
+  const g = String(group ?? "").trim().toLowerCase();
+  if (GOLD.includes(g)) return true;
+  return /gold/.test(g); // Gruppen mit "Gold" im Namen handeln XAUUSD
 }
 
 function schluessel(rec: Record<string, unknown>): string {
