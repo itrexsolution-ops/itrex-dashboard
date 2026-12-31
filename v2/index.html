@@ -533,6 +533,25 @@ body{font-size:15px}
 #moLotNum{width:96px;min-height:44px;border-radius:10px;border:1px solid #2b3a5c;background:#16203a;color:#eaf2ff;
  font-size:15px;font-weight:700;text-align:right;padding:8px 10px}
 #moLots .chip{padding:9px 12px;font-size:13px}
+
+/* ==== Farbjustage nach Maiks Karte (31.12. 10:11): helleres, saettigeres Blau, warmes Gold ==== */
+[data-theme=rex] .mjv-hero,[data-theme=rex] .rx-signal{
+ background:radial-gradient(120% 90% at 50% -10%,rgba(88,158,232,.55),rgba(88,158,232,0) 62%),
+            radial-gradient(80% 70% at 100% 0%,rgba(32,150,140,.32),rgba(32,150,140,0) 55%),
+            linear-gradient(165deg,#1c4680 0%,#173d70 42%,#0f284c 100%)}
+[data-theme=rex] .mjv-tile,[data-theme=rex] .rx-tile{
+ background:linear-gradient(180deg,rgba(32,54,84,.92),rgba(22,40,66,.92));border-color:#3a5f92}
+[data-theme=rex] .mjv-tile.up,[data-theme=rex] .rx-signal .rx-goal{
+ background:linear-gradient(180deg,rgba(12,64,48,.85),rgba(8,40,32,.85));border-color:rgba(74,214,140,.55)}
+[data-theme=rex] .mjv-tile.up span,[data-theme=rex] .rx-signal .rx-goal span{color:#5fe3a1}
+[data-theme=rex] .mjv-tile.up b,[data-theme=rex] .rx-signal .rx-goal b{color:#c9f7de}
+[data-theme=rex] .mjv-tile.dn,[data-theme=rex] .rx-signal .rx-stop{
+ background:linear-gradient(180deg,rgba(74,32,40,.85),rgba(46,20,28,.85));border-color:rgba(226,120,130,.6)}
+[data-theme=rex] .rx-signal .rx-entry{border-color:#3f7cbf;background:linear-gradient(180deg,rgba(32,54,84,.92),rgba(22,40,66,.92))}
+[data-theme=rex] .mjv-btn,[data-theme=rex] .rx-signal-footer button:not(.sec),[data-theme=rex] .rx-open{
+ background:linear-gradient(180deg,#ffe0a0 0%,#f9c163 42%,#eda23a 74%,#d98c1f 100%)}
+[data-theme=rex] .mjv,[data-theme=rex] .rx-signal{border:1px solid rgba(255,255,255,.20)}
+[data-theme=rex] .mjv-big,[data-theme=rex] .rx-sig-sym{color:#7cc4ff;text-shadow:0 0 30px rgba(110,180,255,.65),0 2px 1px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>

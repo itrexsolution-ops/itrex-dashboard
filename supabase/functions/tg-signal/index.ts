@@ -110,8 +110,10 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown): N
 
 function kachel(label: string, wert: string, art: "entry" | "stop" | "goal" | "plain", breite = 0): Node {
   const farbe = art === "stop" ? "#fca5a5" : art === "goal" ? "#4ade80" : "#8fb0d6";
-  const rand = art === "stop" ? "rgba(248,113,113,.55)" : art === "goal" ? "rgba(74,222,128,.5)" : art === "entry" ? "#3b6ea8" : "#2a4a72";
-  const bg = art === "stop" ? "rgba(40,12,16,.55)" : art === "goal" ? "rgba(9,38,26,.55)" : "rgba(10,26,48,.6)";
+  const rand = art === "stop" ? "rgba(226,120,130,.60)" : art === "goal" ? "rgba(74,214,140,.55)" : art === "entry" ? "#3f7cbf" : "#3a5f92";
+  const bg = art === "stop" ? "linear-gradient(180deg,rgba(74,32,40,.85),rgba(46,20,28,.85))" :
+             art === "goal" ? "linear-gradient(180deg,rgba(12,64,48,.80),rgba(8,40,32,.80))" :
+             "linear-gradient(180deg,rgba(32,54,84,.92),rgba(22,40,66,.92))";
   return el("div", {
     display: "flex", flexDirection: "column", justifyContent: "center",
     border: `1px solid ${rand}`, borderRadius: 16, background: bg, padding: "12px 16px",
@@ -136,10 +138,12 @@ async function karteBild(r: Record<string, unknown>): Promise<Uint8Array> {
     zeilen.push(el("div", { display: "flex", gap: 10, marginTop: 10 },
       tps.slice(i, i + 3).map((t, k) => kachel(`TP${i + k + 1}`, n2(t), "goal", 280))));
   }
-  const vnode = el("div", {
-    display: "flex", flexDirection: "column", width: "920px",
-    background: "linear-gradient(135deg,#0b2246 0%,#1d4780 48%,#0a1d3a 100%)",
-    padding: "30px", borderRadius: "34px",
+  const panel = el("div", {
+    display: "flex", flexDirection: "column", width: "896px",
+    background: "radial-gradient(120% 90% at 50% -10%,rgba(88,158,232,.55),rgba(88,158,232,0) 62%)," +
+                "radial-gradient(80% 70% at 100% 0%,rgba(32,150,140,.35),rgba(32,150,140,0) 55%)," +
+                "linear-gradient(165deg,#1c4680 0%,#173d70 42%,#0f284c 100%)",
+    padding: "30px", borderRadius: "30px",
   }, [
     el("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, [
       el("div", { display: "flex", alignItems: "center", gap: 12 }, [
@@ -176,10 +180,13 @@ async function karteBild(r: Record<string, unknown>): Promise<Uint8Array> {
     ...zeilen,
     el("div", {
       display: "flex", alignItems: "center", justifyContent: "center", marginTop: 18,
-      background: "linear-gradient(180deg,#ffe79b 0%,#ffce55 40%,#f0b125 72%,#d99a12 100%)",
+      background: "linear-gradient(180deg,#ffe0a0 0%,#f9c163 42%,#eda23a 74%,#d98c1f 100%)",
       borderRadius: 999, padding: "18px 0", fontSize: 32, color: "#2a1f05", fontWeight: 700,
     }, "Jetzt umsetzen (Demo)"),
   ]);
+  const vnode = el("div", {
+    display: "flex", width: "920px", background: "#ffffff", padding: "18px", borderRadius: "44px",
+  }, [panel]);
   const svg = await satori(vnode as never, {
     width: 920, fonts: [{ name: "Inter", data: await schrift(), weight: 700, style: "normal" }],
   } as never);
