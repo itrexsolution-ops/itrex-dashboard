@@ -114,9 +114,9 @@
     </div>
 
     <div class="card" style="margin-top:10px">
-      <div class="lbl" style="margin:0 0 6px">Größe · max. 1,00</div>
+      <div class="lbl" style="margin:0 0 6px">Größe · max. 8,00</div>
       <div class="stepper"><button id="lotMinus">−</button><span class="val" id="lotVal">0,10 Lot</span><button id="lotPlus">+</button></div>
-      <input type="range" id="lotRange" min="1" max="100" value="10">
+      <input type="range" id="lotRange" min="1" max="800" value="10">
     </div>
 
     <div class="card" style="margin-top:10px">
@@ -217,7 +217,7 @@
     $("step2").style.display="none"; $("step3").style.display="block";
     drawCheck(); window.scrollTo(0,0);
   };
-  function setLot(v){ st.lot = Math.min(1, Math.max(0.01, Math.round(v*100)/100)); drawCheck(); }
+  function setLot(v){ st.lot = Math.min(8, Math.max(0.01, Math.round(v*100)/100)); drawCheck(); }
   function setRisk(v){ st.risk = Math.min(200, Math.max(5, Math.round(v))); drawCheck(); }
   $("lotMinus").onclick = function(){ setLot(st.lot-0.01); };
   $("lotPlus").onclick  = function(){ setLot(st.lot+0.01); };
@@ -268,7 +268,7 @@
   var q = function(k){ var m = new RegExp("[?&]"+k+"=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; };
   var qp = Number(q("px")); if (qp > 0) price = qp;
   if (q("side") === "BUY" || q("side") === "SELL") st.side = q("side");
-  if (Number(q("lot")) > 0) st.lot = Math.min(1, Math.max(0.01, Number(q("lot"))));
+  if (Number(q("lot")) > 0) st.lot = Math.min(8, Math.max(0.01, Number(q("lot"))));
   if (Number(q("risk")) > 0) st.risk = Math.min(200, Math.max(5, Number(q("risk"))));
   if (q("rr") !== null) st.rr = Number(q("rr"));
 

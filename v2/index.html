@@ -523,6 +523,11 @@ body{font-size:15px}
 
 [data-theme=rex] .rx-start-provider .rx-open{background:linear-gradient(180deg,#1a2540,#121b2e);border:1px solid rgba(255,203,92,.55);color:#ffd970;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+
+#moLots{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+#moLots .chip{border:1px solid #2b3a5c;background:linear-gradient(180deg,#16203a,#111a2e);border-radius:10px;padding:9px 13px;
+ font-size:13.5px;color:#cfe0f7;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#moLots .chip.on{border-color:#5eb0ff;background:#1b2b47;color:#eaf2ff;font-weight:800;box-shadow:0 0 0 2px rgba(94,176,255,.18)}
 </style>
 </head>
 <body>
@@ -1313,6 +1318,13 @@ function updCard(u, a, n) {
    ${botLine}
    ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
 }
+const MO_LOTS = [0.05, 0.08, 0.1, 0.2, 0.5, 0.8, 1.0];
+function moLotPicker(a) {
+  if (a !== "demo") return "";
+  const cur = S.moLot || 0.1;
+  return `<div style="margin:0 0 12px"><div class="note" style="margin:0 0 6px">Größe für eigene Positionen (Demo). Der Stop-Loss kommt vom Signal.</div>
+   <div class="chips" id="moLots">${MO_LOTS.map(v=>`<div class="chip${Math.abs(v-cur)<1e-9?" on":""}" data-lot="${v}">${n2(v)} Lot</div>`).join("")}</div></div>`;
+}
 function sigSec(a, n) {
   const d = S.sigraw && S.sigraw.g===n ? S.sigraw : null;
   let list;
@@ -1340,10 +1352,10 @@ function sigSec(a, n) {
     return { ts: x.ts, html: viewSignalCard({...x, group_name:n}, verdict + moBtns + rawBox) };
   });
   if (Array.isArray(list)) list = list.concat((d.upds||[]).map(u=>updCard(u,a,n))).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
-  const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
+  const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position in der oben gewaehlten Groesse, mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
     : `<div class="note" style="margin-top:6px">Manuelles Oeffnen auf LIVE gibt es erst nach deiner ausdruecklichen Freigabe. Auf DEMO kannst du es unten je Signal nutzen.</div>`;
   const nUpd = d ? (d.upds||[]).length : 0;
-  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen. Erfasst werden Signale und Management-Nachrichten (Texte gekuerzt); der restliche Chat der Gruppe wird nicht gespeichert.</div>${moHint}<div style="margin-top:8px">${list}</div></div>`;
+  return `<div class="card"><h2>Signale & Nachrichten</h2><div class="note">Letzte ${d?d.rows.length:60} Signale${nUpd?` und ${nUpd} Nachrichten`:""} dieser Gruppe - auch nicht ausgefuehrte - und was der Bot daraus gemacht hat. Jeder Eintrag hat seinen Originaltext zum Aufklappen. Erfasst werden Signale und Management-Nachrichten (Texte gekuerzt); der restliche Chat der Gruppe wird nicht gespeichert.</div>${moHint}${moLotPicker(a)}<div style="margin-top:8px">${list}</div></div>`;
 }
 function repSec(a, n) {
   const days = S.repdays||10;
@@ -1916,12 +1928,13 @@ async function moSend(g, side, sl, tp, i, sigts) {
   if (!S.aal2) { askMfa(); return; }
   S.mo = S.mo || [];
   const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)+Date.now());
-  const entry = { g, i, tp, sigts, nonce, status: "sende", result: "", ts: now() };
+  const entry = { g, i, tp, sigts, nonce, status: "sende", result: "", ts: now(), lot: Number(S.moLot)||0.1 };
   S.mo.push(entry); render();
-  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "manual_open", params: { group: g, side, sl, tp }, nonce });
+  const lot = Number(S.moLot) || 0.1;
+  const { error } = await sb.from("agent_cmds").insert({ ts: now(), kind: "manual_open", params: { group: g, side, sl, tp, lot }, nonce });
   if (error) { entry.status = "fehler"; entry.result = error.message; render(); return; }
   entry.status = "pc"; render();
-  try { await sb.from("copier_config").insert({ key: "trader_log", data: { ts: now(), nonce, manual_open: { group: g, side, sl, tp } } }); } catch (e) {}
+  try { await sb.from("copier_config").insert({ key: "trader_log", data: { ts: now(), nonce, manual_open: { group: g, side, sl, tp, lot } } }); } catch (e) {}
   for (let k = 0; k < 40; k++) {
     await new Promise(r => setTimeout(r, 3000));
     try {
@@ -1939,6 +1952,7 @@ async function moSend(g, side, sl, tp, i, sigts) {
 }
 function bindMo() {
   document.querySelectorAll("[data-mog]").forEach(b => b.onclick = () => moSend(b.dataset.mog, b.dataset.moside, +b.dataset.mosl, +b.dataset.motp, +b.dataset.moi, +b.dataset.mots));
+  document.querySelectorAll("#moLots .chip").forEach(c => c.onclick = () => { S.moLot = Number(c.dataset.lot); render(); });
 }
 function empfangLine(a, n) {
   const hb=statusOf(a), x=S.D.sigs.find(y=>y.group_name===n);
