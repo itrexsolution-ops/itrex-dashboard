@@ -4,6 +4,8 @@
 //   2) Klick auf den Knopf -> {callback_query: {...}} (kommt ueber die Weiterleitungs-Funktion)
 // Schutz: Kopfzeile x-webhook-secret. Klicks nur vom Besitzer (Telegram-ID unten).
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import satori from "https://esm.sh/satori@0.10.13";
+import { Resvg, initWasm } from "https://esm.sh/@resvg/resvg-wasm@2.6.2";
 
 const TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
 const SECRET = Deno.env.get("PUSH_SECRET") ?? "";
@@ -86,6 +88,122 @@ function karteText(r: Record<string, unknown>, zusatz = ""): string {
   return zeilen.join("\n");
 }
 
+
+// ---- Signalkarte als Bild (MJV-Look: Navy-Verlauf, hellblaue Schrift, gruene Kaestchen, Gold) ----
+let FONT: ArrayBuffer | null = null;
+let WASM_OK = false;
+async function schrift(): Promise<ArrayBuffer> {
+  if (FONT) return FONT;
+  const r = await fetch("https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.20/files/inter-latin-700-normal.woff");
+  FONT = await r.arrayBuffer();
+  return FONT;
+}
+async function wasm() {
+  if (WASM_OK) return;
+  const r = await fetch("https://esm.sh/@resvg/resvg-wasm@2.6.2/index_bg.wasm");
+  await initWasm(await r.arrayBuffer());
+  WASM_OK = true;
+}
+type Node = { type: string; props: Record<string, unknown> };
+const el = (type: string, style: Record<string, unknown>, children?: unknown): Node =>
+  ({ type, props: children === undefined ? { style } : { style, children } });
+
+function kachel(label: string, wert: string, art: "entry" | "stop" | "goal" | "plain", breite = 0): Node {
+  const farbe = art === "stop" ? "#fca5a5" : art === "goal" ? "#4ade80" : "#8fb0d6";
+  const rand = art === "stop" ? "rgba(248,113,113,.55)" : art === "goal" ? "rgba(74,222,128,.5)" : art === "entry" ? "#3b6ea8" : "#2a4a72";
+  const bg = art === "stop" ? "rgba(40,12,16,.55)" : art === "goal" ? "rgba(9,38,26,.55)" : "rgba(10,26,48,.6)";
+  return el("div", {
+    display: "flex", flexDirection: "column", justifyContent: "center",
+    border: `1px solid ${rand}`, borderRadius: 16, background: bg, padding: "12px 16px",
+    ...(breite ? { width: `${breite}px` } : {}),
+  }, [
+    el("div", { fontSize: 18, letterSpacing: 2, color: farbe, fontWeight: 700 }, label),
+    el("div", { fontSize: 34, color: "#ffffff", fontWeight: 700, marginTop: 4 }, wert),
+  ]);
+}
+
+async function karteBild(r: Record<string, unknown>): Promise<Uint8Array> {
+  const grp = String(r.group_name ?? "Signal");
+  const side = String(r.side ?? "").toUpperCase();
+  const lang = side === "BUY";
+  const richtung = side === "BUY" ? "LONG" : side === "SELL" ? "SHORT" : "OFFEN";
+  const lo = n2(r.entry_lo), hi = n2(r.entry_hi);
+  const einstieg = lo && hi && lo !== hi ? `${lo} - ${hi}` : (lo || hi || "nicht gemeldet");
+  const sl = n2(r.sl) || "nicht gemeldet";
+  const tps = tpListe(r.tps).slice(0, 6);
+  const zeilen: Node[] = [];
+  for (let i = 0; i < tps.length; i += 3) {
+    zeilen.push(el("div", { display: "flex", gap: 10, marginTop: 10 },
+      tps.slice(i, i + 3).map((t, k) => kachel(`TP${i + k + 1}`, n2(t), "goal", 280))));
+  }
+  const vnode = el("div", {
+    display: "flex", flexDirection: "column", width: "920px",
+    background: "linear-gradient(135deg,#0b2246 0%,#1d4780 48%,#0a1d3a 100%)",
+    padding: "30px", borderRadius: "34px",
+  }, [
+    el("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, [
+      el("div", { display: "flex", alignItems: "center", gap: 12 }, [
+        el("div", {
+          display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 4, width: 44, height: 44,
+          border: "3px solid #ffcb5c", borderRadius: 10, paddingBottom: 8,
+        }, [
+          el("div", { display: "flex", width: 7, height: 12, background: "#ffcb5c", borderRadius: 2 }),
+          el("div", { display: "flex", width: 7, height: 20, background: "#ffcb5c", borderRadius: 2 }),
+        ]),
+        el("div", { fontSize: 26, letterSpacing: 3, color: "#ffcb5c", fontWeight: 700 }, "ITREX · SIGNAL"),
+      ]),
+      el("div", {
+        display: "flex", alignItems: "center", gap: 8, border: "1px solid rgba(74,222,128,.55)",
+        borderRadius: 999, padding: "8px 18px", color: "#4ade80", fontSize: 20, letterSpacing: 2, background: "rgba(34,197,94,.12)",
+      }, [
+        el("div", { display: "flex", width: 10, height: 10, borderRadius: 999, background: "#4ade80", marginRight: 10 }),
+        el("div", { display: "flex", color: "#4ade80", fontSize: 20, letterSpacing: 2 }, "NEUES SIGNAL"),
+      ]),
+    ]),
+    el("div", { display: "flex", alignItems: "center", gap: 16, marginTop: 18 }, [
+      el("div", { fontSize: 96, color: "#6cb8ff", fontWeight: 700, letterSpacing: -2 }, "XAUUSD"),
+      el("div", {
+        display: "flex", border: `1px solid ${lang ? "rgba(74,222,128,.6)" : "rgba(248,113,113,.6)"}`,
+        borderRadius: 14, padding: "8px 18px", fontSize: 30, fontWeight: 700,
+        color: lang ? "#4ade80" : "#fca5a5", background: lang ? "rgba(34,197,94,.16)" : "rgba(239,68,68,.16)",
+      }, richtung),
+    ]),
+    el("div", { fontSize: 22, color: "#93a7c4", marginTop: 6 }, `${grp} · ${uhr(Number(r.ts ?? Date.now() / 1000))}`),
+    el("div", { display: "flex", gap: 10, marginTop: 18 }, [
+      kachel("EINSTIEG", einstieg, "entry", 425),
+      kachel("STOP-LOSS", sl, "stop", 425),
+    ]),
+    ...zeilen,
+    el("div", {
+      display: "flex", alignItems: "center", justifyContent: "center", marginTop: 18,
+      background: "linear-gradient(180deg,#ffe79b 0%,#ffce55 40%,#f0b125 72%,#d99a12 100%)",
+      borderRadius: 999, padding: "18px 0", fontSize: 32, color: "#2a1f05", fontWeight: 700,
+    }, "Jetzt umsetzen (Demo)"),
+  ]);
+  const svg = await satori(vnode as never, {
+    width: 920, fonts: [{ name: "Inter", data: await schrift(), weight: 700, style: "normal" }],
+  } as never);
+  await wasm();
+  return new Resvg(svg, { fitTo: { mode: "width", value: 920 } }).render().asPng();
+}
+
+function b64(u: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192));
+  return btoa(s);
+}
+
+async function foto(chatId: number | string, png: Uint8Array, text: string, kb: unknown[][]) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("photo", new Blob([png], { type: "image/png" }), "signal.png");
+  form.append("caption", text.slice(0, 1000));
+  form.append("parse_mode", "HTML");
+  form.append("reply_markup", JSON.stringify({ inline_keyboard: kb }));
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, { method: "POST", body: form });
+  return await r.json().catch(() => ({ ok: false }));
+}
+
 async function karte(r: Record<string, unknown>, trocken = false) {
   if (!r || !r.group_name) return new Response("ok");
   const grp = String(r.group_name);
@@ -98,15 +216,31 @@ async function karte(r: Record<string, unknown>, trocken = false) {
   const fuss = istGold(grp)
     ? "Ein Tipp setzt eine <b>Demo</b>-Position über den PC. Live bleibt gesperrt."
     : "Für dieses Symbol gibt es keinen Ein-Tipp-Knopf. Bitte in der App ansehen.";
-  if (trocken) return Response.json({ trocken: true, text: karteText(r, fuss), tasten: kb });
-  const res = await tg("sendMessage", {
-    chat_id: OWNER,
-    text: karteText(r, fuss),
-    parse_mode: "HTML",
-    reply_markup: { inline_keyboard: kb },
-    disable_web_page_preview: true,
-  });
-  return Response.json({ gesendet: !!res?.ok, message_id: res?.result?.message_id ?? null });
+  if (trocken) {
+    try {
+      const png = await karteBild(r);
+      return Response.json({ trocken: true, text: karteText(r, fuss), tasten: kb, bild: b64(png) });
+    } catch (e) {
+      return Response.json({ trocken: true, text: karteText(r, fuss), tasten: kb, bildfehler: String(e) });
+    }
+  }
+  let res: Record<string, any> = { ok: false };
+  let mitBild = false;
+  try {
+    const png = await karteBild(r);
+    res = await foto(OWNER, png, karteText(r, fuss), kb);
+    mitBild = !!res?.ok;
+  } catch (_) { /* faellt unten auf Text zurueck */ }
+  if (!mitBild) {
+    res = await tg("sendMessage", {
+      chat_id: OWNER,
+      text: karteText(r, fuss),
+      parse_mode: "HTML",
+      reply_markup: { inline_keyboard: kb },
+      disable_web_page_preview: true,
+    });
+  }
+  return Response.json({ gesendet: !!res?.ok, bild: mitBild, message_id: res?.result?.message_id ?? null });
 }
 
 async function klick(cb: Record<string, any>) {
@@ -163,7 +297,8 @@ async function klick(cb: Record<string, any>) {
   if (insErr) { await antwort("Senden fehlgeschlagen: " + insErr.message); return new Response("ok"); }
 
   await antwort("Auftrag an den PC gesendet (Demo).");
-  await tg("editMessageText", {
+  const istBild = Array.isArray(cb?.message?.photo);
+  await tg(istBild ? "editMessageCaption" : "editMessageText", {
     chat_id: chatId,
     message_id: msgId,
     parse_mode: "HTML",
