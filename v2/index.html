@@ -1061,8 +1061,8 @@ function homeGroups(a) {
     const grip=S.sigPinOwner && arr.length>1?`<button class="rx-grip" type="button" aria-label="${esc(n)} verschieben" title="Zum Verschieben halten und ziehen" aria-describedby="rx-drag-help"><svg aria-hidden="true" viewBox="0 0 18 24"><circle cx="9" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/></svg></button>`:'';
     return `<div class="rx-start-row" data-start-name="${esc(n)}"><article class="rx-pcard rx-start-provider${grip?' rx-has-grip':''}">
      <div class="rx-pc-top"><b class="rx-pc-name">${esc(n)}</b>${pill}</div>
-     <div class="rx-pc-status">Letztes Signal: ${lt?fmtT(lt):"-"} · ${o.sig||0} Signale · ${p.n} Trades (${PER[S.per]})${openL.length?` · <b>${openL.length} offen</b>`:""}</div>
-     <div class="rx-pc-nums"><span class="note" style="margin:0">${PER[S.per]}${fl!=null?` · schwebend <b class="${cls(fl)}">${sg(fl)}</b>`:""}</span><span class="rx-pc-pl ${cls(p.n?p.pl:null)}">${p.n?sg(p.pl):"-"}</span></div>
+     <div class="rx-pc-status">Letztes Signal: ${lt?fmtT(lt):"-"} · ${(o.sig||0)===1?"1 Signal":(o.sig||0)+" Signale"} · ${p.n===1?"1 Trade":p.n+" Trades"} (${PER[S.per]})${openL.length?` · <b>${openL.length} offen</b>`:""}</div>
+     <div class="rx-pc-nums"><span class="note" style="margin:0">${PER[S.per]}${fl!=null?` · schwebend <b class="${cls(fl)}">${sg(fl)}</b>`:""}</span>${p.n?`<span class="rx-pc-pl ${cls(p.pl)}">${sg(p.pl)}</span>`:""}</div>
      <button class="rx-open" type="button" onclick="gopen('${esc(n).replace(/'/g,"\\'")}')"><span>Öffnen</span><span aria-hidden="true">&rsaquo;</span></button>
      <details class="rx-expand" data-rx-key="${esc("start-group|"+a+"|"+n)}"><summary><span><strong>Mehr zu dieser Gruppe</strong><small>Positionen, Signale, Nachrichten, Statistik</small></span></summary><div class="rx-inside"><div class="rx-start-links">${viewGroupLink(n,a,"readpos","Positionen")}${viewGroupLink(n,a,"readsig","Signale und Bot-Entscheidungen")}${viewGroupLink(n,a,"readmsg","Nachrichten")}${viewGroupLink(n,a,"readstat","Statistik")}</div></div></details>
     </article>${grip}</div>`; }).join("");
@@ -2116,9 +2116,9 @@ setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
 // ---------- Vorschau mit Beispieldaten (nur Aufbau ansehen, keine echten Kontodaten) ----------
 function __vorschau() {
   const t = now(), H = 3600, D0 = 86400;
-  S.vorschau = true; S.acc = "demo"; S.aal2 = false;
+  S.vorschau = true; S.acc = "demo"; S.aal2 = true;
   const snaps = [];
-  for (let i = 40; i >= 0; i--) {
+  for (let i = 0; i <= 40; i++) {
     snaps.push({ts: t - i*H, account: "demo", balance: 597500, equity: 597500 + Math.round(Math.sin(i/4)*380) + (40-i)*11, credit: 0, margin_free: 590000, positions: 1});
     snaps.push({ts: t - i*H, account: "live", balance: 2480, equity: 2480 + (40-i)*2, credit: 0, margin_free: 2480, positions: 0});
   }
@@ -2165,14 +2165,25 @@ function __vorschau() {
   const b = document.createElement("div"); b.className = "rx-preview";
   b.textContent = "VORSCHAU mit Beispieldaten · keine echten Kontodaten";
   document.body.prepend(b);
+  const q = k => { const m = new RegExp("[?&]"+k+"=([^&]+)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; };
+  const gp = q("g"); if (gp) { S.page = "analysis"; S.gdetail = gp; }
+  const mp = q("menu"); if (mp) { S.gmenu = mp; S.gsec = q("sec") || null; }
+  const pp = q("page"); if (pp && !gp) S.page = pp;
+  const th = q("theme"); if (th) { try { localStorage.setItem("itrex_theme", th); } catch(e) {} }
   render();
+  try { if (typeof applyTheme === "function") applyTheme(); } catch(e) {}
+  const sc = /[?&]scroll=([\w-]+)/.exec(location.search);
+  if (sc) setTimeout(() => { const el = document.getElementById(sc[1]); if (el) el.scrollIntoView({block: "start"}); }, 400);
 }
-sb.auth.getSession().then(({data,error}) => {
-  if(error) { window.rexBoot.stop(); return; }
-  window.rexBoot.ready();
-  if (data.session) return start();
-}).catch(()=>window.rexBoot.stop());
-if (/[?&]vorschau=1/.test(location.search)) { try { __vorschau(); } catch(e) { document.body.innerHTML = "<pre style=\"padding:20px\">" + (e && e.message) + "</pre>"; } }
+if (/[?&]vorschau=1/.test(location.search)) {
+  try { __vorschau(); } catch(e) { document.body.innerHTML = "<pre style=\"padding:20px\">" + (e && e.message) + "</pre>"; }
+} else {
+  sb.auth.getSession().then(({data,error}) => {
+    if(error) { window.rexBoot.stop(); return; }
+    window.rexBoot.ready();
+    if (data.session) return start();
+  }).catch(()=>window.rexBoot.stop());
+}
 
 </script>
 <div id="upd" class="upd hide">Neue Version bereit &middot; Tippen zum Aktualisieren</div>
