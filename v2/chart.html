@@ -222,11 +222,21 @@
                color: buy?"#22c55e":"#ef4444", shape: buy?"arrowUp":"arrowDown",
                text: (buy?"BUY":"SELL")+" "+(s.group_name||"").replace(" Signal TM","") };
     });
-    series.setMarkers(markers);
-
-    drawZones(bars, sigs);
+    setMarkers(markers);
+    try { drawZones(bars, sigs); } catch(e) { console.error("zonen", e); }
     renderList(sigs);
     chart.timeScale().fitContent();
+  }
+
+  var markersApi = null;
+  function setMarkers(markers){
+    if(!markers || !markers.length){ if(markersApi && markersApi.setMarkers) markersApi.setMarkers([]); return; }
+    if(typeof LightweightCharts.createSeriesMarkers === "function"){
+      if(!markersApi) markersApi = LightweightCharts.createSeriesMarkers(series, markers);
+      else markersApi.setMarkers(markers);
+      return;
+    }
+    if(series.setMarkers) series.setMarkers(markers);
   }
 
   function nearestBarTime(bars, ts){
