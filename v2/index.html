@@ -170,13 +170,13 @@ body{font-size:15px}
 
 /* ---- RexHub-Look (31.12.2026, exakte Werte von Rexi) ---- */
 [data-theme=rex]{
- --bg:#f3f8fe;--card:#ffffff;--card2:#f6f9fd;--line:#e4ecf6;
- --tx:#0f1e33;--mut:#5f7089;--ok:#17864f;--bad:#d63b3b;--warn:#b7791f;
- --acc:#2563eb;--live:#e8710a;--inp:#fff;--pill:#eef4fc;
- --bar:rgba(243,248,254,.88);
- --sh:0 1px 2px rgba(15,30,51,.05),0 1px 1px rgba(15,30,51,.03);
- --sh-btn:0 1px 2px rgba(15,30,51,.08);
- --gold:#f7c948;--navy1:#0b1b33;--navy2:#13294b;
+ --bg:#0b1424;--card:#16203a;--card2:#121b2e;--line:#243252;
+ --tx:#eaf2ff;--mut:#93a7c4;--ok:#22c55e;--bad:#ef4444;--warn:#f5c245;
+ --acc:#5eb0ff;--live:#ff9f0a;--inp:#16203a;--pill:#1c2740;
+ --bar:rgba(11,20,36,.92);
+ --sh:0 1px 2px rgba(0,0,0,.35);
+ --sh-btn:0 2px 8px rgba(0,0,0,.35);
+ --gold:#ffcb5c;--navy1:#0a1930;--navy2:#17325c;--blue:#5eb0ff;
 }
 [data-theme=rex] body{background:#f3f8fe;background-image:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 [data-theme=rex] .top{background:var(--bar);border-bottom:1px solid var(--line)}
@@ -341,6 +341,136 @@ body{font-size:15px}
  background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:13px 14px;
  margin:0 0 10px;color:#0f1e33;font-weight:650;font-size:14px;box-shadow:var(--sh)}
 [data-theme=rex] .eglink span:last-child{color:#8394ab}
+
+/* ==== MJV-Dunkel: alles auf Navy, hellblaue Zahlen, goldene Aktionen ==== */
+[data-theme=rex] body{background:#0b1424 radial-gradient(1200px 700px at 15% -10%,#16325c 0%,#0b1424 60%) fixed;color:#eaf2ff}
+[data-theme=rex] .top{background:var(--bar);border-bottom:1px solid #1d2a45}
+[data-theme=rex] .top h1{color:#eaf2ff}
+[data-theme=rex] #back{background:#16203a;border:1px solid #243252;color:#cfe0f7}
+[data-theme=rex] .card,[data-theme=rex] .rx-pcard,[data-theme=rex] .gcard,[data-theme=rex] .tcard{
+ background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252;color:#eaf2ff;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+[data-theme=rex] .card h2,[data-theme=rex] .rx-account h3{color:#8fb0d6}
+[data-theme=rex] .card h3{color:#eaf2ff}
+[data-theme=rex] .card .note,[data-theme=rex] .note,[data-theme=rex] .rx-note,[data-theme=rex] .rx-cmdnote{color:#93a7c4}
+[data-theme=rex] .sumc-body{background:transparent}
+[data-theme=rex] .sumc-num{color:#7fc4ff;font-size:28px}
+[data-theme=rex] .sumc-head{background:
+  radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),
+  linear-gradient(135deg,#12294b 0%,#1d4276 52%,#0f2547 100%);
+ border-bottom:1px solid #243252}
+[data-theme=rex] .sumc-head b{color:#cfe6ff}
+[data-theme=rex] .sumc-dot{color:#9fb8d8}
+[data-theme=rex] .rx-cmdbar .rx-stop{background:#1b2740;border:1px solid #5c2b33;color:#ff9a8f}
+[data-theme=rex] .rx-cmdbar .rx-go{background:#1b2740;border:1px solid #24553c;color:#6ee7a0}
+[data-theme=rex] .rx-open,[data-theme=rex] .rx-signal-footer button{
+ background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.45) 45%,rgba(255,255,255,0) 60%),
+            linear-gradient(180deg,#ffd970,#f5c245 52%,#e5ab26);color:#2a1f05;border:0}
+[data-theme=rex] .eglink{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252;border-left:4px solid #ffcb5c;color:#eaf2ff}
+[data-theme=rex] .eglink span:last-child{color:#93a7c4}
+[data-theme=rex] .stile,[data-theme=rex] .kpi{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252}
+[data-theme=rex] .stile b,[data-theme=rex] .kpi b{color:#7fc4ff}
+[data-theme=rex] .stile span,[data-theme=rex] .kpi span{color:#8fb0d6}
+[data-theme=rex] .sec{background:#1b2740;border:1px solid #2b3a5c;color:#cfe0f7}
+[data-theme=rex] .pill,[data-theme=rex] .tag,[data-theme=rex] .rx-chip{background:#1c2740;color:#a9c0de}
+[data-theme=rex] #tabs{background:#0e1729;border-top:1px solid #1d2a45}
+[data-theme=rex] #tabs button{color:#7f93b3}
+[data-theme=rex] #tabs .on,[data-theme=rex] #tabs button[aria-current=page]{color:#5eb0ff}
+[data-theme=rex] .banner.bad{background:#241722;border:1px solid #5c2b33;border-left:4px solid #ef4444;color:#ffb3ad}
+[data-theme=rex] .banner.warn{background:#241f14;border:1px solid #5c4a22;border-left:4px solid #f5c245;color:#ffe1a1}
+[data-theme=rex] .banner.ok{background:#12241a;border:1px solid #24553c;border-left:4px solid #22c55e;color:#9ff0bb}
+[data-theme=rex] #persel,[data-theme=rex] select,[data-theme=rex] input,[data-theme=rex] textarea{
+ background:#16203a;border:1px solid #243252;color:#eaf2ff}
+[data-theme=rex] #accseg{display:none}
+[data-theme=rex] .sumrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+[data-theme=rex] .rx-desk{background:linear-gradient(180deg,#16203a,#111a2e)}
+[data-theme=rex] .rx-start-rows>*{border-top:1px solid #243252;background:transparent}
+[data-theme=rex] .list a,[data-theme=rex] .list button{color:#eaf2ff}
+[data-theme=rex] .pos{color:#6ee7a0}[data-theme=rex] .neg{color:#ff9a8f}
+
+[data-theme=rex] .gcard.sumc{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252}
+[data-theme=rex] .rx-account{background:#131d33;border:1px solid #243252}
+[data-theme=rex] .rx-account h3{color:#8fb0d6}
+[data-theme=rex] .rx-account .note{color:#93a7c4}
+[data-theme=rex] .rx-start-quick,[data-theme=rex] .sec.rx-start-quick{background:#1b2740;border:1px solid #2b3a5c;color:#cfe0f7}
+[data-theme=rex] .rx-desk{background:linear-gradient(180deg,#16203a,#111a2e);border-color:#243252}
+[data-theme=rex] .rx-start-rows .rx-row{background:transparent;border-top:1px solid #243252}
+
+/* ==== MJV-Konto-Karte (Startseite, Wisch-Karussell) ==== */
+.mjv{padding:8px}
+.mjv-hero{position:relative;border-radius:16px;padding:12px 12px 13px;overflow:hidden;border:1px solid #24406e;
+ background:radial-gradient(130% 110% at 100% 0%,rgba(34,197,94,.16),rgba(34,197,94,0) 55%),linear-gradient(135deg,#0d2340 0%,#1b4374 55%,#0c2140 100%);
+ box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
+.mjv-hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+ background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+.mjv-top{display:flex;align-items:center;gap:7px;position:relative}
+.mjv-ico{width:22px;height:22px;border-radius:6px;border:1.5px solid #ffcb5c;display:grid;place-items:center;color:#ffcb5c;font-size:10px;line-height:1}
+.mjv-top b{font-size:12px;font-weight:900;letter-spacing:.07em;color:#ffcb5c}
+.mjv-state{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+ color:#4ade80;border:1px solid rgba(74,222,128,.45);border-radius:999px;padding:4px 9px;background:rgba(34,197,94,.09);text-transform:uppercase}
+.mjv-state i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 7px #4ade80}
+.mjv-state.bad{color:#fca5a5;border-color:rgba(248,113,113,.5);background:rgba(239,68,68,.10)}
+.mjv-state.bad i{background:#f87171;box-shadow:0 0 7px #f87171}
+.mjv-bigrow{display:flex;align-items:center;gap:9px;margin-top:9px;position:relative;flex-wrap:wrap}
+.mjv-big{font-size:33px;font-weight:900;letter-spacing:-.02em;line-height:1;color:#6cb8ff;text-shadow:0 0 24px rgba(96,165,250,.45);font-variant-numeric:tabular-nums}
+.mjv-badge{font-size:13px;font-weight:900;letter-spacing:.06em;padding:5px 9px;border-radius:8px;color:#4ade80;
+ background:rgba(34,197,94,.15);border:1px solid rgba(74,222,128,.5)}
+.mjv-badge.off{color:#c7d6ea;background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.45)}
+.mjv-sub{margin-top:6px;font-size:11.5px;color:#93a7c4;position:relative}
+.mjv-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;position:relative}
+.mjv-tile{border-radius:9px;padding:7px 10px;background:rgba(8,20,38,.55);border:1px solid #2a4a72;min-width:0}
+.mjv-tile span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.09em;color:#8fb0d6}
+.mjv-tile b{display:block;font-size:16px;font-weight:900;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mjv-tile.up{border-color:rgba(34,197,94,.45);background:rgba(9,38,26,.5)}
+.mjv-tile.up span{color:#4ade80}.mjv-tile.up b{color:#a7f3c4}
+.mjv-tile.dn{border-color:rgba(239,68,68,.45);background:rgba(40,12,16,.45)}
+.mjv-tile.dn span{color:#fca5a5}.mjv-tile.dn b{color:#ffb3ad}
+.mjv-sec{margin:12px 2px 6px;font-size:10.5px;font-weight:900;letter-spacing:.09em;color:#8fb0d6;text-transform:uppercase;position:relative}
+.mjv-pos{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;margin-bottom:6px;
+ background:rgba(8,20,38,.55);border:1px solid #2a4a72;font-size:13px;position:relative;min-width:0}
+.mjv-sym{font-weight:900;color:#eaf2ff;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mjv-side{font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;letter-spacing:.05em}
+.mjv-side.buy{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(74,222,128,.4)}
+.mjv-side.sell{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
+.mjv-lot{color:#93a7c4;font-size:11.5px;white-space:nowrap}
+.mjv-pos b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mjv-more{font-size:11.5px;color:#93a7c4;margin:0 2px 4px;position:relative}
+.mjv-empty{font-size:12px;color:#93a7c4;padding:7px 2px;position:relative}
+.mjv-btn{margin-top:10px;width:100%;border:0;border-radius:999px;padding:12px;font-size:15px;font-weight:900;color:#2a1f05;position:relative;
+ background:linear-gradient(180deg,#ffd970,#f7c948 55%,#e9ae22);box-shadow:0 4px 14px rgba(233,174,34,.35);cursor:pointer}
+.accdots{display:flex;gap:6px;justify-content:center;margin:7px 0 11px}
+.accdots i{width:7px;height:7px;border-radius:50%;background:#2b3a5c;transition:.2s}
+.accdots i.on{background:#5eb0ff;width:18px;border-radius:4px}
+
+.accswipe{margin:0 -14px;padding:0 14px;scroll-padding-inline:14px;gap:10px}
+.accslide{flex:0 0 93%;scroll-snap-align:center;scroll-snap-stop:always;min-width:0}
+
+/* ==== MJV-Signalkarte (Signale + laufende Trades) ==== */
+[data-theme=rex] .rx-signal{position:relative;overflow:hidden;border-radius:18px;padding:12px 12px 13px;border:1px solid #24406e;
+ background:radial-gradient(130% 110% at 100% 0%,rgba(34,197,94,.16),rgba(34,197,94,0) 55%),linear-gradient(135deg,#0d2340 0%,#1b4374 55%,#0c2140 100%);
+ box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10);color:#eaf2ff}
+[data-theme=rex] .rx-signal::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+ background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+[data-theme=rex] .rx-signal>*{position:relative}
+[data-theme=rex] .rx-sig-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+[data-theme=rex] .rx-sig-sym{font-size:29px;font-weight:900;letter-spacing:-.02em;line-height:1.05;color:#6cb8ff;text-shadow:0 0 22px rgba(96,165,250,.45)}
+[data-theme=rex] .rx-dir{font-size:12.5px;font-weight:900;padding:5px 9px;border-radius:8px;letter-spacing:.05em}
+[data-theme=rex] .rx-dir-buy{background:rgba(34,197,94,.15);border:1px solid rgba(74,222,128,.5);color:#4ade80}
+[data-theme=rex] .rx-dir-sell{background:rgba(239,68,68,.15);border:1px solid rgba(248,113,113,.5);color:#fca5a5}
+[data-theme=rex] .rx-dir-none{background:rgba(148,163,184,.14);border:1px solid rgba(148,163,184,.45);color:#c7d6ea}
+[data-theme=rex] .rx-sig-sub{color:#93a7c4;font-size:11.5px;margin-top:6px}
+[data-theme=rex] .rx-sig-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+[data-theme=rex] .rx-sig-tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
+[data-theme=rex] .rx-tile{border-radius:9px;padding:7px 10px;background:rgba(8,20,38,.55);border:1px solid #2a4a72;min-width:0}
+[data-theme=rex] .rx-tile span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.09em;color:#8fb0d6}
+[data-theme=rex] .rx-tile b{display:block;font-size:15.5px;font-weight:900;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-theme=rex] .rx-signal .rx-entry{grid-column:auto;border-color:#3b6ea8;background:rgba(10,30,58,.6);color:#eaf2ff}
+[data-theme=rex] .rx-signal .rx-stop{border-color:rgba(248,113,113,.5);background:rgba(40,12,16,.5);color:#fff}
+[data-theme=rex] .rx-signal .rx-goal{border-color:rgba(34,197,94,.45);background:rgba(9,38,26,.5);color:#fff}
+[data-theme=rex] .rx-signal .rx-goal span{color:#4ade80}
+[data-theme=rex] .rx-signal .rx-stop span{color:#fca5a5}
+[data-theme=rex] .rx-signal-footer{border-top:1px solid rgba(255,255,255,.10);color:#93a7c4;padding:10px 0 0;margin-top:11px;background:none}
+[data-theme=rex] .rx-signal-footer button{border:0;border-radius:999px;padding:11px 16px;font-size:14px;font-weight:900;color:#2a1f05;
+ background:linear-gradient(180deg,#ffd970,#f7c948 55%,#e9ae22);box-shadow:0 4px 14px rgba(233,174,34,.35)}
 </style>
 </head>
 <body>
@@ -805,6 +935,36 @@ function spark(snaps) {
   const pts = p.map((x,i)=>`${(i/(p.length-1))*600},${80-((x.equity-mn)/rg)*70}`).join(" ");
   return `<h2 style="margin-top:10px">Equity 7 Tage</h2><svg class="ch" viewBox="0 0 600 85" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points="${pts}"/></svg><div class="note">Min ${n2(mn)} · Max ${n2(mx)}</div>`;
 }
+function mjvSlide(a) {
+  const st = accStats(a), s0 = statusOf(a), P = periodNums(st, S.per), L = st.last, fresh = viewFresh(st);
+  const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
+  const side = p => p.type===0?"BUY":p.type===1?"SELL":"?";
+  const rows = st.open.slice(0,4).map(p=>{
+    const pv = Number(p.profit);
+    const pl = p.profit!=null && p.profit!=="" && Number.isFinite(pv) ? sg(pv) : "\u2013";
+    return `<div class="mjv-pos"><span class="mjv-sym">${esc(viewVal(p.symbol))}</span><span class="mjv-side ${p.type===1?"sell":"buy"}">${side(p)}</span><span class="mjv-lot">${viewVal(p.volume)} Lot</span><b class="${Number.isFinite(pv)?cls(pv):""}">${pl}</b></div>`;
+  }).join("");
+  const more = st.open.length>4 ? `<div class="mjv-more">+${st.open.length-4} weitere Position(en)</div>` : "";
+  const pc = cls(P.pl);
+  return `<div class="mjv accslide"><div class="mjv-hero">
+    <div class="mjv-top"><span class="mjv-ico">\u25AE</span><b>ITREX \u00b7 ${a==="live"?"LIVE-KONTO":"DEMO-KONTO"}</b>
+      <span class="mjv-state ${s0.ok?"":"bad"}"><i></i>${s0.ok?"verbunden":"still"}</span></div>
+    <div class="mjv-bigrow"><span class="mjv-big">${L?n2(L.equity):"\u2013"}</span><span class="mjv-badge ${a==="live"?"off":""}">${a==="live"?"LIVE":"DEMO"}</span></div>
+    <div class="mjv-sub">Equity ${a==="live"?"EUR":"USD"} \u00b7 Stand ${L?fmtTs(L.ts):"nicht verf\u00fcgbar"}</div>
+    <div class="mjv-tiles">
+      <div class="mjv-tile ${pc==="pos"?"up":pc==="neg"?"dn":""}"><span>${PER[S.per].toUpperCase()}</span><b>${P.gap&&!P.n?"n/v":sg(P.pl)}</b></div>
+      <div class="mjv-tile"><span>TRADES</span><b>${P.n}</b></div>
+      <div class="mjv-tile"><span>OFFEN</span><b>${st.open.length}</b></div>
+      <div class="mjv-tile ${fl>0?"up":fl<0?"dn":""}"><span>SCHWEBEND</span><b>${fl!=null?sg(fl):"\u2013"}</b></div>
+    </div>
+    <div class="mjv-sec">Laufende Positionen${fresh?"":" \u00b7 letzter Stand"}</div>
+    ${rows || `<div class="mjv-empty">${fresh?"Keine offene Position.":"Kein best\u00e4tigter Positionsstand verf\u00fcgbar."}</div>`}${more}
+    <button type="button" class="mjv-btn" onclick="mjvGo('${a}')"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="#2a1f05"/></svg>Alle Positionen ansehen</button>
+  </div></div>`;
+}
+window.mjvGo = a => { S.acc = a; const el = document.getElementById("posdesk"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); };
+window.mjvDots = () => { const sw=document.getElementById("accsw"), d=document.getElementById("accdots"); if(!sw||!d) return;
+  const i = sw.scrollLeft > sw.clientWidth*0.5 ? 1 : 0; [...d.children].forEach((x,k)=>x.classList.toggle("on",k===i)); };
 function sumCard(a) {
   const st = accStats(a), s0 = statusOf(a), P = periodNums(st, S.per), L = st.last;
   const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
@@ -866,8 +1026,8 @@ function viewPositions(a, scope, group = null) {
 }
 function viewOpenDesk() {
   const pinned=S.sigPin && S.D.sigs.find(s=>s.group_name===S.sigPin);
-  return `<div class="card rx-desk"><h2>Positionen auf einen Blick</h2><p class="note rx-note">Antippen zeigt die Positionsdetails.</p>
-    <div class="rx-cols">${viewPositions(S.acc,"start")}</div>
+  return `<div class="card rx-desk" id="posdesk"><h2>Positionen auf einen Blick</h2><p class="note rx-note">Live und Demo getrennt. Antippen zeigt die Details.</p>
+    <div class="rx-cols">${viewPositions("live","start")}${viewPositions("demo","start")}</div>
     <button type="button" class="sec rx-start-quick" id="rx-start-quick" aria-controls="tcenter">Wartende Orders &amp; Bot-Verlauf <span aria-hidden="true">↓</span></button>
     ${pinned ? `<div class="rx-pinned"><span class="note">Angehefteter Signalgeber</span>${viewGroupLink(pinned.group_name,S.acc,"readsig",esc(pinned.group_name)+" →")}</div>`:""}</div>`;
 }
@@ -1045,6 +1205,7 @@ function gmenuView(a) {
   return `<div class="card"><h2 class="rx-provider" id="rx-provider-title" tabindex="-1" style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2><div class="note">${legacy ? `${viewAccount(a)} · ${PER[S.per]}` : "Signalgeber · Nur Ansicht"}</div>${viewGroupTabs(n,a)}</div>${body}`;
 }
 async function ensureSigRaw(n) {
+  if (S.vorschau && S.sigmock && S.sigmock.g===n) { S.sigraw = S.sigmock; if (S.gsec==="sigs" && S.gmenu===n) render(); return; }
   if ((S.sigraw && S.sigraw.g===n) || S.sigrawLoading===n) return;
   S.sigrawLoading = n;
   try {
@@ -1437,7 +1598,9 @@ function statStrip(a) {
 }
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
-  return `<div class="anchor">${sumCard(S.acc)}</div>` + viewOpenDesk()
+  return `<div class="accswipe" id="accsw" onscroll="mjvDots()">${mjvSlide("live")}${mjvSlide("demo")}</div>`
+   + `<div class="accdots" id="accdots"><i class="${S.acc==="live"?"on":""}"></i><i class="${S.acc==="demo"?"on":""}"></i></div>`
+   + viewOpenDesk()
    + `<a class="eglink" href="./eigen.html"><span>＋ Eigener Trade (Demo)</span><span aria-hidden="true">›</span></a>` + cmdBar()
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
@@ -2336,7 +2499,7 @@ function render() {
   }
   if (S.page==="akademie" && !S.akaOn) { S.akaOn = true; try { AKA.mount($("p_akademie"), sb); } catch(e) { $("p_akademie").innerHTML = "<div class=\"note\">Akademie konnte nicht geladen werden.</div>"; S.akaOn = false; } }
   document.querySelectorAll("table").forEach(tb=>{ const ths=[...tb.querySelectorAll("tr:first-child th")].map(x=>x.textContent); tb.querySelectorAll("tr").forEach(tr=>[...tr.querySelectorAll("td")].forEach((td,i)=>td.setAttribute("data-l",ths[i]||""))); });
-  if (S.page==="home") { const list=document.querySelector("#homegroups .rx-start-list"); if(list)list.ontoggle=()=>{if(!list.isConnected)return;const map=S.startListClosed||(S.startListClosed=new Set());if(list.open)map.delete(S.acc);else map.add(S.acc);}; bindSv(); bindCmd(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; }
+  if (S.page==="home") { const list=document.querySelector("#homegroups .rx-start-list"); if(list)list.ontoggle=()=>{if(!list.isConnected)return;const map=S.startListClosed||(S.startListClosed=new Set());if(list.open)map.delete(S.acc);else map.add(S.acc);}; bindSv(); bindCmd(); const sw=$("accsw"); if (sw && S.acc==="demo") sw.scrollLeft = sw.clientWidth; mjvDots(); }
   if (S.page==="home" && S.gmenu && S.gsec==="set") { bindTrader(S.gmenu); bindTraderMode(S.gmenu); }
   if (S.page==="home" && S.gmenu && S.gsec==="sigs") { ensureSigRaw(S.gmenu); bindMo(); }
   if (S.page==="home" && S.gmenu && S.gsec==="readmsg") viewLoadMessages(S.gmenu);
@@ -2350,7 +2513,14 @@ setInterval(() => { if (!document.hidden && S.D) load(); }, 60000);
 // ---------- Vorschau mit Beispieldaten (nur Aufbau ansehen, keine echten Kontodaten) ----------
 function __vorschau() {
   const t = now(), H = 3600, D0 = 86400;
-  S.vorschau = true; S.acc = "demo"; S.aal2 = true;
+  S.vorschau = true; S.acc = /[?&]acc=live/.test(location.search) ? "live" : "demo";
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("grp")) { S.gmenu = qp.get("grp"); S.gsec = qp.get("gsec") || "sigs";
+    S.sigmock = {g: S.gmenu, upds: [], rows: [
+      {ts: t - 20*60, kind: "signal", side: "SELL", entry_lo: 3785.0, entry_hi: 3793.0, sl: 3810.0, tps: [3782,3779,3775,3771,3765,3755], raw: "Beispiel"},
+      {ts: t - 3*H, kind: "signal", side: "BUY", entry_lo: 3770.5, entry_hi: 3772.0, sl: 3762.0, tps: [3778,3784,3791], raw: "Beispiel"}
+    ]};
+  } S.aal2 = true;
   const snaps = [];
   for (let i = 0; i <= 40; i++) {
     snaps.push({ts: t - i*H, account: "demo", balance: 597500, equity: 597500 + Math.round(Math.sin(i/4)*380) + (40-i)*11, credit: 0, margin_free: 590000, positions: 1});
