@@ -333,6 +333,9 @@ body{font-size:15px}
 [data-theme=rex] .stile span{display:block;font-size:11px;font-weight:650;color:#8394ab;text-transform:uppercase;letter-spacing:.06em}
 [data-theme=rex] .stile b{display:block;font-size:18px;font-weight:650;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;color:#0f1e33;overflow-wrap:anywhere}
 [data-theme=rex] .stile b small{font-size:12px;font-weight:650;letter-spacing:0}
+
+[data-theme=rex] .anchor{margin:0 0 10px}
+[data-theme=rex] .anchor .gcard.sumc{width:100%}
 </style>
 </head>
 <body>
@@ -858,8 +861,8 @@ function viewPositions(a, scope, group = null) {
 }
 function viewOpenDesk() {
   const pinned=S.sigPin && S.D.sigs.find(s=>s.group_name===S.sigPin);
-  return `<div class="card rx-desk"><h2>Positionen auf einen Blick</h2><p class="note rx-note">Live und Demo sind getrennt. Antippen zeigt die Positionsdetails.</p>
-    <div class="rx-cols">${viewPositions("live","start")}${viewPositions("demo","start")}</div>
+  return `<div class="card rx-desk"><h2>Positionen auf einen Blick</h2><p class="note rx-note">Antippen zeigt die Positionsdetails.</p>
+    <div class="rx-cols">${viewPositions(S.acc,"start")}</div>
     <button type="button" class="sec rx-start-quick" id="rx-start-quick" aria-controls="tcenter">Wartende Orders &amp; Bot-Verlauf <span aria-hidden="true">↓</span></button>
     ${pinned ? `<div class="rx-pinned"><span class="note">Angehefteter Signalgeber</span>${viewGroupLink(pinned.group_name,S.acc,"readsig",esc(pinned.group_name)+" →")}</div>`:""}</div>`;
 }
@@ -1429,7 +1432,7 @@ function statStrip(a) {
 }
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
-  return statStrip(S.acc) + cmdBar() + viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
+  return `<div class="anchor">${sumCard(S.acc)}</div>` + viewOpenDesk() + cmdBar()
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
    + ((S.D.gs||[]).length ? `<details class="card rx-all-stats" data-rx-key="start-stat-global"><summary>Alle Geber vergleichen · bisherige Ansicht</summary>${groupStatsCard()}</details>` : "")
