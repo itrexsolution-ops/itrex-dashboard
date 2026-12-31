@@ -226,7 +226,8 @@
                text: (buy?"BUY":"SELL")+" "+(s.group_name||"").replace(" Signal TM","") };
     });
     setMarkers(markers);
-    try { drawZones(bars, sigs); } catch(e) { console.error("zonen", e); }
+    try { drawZones(bars, sigs); } catch(e) { window.__errz = String(e); }
+    try { drawLines(sigs); } catch(e) { window.__errl = String(e); }
     renderList(sigs);
     chart.timeScale().fitContent();
     setTimeout(paintOverlay, 80); setTimeout(paintOverlay, 400); setTimeout(paintOverlay, 1200);
@@ -296,6 +297,24 @@
         if(yt!=null){ ctx.setLineDash([2,3]); ctx.strokeStyle="rgba(59,130,246,0.9)";
           ctx.beginPath(); ctx.moveTo(x1,yt); ctx.lineTo(Math.max(x2,x1+50),yt); ctx.stroke(); } });
       ctx.setLineDash([]);
+    });
+  }
+
+  var lineApi = [];
+  function clearLines(){ lineApi.forEach(function(pl){ try{ series.removePriceLine(pl); }catch(e){} }); lineApi = []; }
+  function drawLines(sigs){
+    clearLines();
+    if(!series.createPriceLine) return;
+    var last = sigs.slice(-3);
+    last.forEach(function(s){
+      var buy = String(s.side||"").toUpperCase().indexOf("BUY")>=0;
+      var lo = (s.entry_lo!=null && s.entry_hi!=null) ? Math.min(s.entry_lo,s.entry_hi) : s.entry_lo;
+      var hi = (s.entry_lo!=null && s.entry_hi!=null) ? Math.max(s.entry_lo,s.entry_hi) : s.entry_hi;
+      var col = buy ? "#22c55e" : "#ef4444";
+      if(lo!=null) lineApi.push(series.createPriceLine({price:lo, color:col, lineWidth:2, lineStyle:0, axisLabelVisible:true, title:(buy?"Zone ":"Zone ")+(s.group_name||"").slice(0,10)}));
+      if(hi!=null && hi!==lo) lineApi.push(series.createPriceLine({price:hi, color:col, lineWidth:2, lineStyle:0, axisLabelVisible:false, title:""}));
+      if(s.sl!=null) lineApi.push(series.createPriceLine({price:s.sl, color:"#ef4444", lineWidth:1, lineStyle:2, axisLabelVisible:true, title:"SL"}));
+      var tps = parseTps(s.tps); if(tps.length) lineApi.push(series.createPriceLine({price:tps[0], color:"#3b82f6", lineWidth:1, lineStyle:1, axisLabelVisible:true, title:"TP1"}));
     });
   }
 
