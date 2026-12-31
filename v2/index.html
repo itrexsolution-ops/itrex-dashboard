@@ -327,6 +327,12 @@ body{font-size:15px}
 [data-theme=rex] #persel,[data-theme=rex] select{background:#fff;border:1px solid var(--line);color:#0f1e33;border-radius:12px;
  padding:10px 12px;font-size:14px;font-weight:600;box-shadow:var(--sh)}
 [data-theme=rex] input,[data-theme=rex] textarea{background:#fff;border:1px solid var(--line);color:#0f1e33;border-radius:12px}
+
+[data-theme=rex] .statstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+[data-theme=rex] .stile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);min-width:0}
+[data-theme=rex] .stile span{display:block;font-size:11px;font-weight:650;color:#8394ab;text-transform:uppercase;letter-spacing:.06em}
+[data-theme=rex] .stile b{display:block;font-size:18px;font-weight:650;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;color:#0f1e33;overflow-wrap:anywhere}
+[data-theme=rex] .stile b small{font-size:12px;font-weight:650;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -1411,9 +1417,19 @@ function bindCmd() {
     if (confirm(txt)) svAll(stop);
   });
 }
+function statStrip(a) {
+  const st = accStats(a), P = periodNums(st, S.per), L = st.last;
+  const fl = st.openFresh ? st.open.reduce((x,y)=>x+(y.profit||0),0) : null;
+  const tageswert = P.gap && !P.n ? "n/v" : sg(P.pl);
+  return `<div class="statstrip">
+   <div class="stile"><span>Equity ${a==="live"?"EUR":"USD"}</span><b>${L?n2(L.equity):"-"}</b></div>
+   <div class="stile"><span>${PER[S.per]}</span><b class="${cls(P.pl)}">${tageswert}</b></div>
+   <div class="stile"><span>Offen</span><b>${st.open.length}${fl!=null?` <small class="${cls(fl)}">${sg(fl)}</small>`:""}</b></div>
+  </div>`;
+}
 function pHome() {
   if (S.gmenu) return gmenuView(S.acc);
-  return cmdBar() + viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
+  return statStrip(S.acc) + cmdBar() + viewOpenDesk() + `<div class="sumrow">${sumCard("live")}${sumCard("demo")}</div>`
    + marketCard(S.acc)
    + `<div id="homegroups">${homeGroups(S.acc)}</div>`
    + ((S.D.gs||[]).length ? `<details class="card rx-all-stats" data-rx-key="start-stat-global"><summary>Alle Geber vergleichen · bisherige Ansicht</summary>${groupStatsCard()}</details>` : "")
