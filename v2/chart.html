@@ -26,7 +26,9 @@
   #geber{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:#0e1729}
   .chip{background:#182339;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;user-select:none}
   .chip.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  #wrap{position:relative;width:100%}
   #chart{height:52vh;min-height:320px;width:100%}
+  #ov{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
   #legend{padding:6px 12px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line)}
   #list{padding:10px 12px 40px;display:flex;flex-direction:column;gap:8px}
   .card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:10px 12px}
@@ -58,7 +60,7 @@
   <div class="seg" id="tfs"></div>
 </div>
 <div id="geber"></div>
-<div id="chart"></div>
+<div id="wrap"><div id="chart"></div><canvas id="ov"></canvas></div>
 <div id="legend">Zonen = Einstiegsbereich des Gebers · gestrichelt = Stop · dünn = Ziele · Punkte = Signalzeit</div>
 <div id="msg" hidden></div>
 <div id="list"></div>
@@ -211,7 +213,8 @@
         upColor:"#22c55e", downColor:"#ef4444", borderVisible:false,
         wickUpColor:"#22c55e", wickDownColor:"#ef4444"
       });
-      window.addEventListener("resize", function(){ if(chart) chart.applyOptions({}); });
+      chart.timeScale().subscribeVisibleLogicalRangeChange(function(){ paintOverlay(); });
+      window.addEventListener("resize", function(){ if(chart) chart.applyOptions({}); paintOverlay(); });
     }
     series.setData(bars);
 
@@ -226,6 +229,7 @@
     try { drawZones(bars, sigs); } catch(e) { console.error("zonen", e); }
     renderList(sigs);
     chart.timeScale().fitContent();
+    setTimeout(paintOverlay, 60);
   }
 
   var markersApi = null;
@@ -245,62 +249,52 @@
     return best;
   }
 
+  var zonesCache = [];
   function drawZones(bars, sigs){
-    if(zonePrim){ try{ series.detachPrimitive(zonePrim); }catch(e){} zonePrim=null; }
-    if(!series.attachPrimitive) return;
-    var zones = sigs.map(function(s,i){
+    zonesCache = sigs.map(function(s){
       var buy = String(s.side||"").toUpperCase().indexOf("BUY")>=0;
       var lo = (s.entry_lo!=null && s.entry_hi!=null) ? Math.min(s.entry_lo,s.entry_hi) : s.entry_lo;
       var hi = (s.entry_lo!=null && s.entry_hi!=null) ? Math.max(s.entry_lo,s.entry_hi) : s.entry_hi;
-      if(lo==null||hi==null||lo===hi) { hi = (lo!=null)? lo+0.5 : null; }
-      return { t1:s.ts, t2:s.ts+45*60, lo:lo, hi:hi, sl:s.sl, tps:parseTps(s.tps), buy:buy, label:(buy?"BUY":"SELL")+" "+(s.group_name||"") };
-    }).filter(function(z){ return z.lo!=null && z.hi!=null; });
+      if(lo==null||hi==null) return null;
+      if(lo===hi) hi = lo + 0.5;
+      return { t1:s.ts, t2:s.ts+45*60, lo:lo, hi:hi, sl:s.sl, tps:parseTps(s.tps), buy:buy };
+    }).filter(Boolean);
+    paintOverlay();
+  }
 
-    var prim = {
-      paneViews:function(){
-        return [{
-          renderer:function(){
-            return {
-              draw:function(target){
-                target.useMediaCoordinateSpace(function(scope){
-                  var ctx=scope.context, w=scope.mediaSize.width;
-                  var ts=chart.timeScale();
-                  zones.forEach(function(z){
-                    var x1=ts.timeToCoordinate(z.t1), x2=ts.timeToCoordinate(z.t2);
-                    var yLo=series.priceToCoordinate(z.lo), yHi=series.priceToCoordinate(z.hi);
-                    if(x1==null) return;
-                    if(x2==null) x2=w;
-                    if(yLo==null||yHi==null) return;
-                    var top=Math.min(yLo,yHi), hgt=Math.max(10,Math.abs(yLo-yHi)); if(hgt>10){ top = top - (hgt-Math.abs(yLo-yHi))/2; }
-                    ctx.save();
-                    ctx.fillStyle = z.buy ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.16)";
-                    ctx.fillRect(x1, top, Math.max(6,x2-x1), hgt);
-                    ctx.strokeStyle = z.buy ? "rgba(34,197,94,0.85)" : "rgba(239,68,68,0.85)";
-                    ctx.lineWidth=1; ctx.strokeRect(x1, top, Math.max(6,x2-x1), hgt);
-                    ctx.fillStyle = z.buy ? "rgba(34,197,94,0.95)" : "rgba(239,68,68,0.95)";
-                    ctx.font = "11px -apple-system,Segoe UI,Roboto,sans-serif";
-                    ctx.fillText(z.buy ? "Zone" : "Zone", x1+3, top-3);
-                    if(z.sl!=null){
-                      var ys=series.priceToCoordinate(z.sl);
-                      if(ys!=null){ ctx.setLineDash([5,4]); ctx.strokeStyle="rgba(239,68,68,0.85)";
-                        ctx.beginPath(); ctx.moveTo(x1,ys); ctx.lineTo(Math.max(x2,x1+40),ys); ctx.stroke(); }
-                    }
-                    (z.tps||[]).forEach(function(tp){
-                      var yt=series.priceToCoordinate(tp);
-                      if(yt!=null){ ctx.setLineDash([2,3]); ctx.strokeStyle="rgba(59,130,246,0.8)";
-                        ctx.beginPath(); ctx.moveTo(x1,yt); ctx.lineTo(Math.max(x2,x1+40),yt); ctx.stroke(); }
-                    });
-                    ctx.restore();
-                  });
-                });
-              }
-            };
-          }
-        }];
-      }
-    };
-    zonePrim = prim;
-    series.attachPrimitive(prim);
+  function paintOverlay(){
+    var cv = el("ov"); if(!cv || !chart || !series) return;
+    var host = el("chart");
+    var w = host.clientWidth, h = host.clientHeight;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    cv.style.width = w+"px"; cv.style.height = h+"px";
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    if(!zonesCache.length) return;
+    var ts = chart.timeScale();
+    zonesCache.forEach(function(z){
+      var x1 = ts.timeToCoordinate(z.t1);
+      if(x1==null) return;
+      var x2 = ts.timeToCoordinate(z.t2); if(x2==null) x2 = w;
+      var yLo = series.priceToCoordinate(z.lo), yHi = series.priceToCoordinate(z.hi);
+      if(yLo==null||yHi==null) return;
+      var top = Math.min(yLo,yHi), hgt = Math.max(9, Math.abs(yLo-yHi));
+      if(hgt>9) top = top-(hgt-Math.abs(yLo-yHi))/2;
+      var col = z.buy ? "34,197,94" : "239,68,68";
+      ctx.fillStyle = "rgba("+col+",0.22)";
+      ctx.fillRect(x1, top, Math.max(8,x2-x1), hgt);
+      ctx.strokeStyle = "rgba("+col+",0.9)"; ctx.lineWidth = 1;
+      ctx.strokeRect(x1, top, Math.max(8,x2-x1), hgt);
+      if(z.sl!=null){ var ys = series.priceToCoordinate(z.sl);
+        if(ys!=null){ ctx.setLineDash([5,4]); ctx.strokeStyle="rgba(239,68,68,0.9)";
+          ctx.beginPath(); ctx.moveTo(x1,ys); ctx.lineTo(Math.max(x2,x1+50),ys); ctx.stroke(); } }
+      (z.tps||[]).forEach(function(tp){ var yt = series.priceToCoordinate(tp);
+        if(yt!=null){ ctx.setLineDash([2,3]); ctx.strokeStyle="rgba(59,130,246,0.9)";
+          ctx.beginPath(); ctx.moveTo(x1,yt); ctx.lineTo(Math.max(x2,x1+50),yt); ctx.stroke(); } });
+      ctx.setLineDash([]);
+    });
   }
 
   function parseTps(v){
