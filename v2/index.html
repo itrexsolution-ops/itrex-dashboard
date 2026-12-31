@@ -528,6 +528,11 @@ body{font-size:15px}
 #moLots .chip{border:1px solid #2b3a5c;background:linear-gradient(180deg,#16203a,#111a2e);border-radius:10px;padding:9px 13px;
  font-size:13.5px;color:#cfe0f7;cursor:pointer;min-height:44px;display:flex;align-items:center}
 #moLots .chip.on{border-color:#5eb0ff;background:#1b2b47;color:#eaf2ff;font-weight:800;box-shadow:0 0 0 2px rgba(94,176,255,.18)}
+
+.lotpick input[type=range]{width:100%;accent-color:#5eb0ff;margin:6px 0 4px}
+#moLotNum{width:96px;min-height:44px;border-radius:10px;border:1px solid #2b3a5c;background:#16203a;color:#eaf2ff;
+ font-size:15px;font-weight:700;text-align:right;padding:8px 10px}
+#moLots .chip{padding:9px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1318,12 +1323,19 @@ function updCard(u, a, n) {
    ${botLine}
    ${u.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(u.raw).slice(0,600))}</div></details>`:""}</div>` };
 }
-const MO_LOTS = [0.05, 0.08, 0.1, 0.2, 0.5, 0.8, 1.0];
+const MO_LOTS = [0.1, 0.5];
 function moLotPicker(a) {
   if (a !== "demo") return "";
-  const cur = S.moLot || 0.1;
-  return `<div style="margin:0 0 12px"><div class="note" style="margin:0 0 6px">Größe für eigene Positionen (Demo). Der Stop-Loss kommt vom Signal.</div>
-   <div class="chips" id="moLots">${MO_LOTS.map(v=>`<div class="chip${Math.abs(v-cur)<1e-9?" on":""}" data-lot="${v}">${n2(v)} Lot</div>`).join("")}</div></div>`;
+  const cur = Number(S.moLot) || 0.1;
+  return `<div class="lotpick" style="margin:0 0 12px">
+   <div class="row2" style="margin:0 0 4px"><span class="note" style="margin:0">Größe für eigene Positionen (Demo)</span><b id="moLotVal" style="color:#7fc4ff;font-size:16px">${n2(cur)} Lot</b></div>
+   <input type="range" id="moLotRange" min="1" max="800" value="${Math.round(cur*100)}" aria-label="Größe in Lot">
+   <div class="row2" style="gap:8px;margin-top:2px">
+     <div class="chips" id="moLots" style="margin:0">${MO_LOTS.map(v=>`<button type="button" class="chip${Math.abs(v-cur)<1e-9?" on":""}" data-lot="${v}">${n2(v)}</button>`).join("")}</div>
+     <input type="number" id="moLotNum" inputmode="decimal" step="0.01" min="0.01" max="8" value="${cur.toFixed(2)}" aria-label="Größe frei eingeben">
+   </div>
+   <div class="note" style="margin:4px 0 0">Stop-Loss kommt vom Signal. Der PC eröffnet genau diese Größe.</div>
+  </div>`;
 }
 function sigSec(a, n) {
   const d = S.sigraw && S.sigraw.g===n ? S.sigraw : null;
@@ -1952,7 +1964,17 @@ async function moSend(g, side, sl, tp, i, sigts) {
 }
 function bindMo() {
   document.querySelectorAll("[data-mog]").forEach(b => b.onclick = () => moSend(b.dataset.mog, b.dataset.moside, +b.dataset.mosl, +b.dataset.motp, +b.dataset.moi, +b.dataset.mots));
-  document.querySelectorAll("#moLots .chip").forEach(c => c.onclick = () => { S.moLot = Number(c.dataset.lot); render(); });
+  const setLot = v => {
+    S.moLot = Math.min(8, Math.max(0.01, Math.round(Number(v) * 100) / 100));
+    const val = $("moLotVal"), num = $("moLotNum"), rng = $("moLotRange");
+    if (val) val.textContent = n2(S.moLot) + " Lot";
+    if (num) num.value = S.moLot.toFixed(2);
+    if (rng) rng.value = Math.round(S.moLot * 100);
+    document.querySelectorAll("#moLots .chip").forEach(c => c.classList.toggle("on", Math.abs(Number(c.dataset.lot) - S.moLot) < 1e-9));
+  };
+  document.querySelectorAll("#moLots .chip").forEach(c => c.onclick = () => setLot(c.dataset.lot));
+  const rng = $("moLotRange"); if (rng) rng.oninput = () => setLot(Number(rng.value) / 100);
+  const num = $("moLotNum"); if (num) num.onchange = () => setLot(num.value);
 }
 function empfangLine(a, n) {
   const hb=statusOf(a), x=S.D.sigs.find(y=>y.group_name===n);

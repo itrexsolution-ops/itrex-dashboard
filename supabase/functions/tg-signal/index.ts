@@ -210,11 +210,14 @@ async function karte(r: Record<string, unknown>, trocken = false) {
   const key = schluessel(r);
   const kb: unknown[][] = [];
   if (istGold(grp)) {
-    kb.push([{ text: "⚡ Jetzt umsetzen (Demo)", callback_data: `um:${key}`.slice(0, 64) }]);
+    kb.push([
+      { text: "0,10 Lot (Demo)", callback_data: `um:${key}:10`.slice(0, 64) },
+      { text: "0,50 Lot (Demo)", callback_data: `um:${key}:50`.slice(0, 64) },
+    ]);
   }
-  kb.push([{ text: "📱 In der App öffnen", url: `${APP}?menu=${encodeURIComponent(grp)}&sec=readsig` }]);
+  kb.push([{ text: "📱 In der App öffnen (eigene Größe)", url: `${APP}?menu=${encodeURIComponent(grp)}&sec=readsig` }]);
   const fuss = istGold(grp)
-    ? "Ein Tipp setzt eine <b>Demo</b>-Position über den PC. Live bleibt gesperrt."
+    ? "Größe antippen, dann setzt der PC die <b>Demo</b>-Position. Andere Größe: in der App mit Regler. Live bleibt gesperrt."
     : "Für dieses Symbol gibt es keinen Ein-Tipp-Knopf. Bitte in der App ansehen.";
   if (trocken) {
     try {
@@ -251,7 +254,9 @@ async function klick(cb: Record<string, any>) {
   if (von !== OWNER) { await antwort("Nicht erlaubt."); return new Response("ok"); }
   const data = String(cb?.data ?? "");
   if (!data.startsWith("um:")) { await antwort("Unbekannter Knopf."); return new Response("ok"); }
-  const key = data.slice(3);
+  const teile = data.slice(3).split(":");
+  const key = teile[0];
+  const lotW = Math.min(8, Math.max(0, Number(teile[1] || 0) / 100)) || 0;
   const chatId = cb?.message?.chat?.id ?? OWNER;
   const msgId = cb?.message?.message_id;
 
@@ -290,19 +295,20 @@ async function klick(cb: Record<string, any>) {
       side,
       sl,
       tp: tps[0],
+      ...(lotW > 0 ? { lot: lotW } : {}),
       approved_by: "telegram-arment",
     },
     nonce,
   });
   if (insErr) { await antwort("Senden fehlgeschlagen: " + insErr.message); return new Response("ok"); }
 
-  await antwort("Auftrag an den PC gesendet (Demo).");
+  await antwort(lotW > 0 ? `Auftrag an den PC gesendet (Demo, ${lotW.toFixed(2)} Lot).` : "Auftrag an den PC gesendet (Demo).");
   const istBild = Array.isArray(cb?.message?.photo);
   await tg(istBild ? "editMessageCaption" : "editMessageText", {
     chat_id: chatId,
     message_id: msgId,
     parse_mode: "HTML",
-    text: karteText(sig, `✅ <b>Demo-Auftrag gesendet</b> (${side}, Ziel ${n2(tps[0])}). Der PC bestätigt im Programm.`),
+    text: karteText(sig, `✅ <b>Demo-Auftrag gesendet</b> (${side}${lotW > 0 ? ", " + lotW.toFixed(2) + " Lot" : ""}, Ziel ${n2(tps[0])}). Der PC bestätigt im Programm.`),
     reply_markup: { inline_keyboard: [[{ text: "📱 In der App öffnen", url: `${APP}?menu=${encodeURIComponent(String(sig.group_name))}&sec=readsig` }]] },
     disable_web_page_preview: true,
   });
