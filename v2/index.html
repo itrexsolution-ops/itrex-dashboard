@@ -168,53 +168,58 @@ body{font-size:16px}
 .rx-cmdnote{font-size:12.5px;line-height:1.55}
 .rx-pcard{padding:16px 16px 14px;border-radius:20px}
 
-/* ---- RexHub-Look (31.12.2026): beiger Grund, dunkle Karten, orange Akzente ---- */
+/* ---- RexHub-Look (31.12.2026, exakte Werte von Rexi) ---- */
 [data-theme=rex]{
-  --bg:#f4ede2;--card:#1f2420;--card2:#252b24;--line:#333a31;
-  --tx:#2b2a26;--mut:#7d766a;--ok:#2f8f5b;--bad:#c0392b;--warn:#c8871f;
-  --acc:#d9783a;--live:#c96a20;--inp:#fdfaf4;--pill:#e9dcc6;
-  --bar:rgba(244,237,226,.95);--sh:0 12px 26px rgba(70,58,40,.16),0 1px 2px rgba(70,58,40,.10);
+  --bg:#f4ece0;--card:#1b211e;--card2:#28312c;--line:#e6dccb;
+  --tx:#1d2320;--mut:#6f6459;--ok:#1f5a47;--bad:#d4472a;--warn:#b57c00;
+  --acc:#c2410c;--live:#c9712d;--inp:#fffdf9;--pill:#f0dcc2;
+  --bar:rgba(251,247,240,.95);
+  --sh:0 1px 2px rgba(31,38,35,.06);
+  --sh-btn:0 3px 0 rgba(0,0,0,.13),0 24px 38px -22px rgba(20,25,22,.85),inset 0 1px 0 rgba(255,255,255,.07);
 }
-[data-theme=rex] body{background:#f4ede2}
-[data-theme=rex] .card,[data-theme=rex] .rx-pcard{background:#1f2420;border:1px solid #2c332c;color:#f2eee5;box-shadow:var(--sh)}
-[data-theme=rex] .card h2,[data-theme=rex] .card h3{color:#efe9dd;letter-spacing:.02em}
-[data-theme=rex] .card .note,[data-theme=rex] .rx-pcard .note,[data-theme=rex] .rx-pc-status,[data-theme=rex] .rx-cmdnote,[data-theme=rex] .rx-account>span{color:#a6a29a}
-[data-theme=rex] .rx-pc-name{color:#f7f3ea;font-weight:600;letter-spacing:0}
-[data-theme=rex] .rx-pc-pl.pos,[data-theme=rex] .pos{color:#5ec98a}
-[data-theme=rex] .rx-pc-pl.neg,[data-theme=rex] .neg{color:#ef7060}
-[data-theme=rex] .pill{background:#2f352e;color:#cdc7ba}
-[data-theme=rex] .tag{background:#2f352e;color:#b7b1a5}
-[data-theme=rex] .rx-open{background:#272d27;border:1px solid #3a4238;color:#e6b184;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-[data-theme=rex] .rx-open span:last-child{color:#8d8779}
-[data-theme=rex] .rx-cmdbar .rx-stop{background:linear-gradient(180deg,#c9543f,#a83a29);box-shadow:0 4px 0 #7f2b1e,0 8px 18px rgba(120,40,25,.25),inset 0 1px 0 rgba(255,255,255,.22)}
-[data-theme=rex] .rx-cmdbar .rx-go{background:linear-gradient(180deg,#3f9e6c,#2c7d52);box-shadow:0 4px 0 #1f5c3b,0 8px 18px rgba(30,90,60,.22),inset 0 1px 0 rgba(255,255,255,.22)}
-[data-theme=rex] .rx-cmdbar button{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2)}
-[data-theme=rex] .gcard,[data-theme=rex] .tcard{background:#1f2420;border:1px solid #2c332c;color:#f2eee5;box-shadow:var(--sh)}
-[data-theme=rex] .gcard .note,[data-theme=rex] .tcard .note,[data-theme=rex] .gcard .pl,[data-theme=rex] .tcard .pl{color:#a6a29a}
-[data-theme=rex] .rx-chip{background:#3a4238;color:#e8e2d5}
-[data-theme=rex] .rx-facts dt{color:#a6a29a}
-[data-theme=rex] .rx-facts dd{color:#f2eee5}
-[data-theme=rex] .rx-start-list>summary{color:#efe9dd}
-[data-theme=rex] .rx-desk .note,[data-theme=rex] .rx-account h3{color:#a6a29a}
-[data-theme=rex] .rx-account h3{color:#efe9dd}
-[data-theme=rex] .rx-signal{background:#252b24;border:1px solid #333a31;box-shadow:none}
-[data-theme=rex] .rx-signal .rx-signal-head h3{color:#f4f0e7}
-[data-theme=rex] .rx-signal .rx-sig-meta,[data-theme=rex] .rx-signal .rx-signal-footer{color:#a6a29a}
-[data-theme=rex] .rx-signal .rx-entry{background:#1e3448;color:#cfe4f7}
-[data-theme=rex] .rx-signal .rx-stop{background:#3f2422;color:#f6cfc9}
-[data-theme=rex] .rx-signal .rx-goal{background:#1e3a2c;color:#cdeed9}
-[data-theme=rex] .rx-signal .rx-metric span{color:#a6a29a}
-[data-theme=rex] .rx-expand{background:#272d27}
-[data-theme=rex] .sec{background:#272d27;border-color:#3a4238;color:#e9e4d8}
-[data-theme=rex] .rx-account{border-color:#333a31}
-[data-theme=rex] .banner{color:#2b2a26}
-[data-theme=rex] #tabs{background:var(--bar);box-shadow:0 -8px 20px rgba(70,58,40,.10)}
-[data-theme=rex] #tabs button{color:#7d766a}
-[data-theme=rex] #tabs button.on{color:#c96a20}
-[data-theme=rex] .seg{background:#e9dcc6}
-[data-theme=rex] .seg button{color:#6b6357}
-[data-theme=rex] .seg button.on{background:#fdfaf4;color:#2b2a26;box-shadow:0 2px 6px rgba(70,58,40,.12)}
-[data-theme=rex] .rx-preview{background:#d9783a;color:#fff}
+[data-theme=rex] body{background:#f4ece0 radial-gradient(1200px 600px at 0% 0%,#fff6e8 0%,#f4ece0 60%) fixed}
+[data-theme=rex] .card,[data-theme=rex] .rx-pcard{background:linear-gradient(180deg,#28312c,#1b211e);border:1px solid #2f3733;border-radius:20px;color:#f4efe6;box-shadow:0 1px 2px rgba(31,38,35,.10)}
+[data-theme=rex] .card h2,[data-theme=rex] .card h3{color:#f1ece3;letter-spacing:.02em}
+[data-theme=rex] .card .note,[data-theme=rex] .rx-pcard .note,[data-theme=rex] .rx-pc-status,[data-theme=rex] .rx-cmdnote,[data-theme=rex] .rx-account>span{color:#b9b2a3}
+[data-theme=rex] .rx-pc-name{color:#fffdf9;font-weight:600;letter-spacing:0}
+[data-theme=rex] .rx-pc-pl.pos,[data-theme=rex] .pos{color:#7fd0a3}
+[data-theme=rex] .rx-pc-pl.neg,[data-theme=rex] .neg{color:#ff8a70}
+[data-theme=rex] .pill{background:#333c36;color:#d8d2c4}
+[data-theme=rex] .tag{background:#333c36;color:#c2bcae}
+[data-theme=rex] .list button,[data-theme=rex] .list a.row,[data-theme=rex] .list a{color:#f4efe6}
+[data-theme=rex] .list .ic{color:#fff}
+[data-theme=rex] .gcard,[data-theme=rex] .tcard{background:linear-gradient(180deg,#28312c,#1b211e);border:1px solid #2f3733;color:#f4efe6;box-shadow:0 1px 2px rgba(31,38,35,.10)}
+[data-theme=rex] .gcard .note,[data-theme=rex] .tcard .note,[data-theme=rex] .gcard .pl,[data-theme=rex] .tcard .pl{color:#b9b2a3}
+[data-theme=rex] .list{color:#f4efe6}
+[data-theme=rex] .list a{color:#f4efe6 !important}
+[data-theme=rex] .rx-chip{background:#3a443c;color:#f0ebe1}
+[data-theme=rex] .rx-facts dt{color:#b9b2a3}
+[data-theme=rex] .rx-facts dd{color:#f4efe6}
+[data-theme=rex] .rx-open{background:#2a332d;border:1px solid #3a443c;color:#e9a273;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.05)}
+[data-theme=rex] .rx-open span:last-child{color:#8f8879}
+[data-theme=rex] .rx-cmdbar button{border-radius:999px;box-shadow:var(--sh-btn);transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
+[data-theme=rex] .rx-cmdbar .rx-stop{background:linear-gradient(180deg,#d4472a,#b4482f)}
+[data-theme=rex] .rx-cmdbar .rx-go{background:linear-gradient(180deg,#2f6b52,#1f5a47)}
+[data-theme=rex] .rx-cmdbar button{color:#fff}
+[data-theme=rex] .rx-signal{background:linear-gradient(180deg,#28312c,#1b211e);border:1px solid #2f3733;box-shadow:none;border-radius:20px}
+[data-theme=rex] .rx-signal .rx-signal-footer{color:#b9b2a3}
+[data-theme=rex] .rx-sig-sub{color:#b9b2a3}
+[data-theme=rex] .rx-tile.rx-entry{background:#1d2a33;border-color:#2d4453;color:#cfe0ea}
+[data-theme=rex] .rx-tile.rx-stop{background:#33211e;border-color:#4a2c26;color:#f3c9c0}
+[data-theme=rex] .rx-tile.rx-goal{background:#1a2a24;border-color:#28453a;color:#bfe6d1}
+[data-theme=rex] .rx-expand{background:#22292400}
+[data-theme=rex] .rx-expand{background:#232b26}
+[data-theme=rex] .sec{background:#2a332d;border-color:#3a443c;color:#f0ebe1;border-radius:999px}
+[data-theme=rex] .rx-account{border-color:#333c36}
+[data-theme=rex] .banner{color:#1d2320}
+[data-theme=rex] #tabs{background:var(--bar);box-shadow:0 -8px 20px rgba(31,38,35,.08)}
+[data-theme=rex] #tabs button{color:#6f6459}
+[data-theme=rex] #tabs button.on{color:#c2410c}
+[data-theme=rex] .seg{background:#efe8db}
+[data-theme=rex] .seg button{color:#6f6459}
+[data-theme=rex] .seg button.on{background:#fffdf9;color:#1d2320;box-shadow:0 1px 2px rgba(31,38,35,.08)}
+[data-theme=rex] .rx-preview{background:#c2410c;color:#fff}
+[data-theme=rex] body,[data-theme=rex] button,[data-theme=rex] input,[data-theme=rex] select{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </style>
 </head>
 <body>
@@ -731,13 +736,23 @@ function viewTargets(raw){
   return Array.isArray(raw)?raw:[];
 }
 function viewSignalCard(x, details){
-  const title=x.side==="BUY" ? "Kauf (BUY)" : x.side==="SELL" ? "Verkauf (SELL)" : "Richtung nicht gemeldet";
-  const target=viewTargets(x.tps), entry=Number(x.entry_lo)>0 && Number(x.entry_hi)>0 && Number(x.entry_lo)!==Number(x.entry_hi)?`${viewFmtPrice(x.entry_lo)} bis ${viewFmtPrice(x.entry_hi)}`:viewFmtPrice(Number(x.entry_lo)>0?x.entry_lo:x.entry_hi);
-  const metric=(cls,label,v)=>`<div class="rx-metric rx-${cls}"><span>${label}</span><b>${v}</b></div>`;
   const side = x.side==="BUY" ? " rx-buy" : x.side==="SELL" ? " rx-sell" : "";
-  return `<article class="rx-signal${side}"><div class="rx-signal-head"><div class="rx-eyebrow">Signal des Gebers</div><h3>${title}</h3><div class="rx-sig-meta">${esc(x.group_name || "Signalgeber nicht gemeldet")} · ${fmtTs(x.ts)}</div></div>
-  <div class="rx-signal-grid" aria-label="Werte aus dem Signal">${metric("entry","Einstieg",entry)}${metric("stop","Stop-Loss",viewFmtPrice(x.sl))}${target.length?target.map((v,i)=>metric("goal",`Ziel TP${i+1}`,viewFmtPrice(v))).join(""):metric("goal","Kursziel","Nicht gemeldet")}</div>
-  <div class="rx-signal-footer"><span>Kein Nachweis einer Order oder Ausführung.</span>${details||""}</div></article>`;
+  const dir = x.side==="BUY" ? `<span class="rx-dir rx-dir-buy">BUY</span>` : x.side==="SELL" ? `<span class="rx-dir rx-dir-sell">SELL</span>` : `<span class="rx-dir rx-dir-none">RICHTUNG?</span>`;
+  const target = viewTargets(x.tps);
+  const entry = Number(x.entry_lo)>0 && Number(x.entry_hi)>0 && Number(x.entry_lo)!==Number(x.entry_hi)
+    ? `${viewFmtPrice(x.entry_lo)}–${viewFmtPrice(x.entry_hi)}` : viewFmtPrice(Number(x.entry_lo)>0?x.entry_lo:x.entry_hi);
+  const tps = target.length
+    ? target.map((v,i)=>`<div class="rx-tile rx-goal"><span>TP${i+1}</span><b>${viewFmtPrice(v)}</b></div>`).join("")
+    : `<div class="rx-tile rx-goal"><span>KURSZIEL</span><b>nicht gemeldet</b></div>`;
+  return `<article class="rx-signal${side}">
+  <div class="rx-sig-top"><span class="rx-sig-sym">${esc(x.group_name || "Signal")}</span>${dir}</div>
+  <div class="rx-sig-sub">Signal des Gebers · ${fmtTs(x.ts)}</div>
+  <div class="rx-sig-2">
+    <div class="rx-tile rx-entry"><span>EINSTIEG</span><b>${entry}</b></div>
+    <div class="rx-tile rx-stop"><span>STOP-LOSS</span><b>${viewFmtPrice(x.sl)}</b></div>
+  </div>
+  <div class="rx-sig-tps">${tps}</div>
+  <div class="rx-signal-footer"><span>Kein Nachweis einer Order oder Ausfuehrung.</span>${details||""}</div></article>`;
 }
 function viewRemember(from){
   const stack=S.viewBack||(S.viewBack=[]), panel=$("p_"+S.page);
