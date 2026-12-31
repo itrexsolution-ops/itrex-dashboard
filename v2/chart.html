@@ -259,6 +259,7 @@
       if(lo===hi) hi = lo + 0.5;
       return { t1:nearestBarTime(bars, s.ts), t2:nearestBarTime(bars, s.ts+45*60), lo:lo, hi:hi, sl:s.sl, tps:parseTps(s.tps), buy:buy };
     }).filter(Boolean);
+    window.__dbg = {zones: zonesCache.length, sample: zonesCache[0] || null};
     paintOverlay();
   }
 
@@ -272,6 +273,7 @@
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
+    window.__dbg2 = {n: zonesCache.length, w: w, h: h};
     if(!zonesCache.length) return;
     var ts = chart.timeScale();
     zonesCache.forEach(function(z){
