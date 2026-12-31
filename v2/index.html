@@ -471,6 +471,58 @@ body{font-size:15px}
 [data-theme=rex] .rx-signal-footer{border-top:1px solid rgba(255,255,255,.10);color:#93a7c4;padding:10px 0 0;margin-top:11px;background:none}
 [data-theme=rex] .rx-signal-footer button{border:0;border-radius:999px;padding:11px 16px;font-size:14px;font-weight:900;color:#2a1f05;
  background:linear-gradient(180deg,#ffd970,#f7c948 55%,#e9ae22);box-shadow:0 4px 14px rgba(233,174,34,.35)}
+
+/* ==== Hochglanz-Stufe (31.12., 09:36): mehr Tiefe, Glanz, Lichtkanten ==== */
+@keyframes mjvSweep{0%{left:-45%}55%{left:115%}100%{left:115%}}
+[data-theme=rex] .mjv{background:linear-gradient(180deg,#0e1a30,#070f1e);border:1px solid rgba(120,160,220,.20);border-radius:20px;
+ box-shadow:0 22px 46px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+[data-theme=rex] .mjv-hero{border-color:#2a4d80;
+ background:radial-gradient(120% 100% at 100% 0%,rgba(34,197,94,.20),rgba(34,197,94,0) 55%),
+            radial-gradient(90% 80% at 0% 0%,rgba(96,165,250,.28),rgba(96,165,250,0) 60%),
+            linear-gradient(135deg,#0b2246 0%,#1d4780 48%,#0a1d3a 100%);
+ box-shadow:0 16px 34px rgba(3,10,22,.55),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.35)}
+.mjv-hero::after,[data-theme=rex] .rx-signal::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:38%;pointer-events:none;
+ background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.13) 45%,rgba(255,255,255,.02) 55%,rgba(255,255,255,0));
+ transform:skewX(-16deg);animation:mjvSweep 7s ease-in-out infinite}
+[data-theme=rex] .mjv-big{text-shadow:0 0 30px rgba(96,165,250,.60),0 2px 1px rgba(0,0,0,.35)}
+[data-theme=rex] .mjv-tile,[data-theme=rex] .rx-tile{background:linear-gradient(180deg,rgba(14,32,58,.80),rgba(7,16,32,.70));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.25)}
+[data-theme=rex] .mjv-tile.up,[data-theme=rex] .rx-signal .rx-goal{background:linear-gradient(180deg,rgba(12,48,32,.75),rgba(6,26,18,.70))}
+[data-theme=rex] .mjv-tile.dn,[data-theme=rex] .rx-signal .rx-stop{background:linear-gradient(180deg,rgba(52,14,20,.75),rgba(28,8,12,.70))}
+[data-theme=rex] .mjv-btn{position:relative;overflow:hidden;border-radius:999px;
+ background:linear-gradient(180deg,#ffe79b 0%,#ffce55 38%,#f0b125 72%,#d99a12 100%);
+ box-shadow:0 10px 24px rgba(233,169,27,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(140,92,0,.30);
+ text-shadow:0 1px 0 rgba(255,255,255,.35)}
+[data-theme=rex] .mjv-btn::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:34%;
+ background:linear-gradient(105deg,rgba(255,255,255,0),rgba(255,255,255,.55) 50%,rgba(255,255,255,0));
+ transform:skewX(-18deg);animation:mjvSweep 6s ease-in-out infinite}
+[data-theme=rex] .rx-signal{border-color:#2a4d80;
+ background:radial-gradient(120% 100% at 100% 0%,rgba(34,197,94,.20),rgba(34,197,94,0) 55%),
+            radial-gradient(90% 80% at 0% 0%,rgba(96,165,250,.26),rgba(96,165,250,0) 60%),
+            linear-gradient(135deg,#0b2246 0%,#1d4780 48%,#0a1d3a 100%);
+ box-shadow:0 16px 34px rgba(3,10,22,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+[data-theme=rex] .rx-sig-sym{text-shadow:0 0 30px rgba(96,165,250,.60),0 2px 1px rgba(0,0,0,.35)}
+[data-theme=rex] .rx-signal-footer button{position:relative;overflow:hidden;border:1px solid #2f4a75;border-radius:999px;
+ padding:11px 16px;font-size:14px;font-weight:900;color:#cfe0f7;background:linear-gradient(180deg,#16203a,#111a2e);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+[data-theme=rex] .rx-signal-footer button:not(.sec){border:0;color:#2a1f05;
+ background:linear-gradient(180deg,#ffe79b 0%,#ffce55 38%,#f0b125 72%,#d99a12 100%);
+ box-shadow:0 8px 20px rgba(233,169,27,.42),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(140,92,0,.28)}
+[data-theme=rex] .card{box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);border-color:#22314f}
+
+[data-theme=rex] .rx-pcard{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+[data-theme=rex] .rx-pc-name{color:#eaf2ff}
+[data-theme=rex] .rx-pc-status{color:#93a7c4}
+[data-theme=rex] .rx-pc-status b{color:#cfe0f7}
+[data-theme=rex] .rx-expand{background:linear-gradient(180deg,#16203a,#111a2e);border:1px solid #243252}
+[data-theme=rex] .rx-expand summary strong{color:#eaf2ff}
+[data-theme=rex] .rx-expand small{color:#93a7c4}
+[data-theme=rex] .rx-expand summary::after{color:#8fb0d6}
+[data-theme=rex] .rx-inside{color:#eaf2ff}
+[data-theme=rex] .rx-open{color:#2a1f05}
+
+[data-theme=rex] .rx-start-provider .rx-open{background:linear-gradient(180deg,#1a2540,#121b2e);border:1px solid rgba(255,203,92,.55);color:#ffd970;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 </style>
 </head>
 <body>
@@ -1009,6 +1061,26 @@ function viewDisclosure(key, title, description, body) {
 function viewGroupLink(n, a, tab, label, key="") {
   return `<button type="button" class="sec rx-link" data-rx-group="${esc(n)}" data-rx-account="${a}" data-rx-tab="${tab}" data-rx-return="${esc(n+"|"+a+"|"+tab+"|"+key)}">${label}</button>`;
 }
+function viewPosCard(a, p, n, fresh, factsHtml) {
+  const buy = p.type !== 1;
+  const cls2 = buy ? " rx-buy" : " rx-sell";
+  const dir = buy ? `<span class="rx-dir rx-dir-buy">BUY</span>` : `<span class="rx-dir rx-dir-sell">SELL</span>`;
+  const pv = Number(p.profit);
+  const cash = p.profit != null && p.profit !== "" && Number.isFinite(pv) ? `${sg(pv)} ${viewCash(a)}` : "Nicht verfügbar";
+  const sub = [n ? esc(n) : "Signalgeber nicht belegt", `${viewVal(p.volume)} Lot`, `${viewAccount(a)}-Konto`].join(" \u00b7 ");
+  return `<article class="rx-signal${cls2}">
+   <div class="rx-sig-top"><span class="rx-sig-sym">${esc(viewVal(p.symbol))}</span>${dir}<span class="tag" style="margin-left:auto">${fresh?"Offen":"Letzter Stand"}</span></div>
+   <div class="rx-sig-sub">${sub}</div>
+   <div class="rx-sig-2">
+     <div class="rx-tile rx-entry"><span>EINSTIEG</span><b>${viewPrice(p.price_open)}</b></div>
+     <div class="rx-tile rx-stop"><span>STOP-LOSS</span><b>${viewPrice(p.sl)}</b></div>
+   </div>
+   <div class="rx-sig-tps">
+     <div class="rx-tile rx-goal"><span>ZIEL (TP)</span><b>${viewPrice(p.tp)}</b></div>
+     <div class="rx-tile"><span>SCHWEBEND</span><b class="${Number.isFinite(pv)?cls(pv):""}">${cash}</b></div>
+   </div>
+   <div class="rx-signal-footer">${factsHtml || ""}</div></article>`;
+}
 function viewPositions(a, scope, group = null) {
   const st=accStats(a), fresh=viewFresh(st);
   const title=group ? `Positionen · ${viewAccount(a)}` : viewAccount(a)+"-Konto";
@@ -1017,9 +1089,9 @@ function viewPositions(a, scope, group = null) {
   const cards=rows.map(({p,n})=>{
     const side=p.type===0?"Kauf (BUY)":p.type===1?"Verkauf (SELL)":"Richtung nicht gemeldet";
     const cash=p.profit!=null && p.profit!=="" && Number.isFinite(Number(p.profit)) ? `${sg(Number(p.profit))} ${viewCash(a)}` : "Nicht verfügbar";
-    return viewDisclosure(`${scope}|pos|${a}|${p.ticket}`, `${viewVal(p.symbol)} <span class="rx-chip">${fresh?"Offen":"Letzter Stand"}</span>`, `${n?esc(n):"Signalgeber nicht belegt"} · ${side} · ${viewVal(p.volume)} Lot`,
-      viewFacts([["Konto",viewAccount(a)],["Positions-Ticket",viewVal(p.ticket)],["Einstieg",viewPrice(p.price_open)],["Stop-Loss",viewPrice(p.sl)],["Kursziel (TP)",viewPrice(p.tp)],["Schwebend (letzter Stand)",cash],["Positionsdaten vom", st.openTs ? fmtTs(st.openTs) : "Nicht verfügbar"]])
-      + (n && !group ? viewGroupLink(n,a,"readsig","Signale des Gebers ansehen",p.ticket) : ""));
+    const facts = `<details data-rx-key="${esc(`${scope}|pos|${a}|${p.ticket}`)}"><summary style="font-size:13px;color:#93a7c4">Details &amp; Zuordnung</summary>${viewFacts([["Konto",viewAccount(a)],["Positions-Ticket",viewVal(p.ticket)],["Richtung",side],["Einstieg",viewPrice(p.price_open)],["Stop-Loss",viewPrice(p.sl)],["Kursziel (TP)",viewPrice(p.tp)],["Schwebend (letzter Stand)",cash],["Positionsdaten vom", st.openTs ? fmtTs(st.openTs) : "Nicht verfügbar"]])}</details>`
+      + (n && !group ? viewGroupLink(n,a,"readsig","Signale des Gebers ansehen",p.ticket) : "");
+    return viewPosCard(a, p, n, fresh, facts);
   }).join("");
   return `<section class="rx-account rx-${a}"><div class="rx-head"><h3>${title}</h3><span>${state}</span></div>${cards||`<p class="note rx-note">${fresh?(group?"Keine offene Position ist diesem Geber zugeordnet.":"Im letzten bestätigten Kontoabgleich war keine Position offen."):"Keine Positionsliste verfügbar. Das bedeutet nicht, dass das Konto leer ist."}</p>`}
     ${!fresh && rows.length ? `<p class="note rx-note">Zeigt den letzten gespeicherten Positionsstand. Das Konto kann inzwischen abweichen.</p>`:""}</section>`;
@@ -1050,8 +1122,8 @@ function viewSignalCard(x, details){
     ? target.map((v,i)=>`<div class="rx-tile rx-goal"><span>TP${i+1}</span><b>${viewFmtPrice(v)}</b></div>`).join("")
     : `<div class="rx-tile rx-goal"><span>KURSZIEL</span><b>nicht gemeldet</b></div>`;
   return `<article class="rx-signal${side}">
-  <div class="rx-sig-top"><span class="rx-sig-sym">${esc(x.group_name || "Signal")}</span>${dir}</div>
-  <div class="rx-sig-sub">Signal des Gebers · ${fmtTs(x.ts)}</div>
+  <div class="rx-sig-top"><span class="rx-sig-sym">XAUUSD</span>${dir}</div>
+  <div class="rx-sig-sub">${esc(x.group_name || "Signalgeber")} · ${fmtTs(x.ts)}</div>
   <div class="rx-sig-2">
     <div class="rx-tile rx-entry"><span>EINSTIEG</span><b>${entry}</b></div>
     <div class="rx-tile rx-stop"><span>STOP-LOSS</span><b>${viewFmtPrice(x.sl)}</b></div>
@@ -1205,7 +1277,7 @@ function gmenuView(a) {
   return `<div class="card"><h2 class="rx-provider" id="rx-provider-title" tabindex="-1" style="font-size:24px;margin:6px 0 2px">${esc(n)}</h2><div class="note">${legacy ? `${viewAccount(a)} · ${PER[S.per]}` : "Signalgeber · Nur Ansicht"}</div>${viewGroupTabs(n,a)}</div>${body}`;
 }
 async function ensureSigRaw(n) {
-  if (S.vorschau && S.sigmock && S.sigmock.g===n) { S.sigraw = S.sigmock; if (S.gsec==="sigs" && S.gmenu===n) render(); return; }
+  if (S.vorschau && S.sigmock && S.sigmock.g===n) { if (S.sigraw!==S.sigmock) { S.sigraw = S.sigmock; setTimeout(render,0); } return; }
   if ((S.sigraw && S.sigraw.g===n) || S.sigrawLoading===n) return;
   S.sigrawLoading = n;
   try {
@@ -1263,10 +1335,9 @@ function sigSec(a, n) {
     const moLine = (S.mo||[]).filter(m=>m.sigts===x.ts && m.g===n).map(m=>`<div class="note" style="margin-top:6px">TP${m.i+1} (${m.tp}): ${m.status==="sende"?"Sende an PC ...":m.status==="pc"?"PC prueft Kurs und Limits ...":m.status==="ok"?`<b class="pos">Eroeffnet:</b> ${esc(m.result||"")}`:m.status==="abgelehnt"?`<b class="neg">Abgelehnt:</b> ${esc(m.result||"")}`:`<b class="neg">Fehler:</b> ${esc(m.result||"")}`}</div>`).join("");
     const moBtns = canMo ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${tpsA.slice(0,3).map((tp,i)=>`<button class="sec" style="min-height:44px;font-size:14px" data-mog="${esc(n)}" data-moside="${x.side}" data-mosl="${x.sl}" data-motp="${tp}" data-moi="${i}" data-mots="${x.ts}" ${(S.mo||[]).some(m=>m.sigts===x.ts&&m.g===n&&m.i===i&&["sende","pc"].includes(m.status))?"disabled":""}>+ Position TP${i+1}</button>`).join("")}</div>${moLine}`
       : (a==="demo"&&fresh&&(x.side==="BUY"||x.side==="SELL")?`<div class="note" style="margin-top:6px">Manuell oeffnen nur mit SL und Ziel moeglich.</div>`:"");
-    return { ts: x.ts, html: `<div class="tcard"><div class="row2"><b>${fmtT(x.ts)} · ${esc(x.side||x.kind||"")}</b><span style="font-size:13px" class="${vcls}">${esc(v)}</span></div>
-     <div class="note" style="margin-top:4px">Entry ${entr} · SL ${x.sl||"-"} · ${tpLabels(x.tps)}</div>
-     ${moBtns}
-     ${x.raw?`<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>`:""}</div>` };
+    const verdict = `<div class="row2" style="margin:0 0 8px"><span class="tag ${vcls}">${esc(v)}</span></div>`;
+    const rawBox = x.raw ? `<details style="margin-top:6px"><summary style="font-size:14px;color:var(--mut)">Originaltext</summary><div class="note" style="white-space:pre-wrap;margin-top:4px">${esc(String(x.raw).slice(0,600))}</div></details>` : "";
+    return { ts: x.ts, html: viewSignalCard({...x, group_name:n}, verdict + moBtns + rawBox) };
   });
   if (Array.isArray(list)) list = list.concat((d.upds||[]).map(u=>updCard(u,a,n))).sort((p,q)=>q.ts-p.ts).map(z=>z.html).join("");
   const moHint = a==="demo" ? `<div class="note" style="margin-top:6px">+ Position TPn: oeffnet auf DEMO sofort eine zusaetzliche Position mit dem SL des Signals und Ziel TPn (2-Faktor noetig). Der PC prueft Kurs, Spread und Limits; das Schliessen (SL/TP/Break-even) macht der Bot automatisch. Gleicher Schutz wie bei Signalen.</div>`
