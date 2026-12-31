@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REX TRADING · Benachrichtigungen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<style>
+  :root{--bg:#0b1220;--panel:#121b2d;--line:#1f2c44;--txt:#e8eefc;--dim:#8ea0c0;--blue:#3b82f6;--green:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0e1729;border-bottom:1px solid var(--line)}
+  header a{color:var(--txt);text-decoration:none;font-size:20px;padding:6px 10px;border-radius:8px;background:#182339}
+  h1{font-size:16px;margin:0;font-weight:600}
+  .wrap{padding:14px 14px 40px;display:flex;flex-direction:column;gap:14px;max-width:640px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .muted{color:var(--dim);font-size:13px}
+  .geber{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1px solid var(--line);background:#182339;color:var(--dim);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .chip.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  button.main{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:600;background:var(--blue);color:#fff;cursor:pointer}
+  button.main.off{background:#233046;color:#9fb0cc}
+  .state{font-size:13px;margin-top:8px}
+  .ok{color:var(--green)}
+</style>
+</head>
+<body>
+<header><a href="./index.html">‹</a><h1>Benachrichtigungen</h1></header>
+<div class="wrap">
+  <div class="box">
+    <div><b>Welche Geber sollen melden?</b></div>
+    <div class="muted">Gilt fuer dieses Geraet und diese Anmeldung. Die Auswahl wird in deinem Konto gespeichert.</div>
+    <div class="geber" id="geber"><span class="muted">lade Geber ...</span></div>
+  </div>
+  <div class="box">
+    <button class="main" id="btn">Benachrichtigungen einschalten</button>
+    <div class="state muted" id="state"></div>
+  </div>
+</div>
+<script src="vendor/supabase-2.120.0.js"></script>
+<script>
+(function(){
+  "use strict";
+  var URL_="https://myxzkcvtkyriekhxxijq.supabase.co";
+  var KEY_="sb_publishable_-_WQ5awZfbcuntPuJD0lcw_wp9tnGd9";
+  var VAPID="BDxav8FlfXX1sGniDR59eDsIi5OG8Asd1SuCHvkwZwIFxQYh60xp6cN-CPIBICfVSXvKh8GxB0VOnjOK5P1QHhg";
+  var el=function(id){return document.getElementById(id);};
+  var chosen=new Set(), login=null, sb=null;
+
+  function msg(t, cls){ el("state").className="state "+(cls||""); el("state").textContent=t; }
+
+  if(!("serviceWorker" in navigator) || !("PushManager" in window)){
+    msg("Dieses Geraet oder dieser Browser kann keine Benachrichtigungen. Auf dem iPhone bitte die App zum Startbildschirm hinzufuegen und von dort oeffnen.");
+    return;
+  }
+  sb = window.supabase.createClient(URL_, KEY_, {db:{schema:"itrex"}});
+  sb.auth.getSession().then(function(r){
+    if(!r || !r.data || !r.data.session){ msg('Nicht angemeldet. Bitte zuerst in der App anmelden.'); return; }
+    login = r.data.session.user.email || r.data.session.user.id;
+    loadGeber();
+    checkState();
+  });
+
+  function loadGeber(){
+    Promise.all([
+      sb.from("decisions").select("group_name").gte("ts", Math.floor(Date.now()/1000)-14*86400).limit(2000),
+      sb.from("signals").select("group_name").gte("ts", Math.floor(Date.now()/1000)-14*86400).limit(2000)
+    ]).then(function(res){
+      var names={};
+      [res[0],res[1]].forEach(function(x){ (x.data||[]).forEach(function(r){ if(r.group_name) names[r.group_name]=1; }); });
+      var list=Object.keys(names).sort();
+      if(!list.length){ el("geber").innerHTML='<span class="muted">keine Geber gefunden</span>'; return; }
+      if(names["Gold VIP Signal TM"]) chosen.add("Gold VIP Signal TM");
+      el("geber").innerHTML=list.map(function(n){
+        return '<span class="chip'+(chosen.has(n)?" on":"")+'" data-g="'+n.replace(/"/g,"&quot;")+'">'+n+'</span>';
+      }).join("");
+      el("geber").onclick=function(e){
+        var c=e.target.closest(".chip"); if(!c) return;
+        var n=c.getAttribute("data-g");
+        if(chosen.has(n)) chosen.delete(n); else chosen.add(n);
+        c.classList.toggle("on");
+        saveIfActive();
+      };
+    });
+  }
+
+  function b64ToU8(s){
+    var pad="=".repeat((4-s.length%4)%4), b=(s+pad).replace(/-/g,"+").replace(/_/g,"/");
+    var raw=atob(b), out=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+    return out;
+  }
+
+  function checkState(){
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(!reg){ msg("Noch nicht eingeschaltet."); return; }
+      reg.pushManager.getSubscription().then(function(sub){
+        if(sub){ el("btn").textContent="Aktualisieren"; el("btn").classList.remove("off"); msg("Eingeschaltet fuer "+login+".", "ok"); }
+        else msg("Noch nicht eingeschaltet.");
+      });
+    });
+  }
+
+  function saveIfActive(){
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(!reg) return;
+      reg.pushManager.getSubscription().then(function(sub){
+        if(sub) save(sub);
+      });
+    });
+  }
+
+  function save(sub){
+    var j=sub.toJSON();
+    var row={ login:login, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, geber:Array.from(chosen), aktiv:true };
+    sb.from("push_subs").upsert(row,{onConflict:"endpoint"}).then(function(r){
+      if(r.error) msg("Konnte nicht gespeichert werden: "+r.error.message);
+      else msg("Gespeichert. Dieses Geraet bekommt Meldungen fuer "+Array.from(chosen).join(", ")+".", "ok");
+    });
+  }
+
+  el("btn").onclick=function(){
+    if(!login){ msg("Bitte zuerst in der App anmelden."); return; }
+    msg("frage Berechtigung ...");
+    Notification.requestPermission().then(function(p){
+      if(p!=="granted"){ msg("Berechtigung nicht erteilt. In den Einstellungen des Geraets erlauben."); return; }
+      return navigator.serviceWorker.register("sw.js").then(function(reg){
+        return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID)});
+      }).then(function(sub){ save(sub); });
+    }).catch(function(e){ msg("Fehler: "+e.message); });
+  };
+})();
+</script>
+</body>
+</html>
