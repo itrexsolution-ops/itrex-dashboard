@@ -88,14 +88,30 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
  .accswipe{margin:0 -12px;padding:0 12px}
  .page{padding:12px 12px 0}
 }
-@media(min-width:861px){
- .accswipe{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:visible}
+@media(min-width:768px){
  .dots{display:none}
- #app{margin-left:96px}
+ #app{margin-left:228px}
  #tabs{top:0;right:auto;bottom:0;left:0;width:96px;height:100vh;height:100dvh;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 6px;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
  #tabs button{max-width:none;flex:0 0 auto}
  .pagewrap{padding-bottom:40px}
- .page{max-width:1100px}
+ .page{max-width:1040px;padding:20px 22px 0}
+}
+/* Tablet: festes Seitenmenue mit Beschriftung, groessere Ziele */
+@media(min-width:768px){
+ #tabs{width:228px;gap:4px;padding:16px 10px calc(16px + env(safe-area-inset-bottom));border-right:1px solid var(--line);align-items:stretch}
+ #tabs button{max-width:none;flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;
+  min-height:52px;padding:10px 14px;border-radius:14px}
+ #tabs button svg{width:24px;height:24px;flex:0 0 auto}
+ #tabs button.on{background:rgba(28,70,128,.10)}
+ #tabs::before{content:"ITREX";display:block;font-size:13px;font-weight:900;letter-spacing:.14em;color:#1c4680;
+  padding:6px 14px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+ .top{padding-left:26px;padding-right:26px}
+ .top h1{font-size:24px}
+ .cols{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1024px){
+ .accswipe{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:visible}
+ .sumrow{grid-template-columns:1fr 1fr 1fr}
 }
 @media(display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea{user-select:text;-webkit-user-select:text}}
 table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp th{font-size:12px;color:var(--mut,#777);text-align:left;padding:4px 6px;white-space:nowrap}table.cmp td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}.toast{position:fixed;left:12px;right:12px;top:12px;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
@@ -173,7 +189,7 @@ body{font-size:15px}
  --bg:#eef4fc;--card:#ffffff;--card2:#f7faff;--line:#e2ebf7;
  --tx:#0f1e33;--mut:#5b7089;--ok:#17864f;--bad:#d63b3b;--warn:#e0a72a;
  --acc:#1c4680;--live:#e8710a;--inp:#ffffff;--pill:#eaf1fb;
- --bar:rgba(255,255,255,.92);
+ --bar:#ffffff;
  --sh:0 1px 2px rgba(20,50,100,.06),0 6px 18px rgba(20,50,100,.07);
  --sh-btn:0 2px 8px rgba(20,50,100,.14);
  --gold:#f0a92e;--navy1:#1c4680;--navy2:#2f6bb5;--blue:#2f6bb5;
@@ -344,7 +360,7 @@ body{font-size:15px}
 
 /* ==== MJV-Dunkel: alles auf Navy, hellblaue Zahlen, goldene Aktionen ==== */
 [data-theme=rex] body{background:#eef4fc radial-gradient(1200px 620px at 12% -12%,#e2edfc 0%,#f4f8fd 55%,#eef4fc 100%) fixed;color:#0f1e33}
-[data-theme=rex] .top{background:var(--bar);border-bottom:1px solid #e2ebf7}
+[data-theme=rex] .top{background:#fff;border-bottom:1px solid #e2ebf7;box-shadow:0 2px 10px rgba(20,50,100,.06)}
 [data-theme=rex] .top h1{color:#0f1e33}
 [data-theme=rex] #back{background:#ffffff;border:1px solid #dbe7f6;color:#1c4680}
 [data-theme=rex] .card,[data-theme=rex] .rx-pcard,[data-theme=rex] .gcard,[data-theme=rex] .tcard{
@@ -607,6 +623,49 @@ body{font-size:15px}
 [data-theme=rex] .akd .tile .e{width:44px;height:44px;border-radius:14px;background:#ffffff2b;display:grid;place-items:center;font-size:20px;font-weight:900;letter-spacing:0}
 @media(max-width:460px){[data-theme=rex] .akd .tabs{flex-wrap:wrap;overflow:visible}[data-theme=rex] .akd .tab{padding:7px 9px;font-size:12.5px}[data-theme=rex] .akd .hero .pl{display:none}[data-theme=rex] .akd .hero .h{font-size:27px}}
 
+</style>
+<style>
+/* App-Stil mit Tiefe: plastische Knoepfe, klare Tabs, Druck-Effekt */
+[data-theme=rex] .btn,[data-theme=rex] .mjv-btn{
+  border-radius:16px;font-weight:800;letter-spacing:.01em;border:0;color:#fff;
+  background:linear-gradient(180deg,#3a86e8 0%,#1c4680 58%,#153a6b 100%);
+  box-shadow:0 4px 0 #12305a,0 10px 20px rgba(16,44,86,.24),inset 0 1px 0 rgba(255,255,255,.42);
+  transition:transform .08s ease,box-shadow .08s ease;
+}
+[data-theme=rex] .btn:active,[data-theme=rex] .mjv-btn:active{
+  transform:translateY(3px);box-shadow:0 1px 0 #12305a,0 4px 10px rgba(16,44,86,.22),inset 0 1px 0 rgba(255,255,255,.35);
+}
+[data-theme=rex] .rx-open,[data-theme=rex] .btn-gold,[data-theme=rex] .mjv .mjv-btn{
+  border-radius:16px;border:0;color:#3a2606;font-weight:900;
+  background:linear-gradient(180deg,#ffe08a 0%,#f7c14a 55%,#e5a726 100%);
+  box-shadow:0 4px 0 #b8801a,0 10px 22px rgba(200,150,30,.28),inset 0 1px 0 rgba(255,255,255,.75);
+  transition:transform .08s ease,box-shadow .08s ease;
+}
+[data-theme=rex] .rx-open:active,[data-theme=rex] .btn-gold:active,[data-theme=rex] .mjv .mjv-btn:active{
+  transform:translateY(3px);box-shadow:0 1px 0 #b8801a,0 4px 10px rgba(200,150,30,.22),inset 0 1px 0 rgba(255,255,255,.6);
+}
+[data-theme=rex] #accseg{background:#eef4fc;border:1px solid #dbe7f6;border-radius:16px;padding:4px;box-shadow:inset 0 2px 4px rgba(20,50,100,.08)}
+[data-theme=rex] #accseg button{border-radius:12px;font-weight:800;color:#5b7089}
+[data-theme=rex] #accseg button.on{
+  color:#fff;background:linear-gradient(180deg,#3a86e8,#1c4680);
+  box-shadow:0 3px 0 #12305a,0 6px 14px rgba(16,44,86,.25),inset 0 1px 0 rgba(255,255,255,.4);
+}
+[data-theme=rex] #tabs{box-shadow:0 -6px 18px rgba(20,50,100,.10)}
+[data-theme=rex] #tabs button{border-radius:16px;font-weight:700;transition:transform .08s ease}
+[data-theme=rex] #tabs button.on{background:linear-gradient(180deg,#eaf2ff,#dbe7fb);box-shadow:0 2px 0 #c9dbf5,inset 0 1px 0 #fff}
+[data-theme=rex] #rx-floatback{background:#fff;color:#1c4680;border:1px solid #dbe7f6;border-radius:12px;
+ font-weight:800;padding:8px 12px;box-shadow:0 2px 0 #e6eefb,0 6px 14px rgba(20,50,100,.08)}
+[data-theme=rex] #rx-floatback:active{transform:translateY(2px);box-shadow:0 0 0 #e6eefb}
+[data-theme=rex] #back{background:#fff;color:#1c4680;border:1px solid #dbe7f6;border-radius:12px;font-weight:700}
+[data-theme=rex] #tabs button:active{transform:scale(.95)}
+[data-theme=rex] .card,[data-theme=rex] .gcard,[data-theme=rex] .tcard{
+  box-shadow:0 1px 0 #ffffff inset,0 2px 4px rgba(20,50,100,.05),0 10px 24px rgba(20,50,100,.07);
+}
+[data-theme=rex] .mjv,[data-theme=rex] .rx-signal{
+  box-shadow:0 8px 0 rgba(9,30,60,.30),0 18px 34px rgba(12,36,72,.28);
+}
+[data-theme=rex] .mjv-big{font-size:38px;letter-spacing:-.03em;text-shadow:0 2px 10px rgba(10,30,60,.45),0 0 26px rgba(120,180,255,.35)}
+[data-theme=rex] .stile,[data-theme=rex] .kpi{box-shadow:0 2px 0 #e6eefb,0 8px 18px rgba(20,50,100,.06);border-radius:16px}
 </style>
 </head>
 <body>
