@@ -679,6 +679,8 @@ body{font-size:15px}
  background:linear-gradient(180deg,#3a86e8 0%,#1c4680 58%,#153a6b 100%);
  box-shadow:0 4px 0 #12305a,0 10px 20px rgba(16,44,86,.24),inset 0 1px 0 rgba(255,255,255,.42);transition:transform .08s,box-shadow .08s}
 #login button.pri:active,#mfa button.pri:active,#recov button.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #12305a,0 4px 10px rgba(16,44,86,.22)}
+#login button.passkey{background:#fff;color:#1c4680;border:2px solid #1c4680;box-shadow:0 4px 0 #dbe7f6,0 10px 20px rgba(20,50,100,.10);font-weight:800}
+#login button.passkey:active{transform:translateY(3px);box-shadow:0 1px 0 #dbe7f6}
 #login button.sec,#mfa button.sec,#recov button.sec{border-radius:16px;min-height:50px;font-weight:700;color:#1c4680;background:#fff;
  border:1px solid #dbe7f6;box-shadow:0 3px 0 #e6eefb,0 8px 16px rgba(20,50,100,.07)}
 #login .note,#mfa .note{color:#5b7089;font-size:12.5px;line-height:1.45}
@@ -699,6 +701,8 @@ body{font-size:15px}
   <noscript>Für die Anmeldung muss JavaScript aktiviert sein.</noscript>
 </div>
   <button class="pri" id="go" disabled>Anmelden</button><div id="lerr" class="neg"></div>
+  <button class="pri passkey" id="pkgo" type="button">Mit Passkey anmelden</button>
+  <div id="pkmsg" class="note"></div>
   <button class="sec" id="forgot" type="button" disabled>Passwort setzen / vergessen</button><div id="lmsg" class="note"></div>
   <div class="note">Nur Owner-Login. Die Cloud sendet keine Orders. Im Ansichtsmodus ist Schreiben gesperrt.</div></div></div>
 <div id="recov" class="hide"><h1>Neues Passwort</h1><div class="box">
@@ -999,6 +1003,13 @@ $("go").onclick = async () => {
   if (error) { $("lerr").textContent = "Login fehlgeschlagen"; return; }
   // Frischer Seitenaufruf mit gespeicherter Sitzung: verhindert veraltete Token
   // beim ersten Datenladen (sonst kurzzeitig "permission denied" direkt nach dem Login).
+  location.reload();
+};
+$("pkgo").onclick = async () => {
+  $("lerr").textContent=""; $("pkmsg").textContent="";
+  if (!sb.auth.signInWithPasskey) { $("pkmsg").textContent="Dieser Browser kann keine Passkeys."; return; }
+  const r = await sb.auth.signInWithPasskey();
+  if (r.error) { $("pkmsg").textContent = "Passkey-Anmeldung nicht möglich: " + (r.error.message||""); return; }
   location.reload();
 };
 $("pw").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
@@ -2616,8 +2627,23 @@ function pLog() {
   return `<div class="card"><h2>Verbindung</h2><table><tr><th>Konto</th><th>Herzschlag</th><th>Kontostand</th><th>Positionen</th></tr>${["live","demo"].map(a=>{const st=accStats(a);return `<tr><td>${a}</td><td>${st.age==null?"-":Math.round(st.age/60)+" Min her"}</td><td>${st.last?fmtT(st.last.ts):"-"}</td><td>${st.openTs?fmtT(st.openTs):"-"}</td></tr>`}).join("")}</table></div>
   <div class="card"><h2>Warnungen und Fehler</h2><table><tr><th>Zeit</th><th>Stufe</th><th>Konto</th><th>Meldung</th></tr>${D.logs.slice(0,40).map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.level)}</td><td>${esc(x.account)}</td><td class="mut" style="white-space:normal">${esc(x.msg)}</td></tr>`).join("")||`<tr><td colspan=4 class="note">Keine.</td></tr>`}</table></div>`;
 }
+document.addEventListener("click", async (e) => {
+  const b = e.target && e.target.id === "pkreg" ? e.target : null;
+  if (!b) return;
+  const msg = document.getElementById("pkregmsg");
+  if (!sb.auth.registerPasskey) { if(msg) msg.textContent = "Dieser Browser kann keine Passkeys."; return; }
+  b.disabled = true;
+  if (msg) msg.textContent = "Gerät fragt nach Gesicht oder Finger ...";
+  const r = await sb.auth.registerPasskey();
+  if (msg) msg.textContent = r.error ? ("Nicht eingerichtet: " + (r.error.message||"")) : "Passkey eingerichtet. Ab jetzt kannst du dich damit anmelden.";
+  b.disabled = false;
+}, true);
 function pSec() {
-  return `<div class="card"><h2>2-Faktor (Authenticator-App)</h2><div id="secbody" class="note">Status wird geladen ...</div></div>
+  return `<div class="card"><h2>Passkey (Gesicht oder Finger)</h2>
+   <div class="note" style="margin-bottom:8px">Einmal einrichten, danach mit Gesicht oder Finger anmelden statt Passwort. Der Passkey bleibt auf diesem Gerät. Schreibrechte und 2-Faktor bleiben unverändert.</div>
+   <button class="pri" id="pkreg" type="button">Passkey einrichten</button>
+   <div id="pkregmsg" class="note"></div></div>
+  <div class="card"><h2>2-Faktor (Authenticator-App)</h2><div id="secbody" class="note">Status wird geladen ...</div></div>
   <div class="card"><h2>NOTSTOPP</h2>
    <div class="note" style="margin-bottom:8px">Legt auf dem PC die STOP-Datei an: der Bot sendet keine neuen Orders mehr. Offene Positionen bleiben mit SL/TP beim Broker. Funktioniert ohne 2-Faktor. Wieder freigeben nur am PC (STOP-Datei loeschen).</div>
    <button class="danger" id="nstop" ${NOTSTOPP_AKTIV?"":"disabled"}>NOTSTOPP senden</button>
