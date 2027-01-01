@@ -1325,6 +1325,14 @@ function viewTargets(raw){
   if(typeof raw==="string") {try {raw=JSON.parse(raw.replace(/'/g,'"'));} catch (_) {return [];}}
   return Array.isArray(raw)?raw:[];
 }
+const SYMRE=/(XAUUSD|BTCUSD|ETHUSD|XAGUSD|NAS100|USOUSD|EURJPY|EURUSD|GBPUSD|GER40|US30|BTC|GOLD)/i;
+function symOf(x){
+  const s=(x&&x.symbol?String(x.symbol):"").toUpperCase().trim();
+  if(s) return s.replace(/[^A-Z0-9]/g,"");
+  const m=SYMRE.exec(String((x&&x.raw)||""));
+  if(m){const t=m[1].toUpperCase();return t==="BTC"?"BTCUSD":t==="GOLD"?"XAUUSD":t}
+  return "XAUUSD";
+}
 function viewSignalCard(x, details){
   const side = x.side==="BUY" ? " rx-buy" : x.side==="SELL" ? " rx-sell" : "";
   const dir = x.side==="BUY" ? `<span class="rx-dir rx-dir-buy">BUY</span>` : x.side==="SELL" ? `<span class="rx-dir rx-dir-sell">SELL</span>` : `<span class="rx-dir rx-dir-none">RICHTUNG?</span>`;
@@ -1335,7 +1343,7 @@ function viewSignalCard(x, details){
     ? target.map((v,i)=>`<div class="rx-tile rx-goal"><span>TP${i+1}</span><b>${viewFmtPrice(v)}</b></div>`).join("")
     : `<div class="rx-tile rx-goal"><span>KURSZIEL</span><b>nicht gemeldet</b></div>`;
   return `<article class="rx-signal${side}">
-  <div class="rx-sig-top"><span class="rx-sig-sym">XAUUSD</span>${dir}</div>
+  <div class="rx-sig-top"><span class="rx-sig-sym">${esc(symOf(x))}</span>${dir}</div>
   <div class="rx-sig-sub">${esc(x.group_name || "Signalgeber")} · ${fmtTs(x.ts)}</div>
   <div class="rx-sig-2">
     <div class="rx-tile rx-entry"><span>EINSTIEG</span><b>${entry}</b></div>
@@ -1372,7 +1380,7 @@ async function viewLoadOriginals(n){
  const old=S.viewRaw.get(n);if(old)return;
  S.viewRaw.set(n,{loading:true});
  try{
-  const r=await sb.from("signals").select("ts,group_name,kind,side,entry_lo,entry_hi,sl,tps,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60);
+  const r=await sb.from("signals").select("ts,group_name,kind,side,entry_lo,entry_hi,sl,tps,raw,symbol").eq("group_name",n).order("ts",{ascending:false}).limit(60);
   if(r.error)throw r.error;
   const map=new Map(); for(const row of r.data||[]){const k=viewSignalKey(row);map.set(k,map.has(k)?null:row.raw||null);}
   S.viewRaw.set(n,{at:now(),map});
@@ -1495,7 +1503,7 @@ async function ensureSigRaw(n) {
   S.sigrawLoading = n;
   try {
     const [s, u] = await Promise.all([
-      sb.from("signals").select("ts,kind,side,entry_lo,entry_hi,sl,tps,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
+      sb.from("signals").select("ts,kind,side,entry_lo,entry_hi,sl,tps,raw,symbol").eq("group_name",n).order("ts",{ascending:false}).limit(60),
       sb.from("updates_log").select("ts,kind,level,pips,raw").eq("group_name",n).order("ts",{ascending:false}).limit(60),
     ]);
     if (s.error) throw s.error;
