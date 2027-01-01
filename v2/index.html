@@ -73,7 +73,7 @@ svg.ch{width:100%;height:100px;display:block}svg.ch polyline{stroke:var(--acc)}.
 .list .chev{margin-left:auto;color:var(--mut)}
 #login,#mfa,#recov{max-width:380px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12vh) 18px 0;display:grid;gap:12px}
 #login .box,#mfa .box,#recov .box{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:12px;box-shadow:var(--sh)}
-.logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0a66e8,#6a4cff);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;margin-bottom:4px}
+.logo{width:92px;height:92px;margin-bottom:6px}.logo img{width:92px;height:92px;border-radius:24px;display:block;box-shadow:0 12px 26px rgba(20,50,100,.22),0 3px 0 rgba(20,50,100,.12)}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 #tabs button{flex:1;max-width:140px;background:none;border:0;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;min-height:54px;padding:6px 2px;cursor:pointer}
 #tabs button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -667,9 +667,29 @@ body{font-size:15px}
 [data-theme=rex] .mjv-big{font-size:38px;letter-spacing:-.03em;text-shadow:0 2px 10px rgba(10,30,60,.45),0 0 26px rgba(120,180,255,.35)}
 [data-theme=rex] .stile,[data-theme=rex] .kpi{box-shadow:0 2px 0 #e6eefb,0 8px 18px rgba(20,50,100,.06);border-radius:16px}
 </style>
+<style>
+/* Anmeldeseite im App-Stil */
+#login,#mfa,#recov{max-width:400px;padding-top:calc(env(safe-area-inset-top) + 9vh)}
+#login h1,#mfa h1,#recov h1{font-size:30px;letter-spacing:-.02em;color:#0f1e33;margin:2px 0 4px}
+#login .box,#mfa .box,#recov .box{background:#fff;border:1px solid #e2ebf7;border-radius:24px;padding:20px;
+ box-shadow:0 1px 0 #fff inset,0 3px 0 #e6eefb,0 18px 36px rgba(20,50,100,.12)}
+#login input,#mfa input,#recov input{border-radius:14px;min-height:52px;font-size:16px;border:1px solid #dbe7f6;
+ background:#f7faff;box-shadow:inset 0 2px 4px rgba(20,50,100,.05)}
+#login button.pri,#mfa button.pri,#recov button.pri{border-radius:16px;min-height:54px;font-size:17px;font-weight:800;border:0;color:#fff;
+ background:linear-gradient(180deg,#3a86e8 0%,#1c4680 58%,#153a6b 100%);
+ box-shadow:0 4px 0 #12305a,0 10px 20px rgba(16,44,86,.24),inset 0 1px 0 rgba(255,255,255,.42);transition:transform .08s,box-shadow .08s}
+#login button.pri:active,#mfa button.pri:active,#recov button.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #12305a,0 4px 10px rgba(16,44,86,.22)}
+#login button.sec,#mfa button.sec,#recov button.sec{border-radius:16px;min-height:50px;font-weight:700;color:#1c4680;background:#fff;
+ border:1px solid #dbe7f6;box-shadow:0 3px 0 #e6eefb,0 8px 16px rgba(20,50,100,.07)}
+#login .note,#mfa .note{color:#5b7089;font-size:12.5px;line-height:1.45}
+/* Logo in der Kopfzeile */
+.top .row>h1{display:flex;align-items:center;gap:9px}
+.top .row>h1::before{content:"";width:28px;height:28px;border-radius:9px;flex:0 0 auto;
+ background:url("./icon-192.png") center/cover no-repeat;box-shadow:0 2px 6px rgba(20,50,100,.18)}
+</style>
 </head>
 <body>
-<div id="login"><div class="logo">RT</div><h1>REX TRADING</h1>
+<div id="login"><div class="logo"><img src="./icon-192.png" alt="REX TRADING" width="92" height="92"></div><h1>REX TRADING</h1>
   <div class="box">
   <input id="em" type="email" placeholder="E-Mail" autocomplete="username" autocapitalize="off">
   <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password">
