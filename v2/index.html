@@ -2975,7 +2975,7 @@ function __vorschau() {
   if (sc) setTimeout(() => { const el = document.getElementById(sc[1]); if (el) el.scrollIntoView({block: "start"}); }, 400);
 }
 if (/[?&]vorschau=1/.test(location.search)) {
-  try { __vorschau(); } catch(e) { document.body.innerHTML = "<pre style=\"padding:20px\">" + (e && e.message) + "</pre>"; }
+  try { __vorschau(); } catch(e) { document.body.innerHTML = "<pre style=\"padding:20px\">" + esc(String((e && e.message) || e)) + "</pre>"; }
 } else {
   sb.auth.getSession().then(({data,error}) => {
     if(error) { window.rexBoot.stop(); return; }
