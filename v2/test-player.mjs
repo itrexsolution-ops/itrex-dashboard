@@ -1,0 +1,14 @@
+import {player} from './sharepoint-player.mjs';import assert from 'node:assert/strict';import fs from 'node:fs';
+const folder='https://example.sharepoint.com/sites/Training/Shared%20Documents/Trading/Lernen/Videos/';
+const good=folder+'Callisto/Testclip.mp4';
+const row=open_url=>({lesson_id:3,provider:'sharepoint',open_url}); const render=(url,l={id:3})=>player(l,row(url),{directory:folder});
+assert.match(render(good),/In SharePoint abspielen/);
+assert.match(render(good),/noopener noreferrer/);
+for(const url of ['http://example.sharepoint.com/sites/Training/Shared%20Documents/Trading/Lernen/Videos/Callisto/Testclip.mp4', 'https://example.sharepoint.com.attacker.test/sites/Training/Shared%20Documents/Trading/Lernen/Videos/c.mp4','https://example.sharepoint.com/:v:/s/Training/sharing-link',good+'?sharing=abc',good+'#x',folder+'../Outside.mp4',folder+'a%2Fb.mp4',folder+'clip.html',folder+'%00clip.mp4']) assert.doesNotMatch(render(url),/href=/,url);
+assert.doesNotMatch(render(good,{id:4}),/href=/);
+assert.doesNotMatch(player({id:3},null,{directory:folder}),/href=/);
+assert.match(player({id:3,drive_id:'DEMO'},null,{directory:folder}),/\/DEMO\/preview/);
+const src=fs.readFileSync('index.html','utf8');const end=src.indexOf('const esc=s=>',src.indexOf('.akd .card'));const start=src.lastIndexOf('const CSS=`',end);assert.ok(start>0&&end>start);
+const style=src.slice(start+11,src.lastIndexOf('`;',end));
+fs.writeFileSync('player-fixture.html','<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akademie Test</title><style>body{background:#10131d;margin:12px}'+style+'</style><main class="akd"><h2>Testlektion: Private Kursdatei</h2><div class="card">'+render(good)+'</div></main></html>');
+console.log('PASS SharePoint-Normalpfad, sichere Navigation, Abweisung fremder/öffentlicher Freigabelinks, andere Lektion, fehlende Zeile und Drive-Fallback. Keine Live-Verbindung.');
