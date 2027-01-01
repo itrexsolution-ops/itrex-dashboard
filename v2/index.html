@@ -736,7 +736,7 @@ const mm=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2
 /* Privater Datei-Player fuer SharePoint/OneDrive-Videos (Spec Akademie-Player).
    Muss inhaltlich identisch mit v2/sharepoint-player.mjs bleiben (dort laeuft der Test).
    Leerer Ordner = kein SharePoint, dann bleibt es bei der Google-Drive-Vorschau. */
-const SP_DIR="";
+const SP_DIR="https://itrexde-my.sharepoint.com/personal/rexhaj_it-rex_de/Documents/Arment%20Trading";
 const player=(lesson,privateMedia,config)=>{
   const pe=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let checked;
@@ -746,7 +746,7 @@ const player=(lesson,privateMedia,config)=>{
       const safePart=p=>{const x=decodeURIComponent(p);if(!x||x==="."||x===".."||/[\/\\\x00-\x1f]/.test(x))throw new Error("invalid path");return x;};
       const path=url=>url.pathname.split("/").filter(Boolean).map(safePart);
       const folder=path(base),target=path(u);
-      if(base.protocol==="https:"&&base.hostname.endsWith(".sharepoint.com")&&!base.port&&!base.username&&!base.password&&folder[0]==="sites"&&folder.length>=4&&
+      if(base.protocol==="https:"&&base.hostname.endsWith(".sharepoint.com")&&!base.port&&!base.username&&!base.password&&(folder[0]==="sites"||folder[0]==="personal")&&folder.length>=4&&
          u.protocol==="https:"&&u.origin===base.origin&&!u.username&&!u.password&&!u.search&&!u.hash&&
          target.length>folder.length&&folder.every((p,i)=>p===target[i])&&/\.(mp4|m4a|mp3|wav|webm)$/i.test(target.at(-1))) checked=u.href;
     }catch(_){}

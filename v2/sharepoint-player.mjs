@@ -9,7 +9,7 @@ export function player(lesson, privateMedia, config){
       const safePart=p=>{const s=decodeURIComponent(p);if(!s||s==='.'||s==='..'||/[\/\\\x00-\x1f]/.test(s))throw new Error('invalid path');return s;};
       const path=url=>url.pathname.split('/').filter(Boolean).map(safePart);
       const folder=path(base), target=path(u);
-      if(base.protocol==='https:'&&base.hostname.endsWith('.sharepoint.com')&&!base.port&&!base.username&&!base.password && folder[0]==='sites' && folder.length>=4 &&
+      if(base.protocol==='https:'&&base.hostname.endsWith('.sharepoint.com')&&!base.port&&!base.username&&!base.password && (folder[0]==='sites'||folder[0]==='personal') && folder.length>=4 &&
          u.protocol==='https:'&&u.origin===base.origin&&!u.username&&!u.password&&!u.search&&!u.hash &&
          target.length>folder.length&&folder.every((p,i)=>p===target[i])&&/\.(mp4|m4a|mp3|wav|webm)$/i.test(target.at(-1))) checked=u.href;
     }catch(_){}
