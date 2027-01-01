@@ -686,8 +686,31 @@ body{font-size:15px}
 #login .note,#mfa .note{color:#5b7089;font-size:12.5px;line-height:1.45}
 /* Logo in der Kopfzeile */
 .top .row>h1{display:flex;align-items:center;gap:9px}
-.top .row>h1::before{content:"";width:28px;height:28px;border-radius:9px;flex:0 0 auto;
- background:url("./icon-192.png") center/cover no-repeat;box-shadow:0 2px 6px rgba(20,50,100,.18)}
+.top #title{display:flex;align-items:center;gap:9px}
+.top #title::before{content:"";width:30px;height:30px;border-radius:10px;flex:0 0 auto;
+ background:#0e0b08 url("./icon-192.png") center/cover no-repeat;box-shadow:0 2px 6px rgba(20,50,100,.20),inset 0 0 0 1px rgba(240,180,60,.35)}
+/* Anmeldeseite im Look des Logos: dunkel mit Goldlicht */
+#login::before{content:"";position:fixed;inset:0;z-index:-1;
+ background:radial-gradient(95% 55% at 50% 16%,#4a3413 0%,#241a0c 38%,#100c07 68%,#080706 100%)}
+#login .logo{width:150px;height:150px;margin:0 auto 6px}
+#login .logo img{width:150px;height:150px;border-radius:0;box-shadow:none;
+ -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%);
+ mask-image:radial-gradient(circle at 50% 50%,#000 60%,transparent 71%)}
+#login h1{color:#f9e8c4;text-align:center;letter-spacing:.02em;text-shadow:0 2px 18px rgba(255,190,80,.25)}
+#login .box{background:linear-gradient(180deg,rgba(30,24,16,.92),rgba(14,11,8,.94));border:1px solid #3d3020;
+ box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,215,140,.14)}
+#login input{background:#0d0b08;border:1px solid #3d3020;color:#f7e7c6}
+#login input::placeholder{color:#9a8763}
+#login button.pri{background:linear-gradient(180deg,#ffe49a 0%,#f8c552 52%,#e3a423 100%);color:#2a1f05;
+ box-shadow:0 4px 0 #a9761a,0 12px 24px rgba(240,180,60,.28),inset 0 1px 0 rgba(255,255,255,.75)}
+#login button.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #a9761a,0 4px 10px rgba(240,180,60,.22)}
+#login button.passkey{background:linear-gradient(180deg,#2c2318,#191308);color:#ffd98a;border:1px solid #6b5327;
+ box-shadow:0 4px 0 #0d0a06,0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,215,140,.18)}
+#login button.passkey:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a06}
+#login button.sec{background:#141009;color:#e6cf9f;border:1px solid #3d3020;box-shadow:0 3px 0 #0d0a06}
+#login .note,#login #pkmsg,#login #lmsg{color:#c2ab7e}
+#login #lerr{color:#ff9c8a}
+
 </style>
 </head>
 <body>
@@ -1008,7 +1031,9 @@ $("go").onclick = async () => {
 $("pkgo").onclick = async () => {
   $("lerr").textContent=""; $("pkmsg").textContent="";
   if (!sb.auth.signInWithPasskey) { $("pkmsg").textContent="Dieser Browser kann keine Passkeys."; return; }
-  const r = await sb.auth.signInWithPasskey();
+  let r;
+  try { r = await sb.auth.signInWithPasskey(); }
+  catch (err) { $("pkmsg").textContent = "Passkey-Anmeldung abgebrochen oder nicht unterstützt."; return; }
   if (r.error) { $("pkmsg").textContent = "Passkey-Anmeldung nicht möglich: " + (r.error.message||""); return; }
   location.reload();
 };
