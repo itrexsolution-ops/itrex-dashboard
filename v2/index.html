@@ -727,18 +727,20 @@ const player=(lesson,privateMedia,config)=>{
 function mount(el,sb){
   if(!document.getElementById("akd-css")){const st=document.createElement("style");st.id="akd-css";st.textContent=CSS;document.head.appendChild(st)}
   el.classList.add("akd");if(localStorage.akdTheme==="grau")el.classList.add("grau");
-  const S={tab:"start",cat:null,acad:[],data:null,lesson:null,Q:[],qi:0,picked:null,right:0,chat:[],err:null,streak:{days:0,xp:0}};const _at=/[?&]akatab=([a-z]+)/.exec(location.search);if(_at&&["start","videos","quellen","chat","me","tv"].includes(_at[1]))S.tab=_at[1];
+  const S={tab:"start",cat:null,acad:[],data:null,lesson:null,Q:[],qi:0,picked:null,right:0,chat:[],err:null,media:{},streak:{days:0,xp:0}};const _at=/[?&]akatab=([a-z]+)/.exec(location.search);if(_at&&["start","videos","quellen","chat","me","tv"].includes(_at[1]))S.tab=_at[1];
   const draw=()=>{el.innerHTML=view()};
   async function load(){
     try{
-      const [co,le,pr,st,qc,ac]=await Promise.all([
+      const [co,le,pr,st,qc,ac,md]=await Promise.all([
         sb.from("aka_course").select("id,title,pos,academy_id").order("pos"),
         sb.from("aka_lesson").select("id,course_id,title,pos,drive_id").order("pos"),
         sb.from("aka_progress").select("lesson_id,status,best"),
         sb.from("aka_streak").select("days,xp").maybeSingle(),
         sb.from("aka_question").select("lesson_id"),
-        sb.from("aka_academy").select("id,name,pos").order("pos")]);
+        sb.from("aka_academy").select("id,name,pos").order("pos"),
+        sb.from("aka_lesson_media").select("lesson_id,provider,open_url,label")]);
       S.acad=(ac&&!ac.error&&ac.data)||[];
+      S.media={};if(md&&!md.error&&md.data)md.data.forEach(m=>{S.media[String(m.lesson_id)]=m});
       for(const r of [co,le,pr,qc]) if(r.error) throw r.error;
       if(!co.data.length){S.err="Noch keine Kurse oder kein Zugriff.";}
       const prog={};pr.data.forEach(p=>prog[p.lesson_id]=p);const qn={};qc.data.forEach(q=>qn[q.lesson_id]=(qn[q.lesson_id]||0)+1);
