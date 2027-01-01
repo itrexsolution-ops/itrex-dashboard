@@ -1,7 +1,7 @@
 // Nur die App-Huelle wird gecacht, nie Daten (Supabase-Aufrufe gehen direkt ans Netz).
 // v2: Selbstheilung - nach Uebernahme durch eine neue Version werden offene Seiten einmal neu geladen,
 // damit auch alt gespeicherte Verknuepfungen automatisch auf die neue Version kommen.
-const C = "rex-shell-v48";
+const C = "rex-shell-v49";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "vendor/supabase-2.120.0.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -37,6 +37,29 @@ self.addEventListener("notificationclick", e => {
   const url = (e.notification.data && e.notification.data.url) || "./";
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
     for (const c of cs) { if (c.url.indexOf(location.origin) === 0) { try { c.focus(); c.navigate(url); return; } catch (x) {} } }
+    return clients.openWindow(url);
+  }));
+});
+
+// Push-Meldungen anzeigen (auch wenn die App geschlossen ist).
+self.addEventListener("push", function(e){
+  var d={};
+  try{ d = e.data ? e.data.json() : {}; }catch(_){ d={ body: (e.data && e.data.text()) || "" }; }
+  var t = d.title || "REX TRADING";
+  var o = {
+    body: d.body || "",
+    tag: d.tag || "itrex",
+    icon: "./icon-192.png",
+    badge: "./favicon-32.png",
+    data: { url: d.url || "./index.html" }
+  };
+  e.waitUntil(self.registration.showNotification(t, o));
+});
+self.addEventListener("notificationclick", function(e){
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || "./index.html";
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){
+    for(var i=0;i<cs.length;i++){ if(cs[i].url.indexOf("/itrex-dashboard/v2/")>-1){ return cs[i].focus(); } }
     return clients.openWindow(url);
   }));
 });
