@@ -1063,6 +1063,10 @@ $("go").onclick = async () => {
 $("pkgo").onclick = async () => {
   $("lerr").textContent=""; $("pkmsg").textContent="";
   if (!sb.auth.signInWithPasskey) { $("pkmsg").textContent="Dieser Browser kann keine Passkeys."; return; }
+  if (localStorage.getItem("rex_pk_ready") !== "1") {
+    $("pkmsg").textContent = "Noch kein Passkey auf diesem Geraet. Erst mit Passwort anmelden, dann im Menue unter Sicherheit auf \"Passkey einrichten\" tippen. Danach geht dieser Knopf.";
+    return;
+  }
   let r;
   try { r = await sb.auth.signInWithPasskey(); }
   catch (err) { $("pkmsg").textContent = "Passkey-Anmeldung abgebrochen oder nicht unterstützt."; return; }
@@ -2684,17 +2688,48 @@ function pLog() {
   return `<div class="card"><h2>Verbindung</h2><table><tr><th>Konto</th><th>Herzschlag</th><th>Kontostand</th><th>Positionen</th></tr>${["live","demo"].map(a=>{const st=accStats(a);return `<tr><td>${a}</td><td>${st.age==null?"-":Math.round(st.age/60)+" Min her"}</td><td>${st.last?fmtT(st.last.ts):"-"}</td><td>${st.openTs?fmtT(st.openTs):"-"}</td></tr>`}).join("")}</table></div>
   <div class="card"><h2>Warnungen und Fehler</h2><table><tr><th>Zeit</th><th>Stufe</th><th>Konto</th><th>Meldung</th></tr>${D.logs.slice(0,40).map(x=>`<tr><td>${fmtT(x.ts)}</td><td>${esc(x.level)}</td><td>${esc(x.account)}</td><td class="mut" style="white-space:normal">${esc(x.msg)}</td></tr>`).join("")||`<tr><td colspan=4 class="note">Keine.</td></tr>`}</table></div>`;
 }
+async function pkRegister(msgEl, btn){
+  if (!sb.auth.registerPasskey) { if(msgEl) msgEl.textContent = "Dieser Browser kann keine Passkeys."; return false; }
+  if (btn) btn.disabled = true;
+  if (msgEl) msgEl.textContent = "Geraet fragt nach Gesicht oder Finger ...";
+  let r;
+  try { r = await sb.auth.registerPasskey(); }
+  catch (err) { if (msgEl) msgEl.textContent = "Nicht eingerichtet: " + ((err && err.message) || "abgebrochen"); if (btn) btn.disabled = false; return false; }
+  if (btn) btn.disabled = false;
+  if (r && r.error) { if (msgEl) msgEl.textContent = "Nicht eingerichtet: " + (r.error.message||""); return false; }
+  localStorage.setItem("rex_pk_ready","1");
+  if (msgEl) msgEl.textContent = "Passkey eingerichtet. Ab jetzt kannst du dich mit Gesicht oder Finger anmelden.";
+  const b2 = document.getElementById("pkgo"); if (b2) b2.textContent = "Mit Passkey anmelden";
+  const ban = document.getElementById("pkbanner"); if (ban) ban.remove();
+  return true;
+}
 document.addEventListener("click", async (e) => {
-  const b = e.target && e.target.id === "pkreg" ? e.target : null;
-  if (!b) return;
-  const msg = document.getElementById("pkregmsg");
-  if (!sb.auth.registerPasskey) { if(msg) msg.textContent = "Dieser Browser kann keine Passkeys."; return; }
-  b.disabled = true;
-  if (msg) msg.textContent = "Gerät fragt nach Gesicht oder Finger ...";
-  const r = await sb.auth.registerPasskey();
-  if (msg) msg.textContent = r.error ? ("Nicht eingerichtet: " + (r.error.message||"")) : "Passkey eingerichtet. Ab jetzt kannst du dich damit anmelden.";
-  b.disabled = false;
+  const id = e.target && e.target.id;
+  if (id === "pkreg") { await pkRegister(document.getElementById("pkregmsg"), e.target); return; }
+  if (id === "pkreg2") { await pkRegister(document.getElementById("pkreg2msg"), e.target); return; }
+  if (id === "pklater") { const b = document.getElementById("pkbanner"); if (b) b.remove(); return; }
 }, true);
+function pkBanner(){
+  try{
+    if (localStorage.getItem("rex_pk_ready") === "1") return;
+    const loginEl = document.getElementById("login");
+    if (!loginEl || !loginEl.classList.contains("hide")) return;
+    if (document.getElementById("pkbanner")) return;
+    if (!window.PublicKeyCredential) return;
+    const wrap = document.querySelector(".pagewrap") || document.getElementById("app");
+    if (!wrap) return;
+    const d = document.createElement("div");
+    d.id = "pkbanner"; d.className = "card";
+    d.innerHTML = '<h2>Passkey einrichten</h2>'
+      + '<div class="note" style="margin-bottom:8px">Einmal antippen, dann fragt das Geraet nach Gesicht oder Finger. Danach kannst du dich ohne Passwort anmelden. Schreibrechte und 2-Faktor bleiben, wie sie sind.</div>'
+      + '<button class="pri" id="pkreg2" type="button">Passkey jetzt einrichten</button> '
+      + '<button class="sec" id="pklater" type="button">Spaeter</button>'
+      + '<div class="note" id="pkreg2msg"></div>';
+    wrap.insertBefore(d, wrap.firstChild);
+  }catch(_){}
+}
+window.addEventListener("load", function(){ setTimeout(pkBanner, 1200); });
+setTimeout(pkBanner, 4000);
 function pSec() {
   return `<div class="card"><h2>Passkey (Gesicht oder Finger)</h2>
    <div class="note" style="margin-bottom:8px">Einmal einrichten, danach mit Gesicht oder Finger anmelden statt Passwort. Der Passkey bleibt auf diesem Gerät. Schreibrechte und 2-Faktor bleiben unverändert.</div>
