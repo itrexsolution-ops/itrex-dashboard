@@ -891,10 +891,10 @@ const player=(lesson,privateMedia,config)=>{
       const folder=path(base),target=path(u);
       if(base.protocol==="https:"&&base.hostname.endsWith(".sharepoint.com")&&!base.port&&!base.username&&!base.password&&(folder[0]==="sites"||folder[0]==="personal")&&folder.length>=4&&
          u.protocol==="https:"&&u.origin===base.origin&&!u.username&&!u.password&&!u.search&&!u.hash&&
-         target.length>folder.length&&folder.every((p,i)=>p===target[i])&&/\.(mp4|m4v|mov|m4a|mp3|wav|webm)$/i.test(target.at(-1))) checked=u.href;
+         target.length>folder.length&&folder.every((p,i)=>p===target[i])&&/\.(mp4|m4v|mov|m4a|mp3|wav|webm|pdf|docx?|txt|md|xlsx?|pptx?)$/i.test(target.at(-1))) checked=u.href;
     }catch(_){}
   }
-  if(checked)return `<a class="btn" href="${pe(checked)}" target="_blank" rel="noopener noreferrer">In SharePoint abspielen ↗</a><p class="note">Öffnet den Microsoft-Player. Du brauchst Zugriff auf die Datei.</p>`;
+  if(checked){const doc=/\.(pdf|docx?|txt|md|xlsx?|pptx?)$/i.test(checked);return `<a class="btn" href="${pe(checked)}" target="_blank" rel="noopener noreferrer">${doc?"Dokument öffnen ↗":"In SharePoint abspielen ↗"}</a><p class="note">${doc?"Öffnet das Dokument in SharePoint. Du brauchst Zugriff auf die Datei.":"Öffnet den Microsoft-Player. Du brauchst Zugriff auf die Datei."}</p>`;}
   if(lesson.drive_id)return `<div class="player"><iframe title="Kursvideo" src="https://drive.google.com/file/d/${encodeURIComponent(lesson.drive_id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p class="note">Melde dich bei Google mit dem Konto an, das Zugriff auf das Video hat.</p>`;
   return '<p class="note">Kein Video verknüpft.</p>';
 };

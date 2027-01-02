@@ -12,6 +12,12 @@ const myrender=url=>player({id:3},{lesson_id:3,provider:'sharepoint',open_url:ur
 assert.match(myrender(mygood),/In SharePoint abspielen/);
 assert.doesNotMatch(myrender('https://itrexde-my.sharepoint.com/personal/rexhaj_it-rex_de/Documents/Privat/x.mp4'),/href=/);
 assert.doesNotMatch(myrender('https://itrexde-my.sharepoint.com/sites/Andere/Freigegebene%20Dokumente/x.mp4'),/href=/);
+const doc=folder+'Callisto/Notizen.pdf';
+const mydoc=myfolder+'/Coffee%20and%20trading.appacademy/Grundlagen/Notizen.pdf';
+assert.match(myrender(mydoc),/Dokument öffnen/);
+assert.match(render(doc),/href=/);
+assert.doesNotMatch(render(folder+'Callisto/seite.html'),/href=/);
+assert.doesNotMatch(render(folder+'Callisto/bild.exe'),/href=/);
 assert.doesNotMatch(player({id:3},null,{directory:folder}),/href=/);
 assert.match(player({id:3,drive_id:'DEMO'},null,{directory:folder}),/\/DEMO\/preview/);
 const src=fs.readFileSync('index.html','utf8');const end=src.indexOf('const esc=s=>',src.indexOf('.akd .card'));const start=src.lastIndexOf('const CSS=`',end);assert.ok(start>0&&end>start);
