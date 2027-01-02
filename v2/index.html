@@ -895,6 +895,11 @@ const player=(lesson,privateMedia,config)=>{
     }catch(_){}
   }
   if(checked){const doc=/\.(pdf|docx?|txt|md|xlsx?|pptx?)$/i.test(checked);return `<a class="btn" href="${pe(checked)}" target="_blank" rel="noopener noreferrer">${doc?"Dokument öffnen ↗":"In SharePoint abspielen ↗"}</a><p class="note">${doc?"Öffnet das Dokument in SharePoint. Du brauchst Zugriff auf die Datei.":"Öffnet den Microsoft-Player. Du brauchst Zugriff auf die Datei."}</p>`;}
+  if(privateMedia&&String(privateMedia.lesson_id)===String(lesson.id)&&privateMedia.provider==="youtube"){
+    const yt=(u)=>{try{const x=new URL(String(u));let id="";if(/(^|\.)youtube\.com$/.test(x.hostname)||/(^|\.)youtube-nocookie\.com$/.test(x.hostname)){id=x.searchParams.get("v")||(x.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)||[])[1]||"";}else if(x.hostname==="youtu.be"){id=x.pathname.slice(1,12);}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";}catch(_){return "";}};
+    const yid=yt(privateMedia.open_url);
+    if(yid)return `<div class="player"><iframe title="YouTube-Video" src="https://www.youtube-nocookie.com/embed/${yid}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="note">Offizielles YouTube-Video, eingebettet. Es bleibt beim Anbieter und verschwindet nicht.</p>`;
+  }
   if(lesson.drive_id)return `<div class="player"><iframe title="Kursvideo" src="https://drive.google.com/file/d/${encodeURIComponent(lesson.drive_id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p class="note">Melde dich bei Google mit dem Konto an, das Zugriff auf das Video hat.</p>`;
   return '<p class="note">Kein Video verknüpft.</p>';
 };
