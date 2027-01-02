@@ -2740,6 +2740,13 @@ function pSec() {
    <div class="note" style="margin-bottom:8px">Einmal einrichten, danach mit Gesicht oder Finger anmelden statt Passwort. Der Passkey bleibt auf diesem Gerät. Schreibrechte und 2-Faktor bleiben unverändert.</div>
    <button class="pri" id="pkreg" type="button">Passkey einrichten</button>
    <div id="pkregmsg" class="note"></div></div>
+  <div class="card"><h2>Passwort ändern</h2>
+   <div class="note" style="margin-bottom:8px">Zum Ändern wird das <b>alte Passwort</b> verlangt. Ohne das alte Passwort lässt sich hier nichts ändern - auch nicht mit einer offenen Sitzung.</div>
+   <input id="pwalt" type="password" placeholder="Altes Passwort" autocomplete="current-password">
+   <input id="pwneu" type="password" placeholder="Neues Passwort (min. 12 Zeichen)" autocomplete="new-password">
+   <input id="pwneu2" type="password" placeholder="Neues Passwort wiederholen" autocomplete="new-password">
+   <button class="pri" id="pwgo" type="button">Passwort ändern</button>
+   <div id="pwmsg" class="note"></div></div>
   <div class="card"><h2>2-Faktor (Authenticator-App)</h2><div id="secbody" class="note">Status wird geladen ...</div></div>
   <div class="card"><h2>NOTSTOPP</h2>
    <div class="note" style="margin-bottom:8px">Legt auf dem PC die STOP-Datei an: der Bot sendet keine neuen Orders mehr. Offene Positionen bleiben mit SL/TP beim Broker. Funktioniert ohne 2-Faktor. Wieder freigeben nur am PC (STOP-Datei loeschen).</div>
@@ -2771,8 +2778,28 @@ function bindStop() {
     if (!error) setTimeout(load, 15000);
   };
 }
+async function pwChange(){
+  const alt=($("pwalt")||{}).value||"", neu=($("pwneu")||{}).value||"", neu2=($("pwneu2")||{}).value||"";
+  const msg=$("pwmsg"); if(!msg) return; msg.innerHTML="";
+  if(!alt||!neu){ msg.innerHTML='<span class="neg">Altes und neues Passwort eintragen.</span>'; return; }
+  if(neu.length<12){ msg.innerHTML='<span class="neg">Neues Passwort: mindestens 12 Zeichen.</span>'; return; }
+  if(neu!==neu2){ msg.innerHTML='<span class="neg">Die beiden neuen Passwörter sind nicht gleich.</span>'; return; }
+  if(neu===alt){ msg.innerHTML='<span class="neg">Das neue Passwort muss sich vom alten unterscheiden.</span>'; return; }
+  const {data:{user}} = await sb.auth.getUser();
+  const mail = user && user.email;
+  if(!mail){ msg.innerHTML='<span class="neg">Keine E-Mail zum Konto gefunden. Bitte neu anmelden.</span>'; return; }
+  msg.textContent="Altes Passwort wird geprüft ...";
+  const {error:e1} = await sb.auth.signInWithPassword({email:mail, password:alt});
+  if(e1){ msg.innerHTML='<span class="neg">Altes Passwort stimmt nicht: '+esc(e1.message)+'</span>'; return; }
+  msg.textContent="Neues Passwort wird gesetzt ...";
+  const {error:e2} = await sb.auth.updateUser({password:neu});
+  if(e2){ msg.innerHTML='<span class="neg">Nicht geändert: '+esc(e2.message)+'</span>'; return; }
+  ["pwalt","pwneu","pwneu2"].forEach(id=>{const el=$(id); if(el) el.value="";});
+  msg.innerHTML='<span class="pos">Passwort geändert. Beim nächsten Anmelden das neue Passwort verwenden.</span>';
+}
 async function bindSec() {
   bindStop();
+  const _pwgo = $("pwgo"); if (_pwgo) _pwgo.onclick = pwChange;
   const el = $("secbody"); if (!el) return;
   try {
     const {data} = await sb.auth.mfa.listFactors(), t = (data.totp||[]).find(x=>x.status==="verified");
